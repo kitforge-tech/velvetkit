@@ -1,1 +1,10 @@
-<%= link_to @path, **@system_args do %><%= content %><% end %>
+<% label = tooltip_text %>
+<% button = capture do %><% if section? %><%= tag.button(**@system_args) do %><%= content %><% end %><% else %><%= link_to @path, **@system_args do %><%= content %><% end %><% end %><% end %>
+<% if label %>
+<%= render(UI::Tooltip.new(class: "flex")) do |tooltip| %>
+  <% tooltip.with_trigger(class: "flex w-full") { button } %>
+  <% tooltip.with_content(side: :right) { label } %>
+<% end %>
+<% else %>
+<%= button %>
+<% end %>

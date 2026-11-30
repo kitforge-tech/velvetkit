@@ -1,0 +1,81 @@
+<%# An icon rail of sections with a panel beside it listing the pages of
+    one section, under a full-width header. The outer sidebar holds the rail
+    and a panel per section, all `nested:`. A rail button with `section:`
+    shows its panel straight away, with no page to load, and opens the
+    sidebar if it's collapsed to the rail; the panels' links are pages.
+    On a phone, rail and panel open together as the drawer.
+    `sidebar_width:` makes room for the two side by side. %>
+<% sections = UI::SidebarPreview::SECTIONS %>
+<% current = "projects" %>
+
+<%# Fills the preview pane, so the rail's footer is in sight. %>
+<div class="relative h-[calc(100svh-3rem)] min-h-96 overflow-hidden rounded-lg border transform-gpu">
+  <%= render(UI::Sidebar::Wrapper.new(min_height: :none, sidebar_width: "19rem", class: "h-full")) do |wrapper| %>
+    <% wrapper.with_header(class: "gap-2 px-3") do %>
+      <%= render(UI::Sidebar::Trigger.new(sidebar_id: "preview-sidebar-rail", class: "md:hidden")) %>
+      <%= render "ui/sidebar_preview/top_bar" %>
+    <% end %>
+
+    <%= render(UI::Sidebar.new(id: "preview-sidebar-rail", collapsible: :icon)) do %>
+      <%= render(UI::Sidebar.new(nested: :rail)) do |rail| %>
+        <% rail.with_sidebar_content do |content| %>
+          <% content.with_sidebar_group(class: "py-4") do |group| %>
+            <% group.with_menu(class: "gap-2") do |menu| %>
+              <% sections.each do |key, nav| %>
+                <% menu.with_menu_item do |item| %>
+                  <% item.with_menu_button(section: key, shape: :icon, active: key == current) do %>
+                    <%= render(UI::Icon.new(name: nav[:icon], size: :sm)) %>
+                    <span><%= nav[:text] %></span>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% rail.with_sidebar_footer(class: "items-center max-md:hidden") do %>
+          <%= render(UI::Sidebar::Trigger.new(sidebar_id: "preview-sidebar-rail")) %>
+        <% end %>
+      <% end %>
+
+      <% sections.each do |key, nav| %>
+        <%= render(UI::Sidebar.new(nested: :panel, section: key, active: key == current)) do |panel| %>
+          <% panel.with_sidebar_header(class: "px-5 pt-5 pb-1") do %>
+            <span class="truncate text-xs font-medium tracking-wide text-sidebar-foreground/60 uppercase"><%= nav[:text] %></span>
+          <% end %>
+          <% panel.with_sidebar_content do |content| %>
+            <% content.with_sidebar_group(class: "px-3") do |group| %>
+              <% group.with_menu do |menu| %>
+                <% nav[:pages].each_with_index do |(icon, text), i| %>
+                  <% menu.with_menu_item do |item| %>
+                    <% item.with_menu_button("#", active: key == current && i.zero?, shape: :block) do %>
+                      <%= render(UI::Icon.new(name: icon, size: :sm)) %>
+                      <span><%= text %></span>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render(UI::Sidebar::Inset.new(class: "@container overflow-y-auto")) do %>
+      <div class="mx-auto w-full max-w-4xl space-y-6 p-6 @xl:p-8">
+        <div class="space-y-1">
+          <p class="text-sm text-muted-foreground">Projects</p>
+          <h1 class="text-2xl font-semibold">All projects</h1>
+        </div>
+        <p class="text-sm text-muted-foreground">Pick a section in the rail: its pages show beside it straight away.</p>
+        <div class="grid gap-4 @xl:grid-cols-3">
+          <% [ [ "Open tasks", "24" ], [ "Due this week", "7" ], [ "Finished", "112" ] ].each do |label, value| %>
+            <div class="rounded-lg border p-4">
+              <p class="text-xs text-muted-foreground"><%= label %></p>
+              <p class="mt-1 text-xl"><%= value %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

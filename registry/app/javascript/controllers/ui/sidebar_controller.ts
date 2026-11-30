@@ -75,6 +75,23 @@ export default class extends Controller<HTMLElement> {
     if (this.mobile && (event.target as Element).closest('a[href]')) this.close();
   }
 
+  // A rail button with `section:` shows that section's panel and hides the
+  // others, at once, and opens the sidebar if it was collapsed to the rail.
+  showSection(event: Event & { params: { section?: string } }) {
+    const section = String(event.params.section ?? '');
+    if (!section) return;
+
+    this.element.querySelectorAll<HTMLElement>('[data-nested=panel][data-section]').forEach((panel) => {
+      panel.hidden = panel.dataset.section !== section;
+    });
+    this.element.querySelectorAll<HTMLElement>('button[data-sidebar=menu-button][data-section]').forEach((button) => {
+      const shown = button.dataset.section === section;
+      button.dataset.active = String(shown);
+      button.setAttribute('aria-expanded', String(shown));
+    });
+    if (!this.mobile && this.state === 'collapsed') this.setState('expanded');
+  }
+
   // Opens or closes a group of links under a menu item.
   toggleSub(event: Event) {
     const button = event.currentTarget as HTMLElement;

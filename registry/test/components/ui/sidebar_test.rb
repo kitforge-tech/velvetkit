@@ -118,4 +118,54 @@ class UI::SidebarTest < ViewComponent::TestCase
     assert_includes page.find("[data-slot=sidebar-container]")[:class],
                     "md:group-data-[variant=inset]:group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]"
   end
+
+  def test_sticks_below_the_wrappers_header
+    render_sidebar
+    container = page.find("[data-slot=sidebar-container]")
+    assert_includes container[:class], "md:top-(--header-height)"
+    assert_includes container[:class], "md:h-[calc(100svh-var(--header-height))]"
+  end
+
+  def test_nested_sidebars_are_plain_columns
+    render_in_view_context do
+      render(UI::Sidebar.new(id: "outer")) do
+        rail = render(UI::Sidebar.new(nested: :rail)) { "Sections" }
+        panel = render(UI::Sidebar.new(nested: :panel)) { "Pages" }
+        rail + panel
+      end
+    end
+    # Only the outer one is the drawer the controller drives.
+    assert_selector "aside[data-ui--sidebar-target=sidebar]", count: 1, visible: :all
+    assert_selector "[data-slot=sidebar-container]", count: 1, visible: :all
+    inner = page.find("[data-slot=sidebar-inner]", visible: :all)
+    assert_includes inner[:class], "has-[>[data-nested]]:flex-row"
+    assert_selector "[data-slot=sidebar-inner] > [data-nested=rail]", text: "Sections", visible: :all
+    assert_selector "[data-slot=sidebar-inner] > [data-nested=panel]", text: "Pages", visible: :all
+  end
+
+  def test_a_rail_keeps_to_the_icon_width
+    render_inline(UI::Sidebar.new(nested: :rail)) { |rail| rail.with_sidebar_header { "Sections" } }
+    rail = page.find("div[data-nested=rail]")
+    assert_includes rail[:class], "w-(--sidebar-width-icon)"
+    assert_no_selector "aside"
+    assert_no_selector "[data-ui--sidebar-target]"
+    assert_selector "[data-slot=sidebar-header]", text: "Sections"
+  end
+
+  def test_a_panel_hides_when_the_outer_sidebar_collapses_to_icons
+    render_inline(UI::Sidebar.new(nested: :panel)) { "Pages" }
+    panel = page.find("div[data-nested=panel]")
+    assert_includes panel[:class], "flex-1"
+    assert_includes panel[:class], "md:group-data-[collapsible=icon]:hidden"
+  end
+
+  def test_a_section_panel_shows_only_when_active
+    render_inline(UI::Sidebar.new(nested: :panel, section: "inbox", active: true)) { "Unread" }
+    shown = page.find("div[data-nested=panel][data-section=inbox]")
+    assert_equal UI::Sidebar.section_id("inbox"), shown[:id]
+    assert_nil shown[:hidden]
+
+    render_inline(UI::Sidebar.new(nested: :panel, section: "team")) { "Members" }
+    assert_selector "div[data-section=team][hidden]", visible: :all
+  end
 end

@@ -48,8 +48,11 @@ export default class extends Controller<HTMLElement> {
     // Offset = visible gap (8) + arrow protrusion (~6: 4px staticSide + ~2px
     // diamond corner from rotate-45). Without this margin the arrow tip hugs
     // the trigger edge and reads as "overlapped".
+    // Fixed, so a tooltip inside a clipped box (a sidebar, a scrolling list)
+    // still shows in full beside it.
     const floating = useFloating(this.triggerTarget, this.contentTarget, {
       placement,
+      strategy: 'fixed',
       offset: 14,
       flip: true,
       shift: true,

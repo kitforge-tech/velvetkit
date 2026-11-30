@@ -4,17 +4,37 @@
 # readers too (aria-current="page").
 #
 # `shape:` is :default, a compact row with a bar at the sidebar's edge for the
-# current page, or :pill, a taller row whose current page is filled in edge to
-# edge, rounded at both ends.
+# current page; :block, a taller row whose current page is filled in as a
+# rounded block, with no bar; :pill, the same filled in edge to edge and
+# rounded at both ends; or :icon, the icon alone in a square, filled in
+# for the current page, for a rail of sections (`nested: :rail` on UI::Sidebar).
+# An :icon button's text stays for screen readers, and shows as a tooltip.
+#
+# `section:` in place of a path makes it a button that shows that section's
+# panel (`nested: :panel, section:` on UI::Sidebar) beside the rail, at once,
+# with no page to load:
+#
+#   <% item.with_menu_button(section: "projects", shape: :icon, active: true) do %>
+#     <%= render(UI::Icon.new(name: "folder-kanban")) %><span>Projects</span>
+#   <% end %>
+#
+# `tooltip:` gives any shape a tooltip; an :icon button takes it from its text
+# when left out.
 class UI::Sidebar::MenuButton < UI::Base
   SHAPES = {
     default: "h-8 rounded-md p-2 data-[active=true]:bg-sidebar-primary/10",
-    pill: "h-10 gap-3 rounded-full px-4 data-[active=true]:bg-sidebar-primary/15 group-data-[collapsible=icon]:rounded-full!"
+    block: "h-9 gap-3 rounded-lg px-3 data-[active=true]:bg-sidebar-primary/15",
+    pill: "h-10 gap-3 rounded-full px-4 data-[active=true]:bg-sidebar-primary/15 group-data-[collapsible=icon]:rounded-full!",
+    icon: "size-8 shrink-0 justify-center rounded-md p-0 data-[active=true]:bg-sidebar-primary/15 [&>span]:sr-only"
   }.freeze
 
-  def initialize(path, active: false, current: nil, shape: :default, icon: nil, **system_args) # rubocop:disable Lint/UnusedMethodArgument
+  # rubocop:disable Lint/UnusedMethodArgument
+  def initialize(path = nil, active: false, current: nil, shape: :default, section: nil, tooltip: nil, icon: nil, **system_args)
+    # rubocop:enable Lint/UnusedMethodArgument
     @path = path
+    @section = section&.to_s
     @is_active = active
+    @tooltip = tooltip
     @shape = SHAPES.key?(shape.to_sym) ? shape.to_sym : :default
     @system_args = system_args
 
@@ -24,9 +44,18 @@ class UI::Sidebar::MenuButton < UI::Base
     @system_args[:data][:active] = @is_active.to_s
     @system_args[:data][:shape] = @shape
 
-    # An explicit `current:` always wins; an active button falls back to "page"
+    if section?
+      # Opens its panel, and says which one and whether it's showing.
+      @system_args[:type] = "button"
+      @system_args[:data][:section] = @section
+      @system_args[:data][:action] = "ui--sidebar#showSection"
+      @system_args[:data][:"ui--sidebar-section-param"] = @section
+      @system_args[:aria] = (@system_args[:aria] || {}).merge(controls: UI::Sidebar.section_id(@section), expanded: @is_active.to_s)
+    end
+
+    # An explicit `current:` always wins; an active link falls back to "page"
     # so assistive tech announces it without the caller repeating themselves.
-    aria_current = current || ("page" if @is_active)
+    aria_current = current || ("page" if @is_active && !section?)
     if aria_current
       @system_args[:aria] = (@system_args[:aria] || {}).merge(current: aria_current)
     end
@@ -41,5 +70,14 @@ class UI::Sidebar::MenuButton < UI::Base
       SHAPES[@shape],
       @system_args[:class]
     )
+  end
+
+  def section? = @section.present?
+
+  # An :icon button's tooltip is its own text unless told otherwise.
+  def tooltip_text
+    return @tooltip if @tooltip.present?
+
+    Nokogiri::HTML5.fragment(content.to_s).text.squish.presence if @shape == :icon
   end
 end

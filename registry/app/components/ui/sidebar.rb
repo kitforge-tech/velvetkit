@@ -31,17 +31,47 @@
 # link closes it.
 #
 # The sidebar sticks to the top of the window and is as tall as it, or as the
-# wrapper when that's shorter, so a bar above the app doesn't push its footer
-# out of sight: give the wrapper a height (`class: "h-[calc(100svh-3rem)]"`).
+# wrapper when that's shorter. Under a wrapper's `header` it sticks just below
+# the header instead, as tall as what's left (see UI::Sidebar::Wrapper).
+#
+# An icon rail with a second sidebar beside it, the rail switching between
+# sections and the second listing the pages of the current one, is two
+# `nested:` sidebars inside an outer one:
+#
+#   <%= render(UI::Sidebar::Wrapper.new(sidebar_width: "20rem")) do %>
+#     <%= render(UI::Sidebar.new(id: "app-sidebar", collapsible: :icon)) do %>
+#       <%= render(UI::Sidebar.new(nested: :rail)) do |rail| %>
+#         …menu buttons with `shape: :icon, section: "projects"`…
+#       <% end %>
+#       <%= render(UI::Sidebar.new(nested: :panel, section: "projects", active: true)) do |panel| %>…<% end %>
+#       <%= render(UI::Sidebar.new(nested: :panel, section: "inbox")) do |panel| %>…<% end %>
+#     <% end %>
+#     <%= render(UI::Sidebar::Inset.new) do %>…<% end %>
+#   <% end %>
+#
+# A panel for each section, the `active:` one showing; a rail button with
+# `section:` shows its panel in the browser, no page to load, and opens the
+# sidebar first if it was collapsed. One panel with no `section:` is the
+# same, without the switching: its links are the pages of the section the
+# server says you're in.
+#
+# The outer one is the drawer on a phone, and what collapses: to the rail with
+# `collapsible: :icon`, the panel hidden. A nested sidebar is a plain column
+# with the same header, content and footer slots.
 class UI::Sidebar < UI::Base
   COLLAPSIBLE = %i[icon offcanvas none].freeze
   STATES = %i[expanded collapsed].freeze
+  NESTED = %i[rail panel].freeze
 
   renders_one :sidebar_header, UI::Sidebar::Header
   renders_one :sidebar_content, UI::Sidebar::Content
   renders_one :sidebar_footer, UI::Sidebar::Footer
 
-  def initialize(collapsible: :icon, variant: :sidebar, side: :left, state: nil, **system_args)
+  def initialize(collapsible: :icon, variant: :sidebar, side: :left, state: nil, nested: nil, section: nil, active: false,
+                 **system_args)
+    @nested = NESTED.include?(nested&.to_sym) ? nested.to_sym : nil
+    @section = section&.to_s.presence
+    @active = active
     @collapsible = COLLAPSIBLE.include?(collapsible.to_sym) ? collapsible.to_sym : :icon
     @variant = variant
     @side = side
@@ -52,7 +82,14 @@ class UI::Sidebar < UI::Base
   # The cookie the controller writes the reader's choice to, one per sidebar.
   def self.cookie_name(id) = "ui_sidebar_#{id.presence || 'state'}".tr("-", "_")
 
+  # The id of a section's panel, which its rail button points aria-controls at.
+  def self.section_id(section) = "sidebar-section-#{section}".parameterize
+
+  def nested? = !@nested.nil?
+
   def before_render
+    return nested_before_render if nested?
+
     @system_args[:data] = (@system_args[:data] || {}).merge(
       slot: "sidebar", variant: @variant, side: @side, state: state,
       # What the sidebar is doing now: "icon" or "offcanvas" while collapsed,
@@ -68,6 +105,23 @@ class UI::Sidebar < UI::Base
       # The floating and inset sidebars pad their panel, so their icons need that much more room.
       "md:data-[variant=floating]:data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]",
       "md:data-[variant=inset]:data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]",
+      @system_args[:class]
+    )
+  end
+
+  # A column inside the outer sidebar. The rail is as wide as the collapsed
+  # sidebar, so it's all that's left showing once that collapses; the panel
+  # takes the rest of the width and hides then, out of the tab order too.
+  def nested_before_render
+    @system_args[:data] = (@system_args[:data] || {}).merge(slot: "sidebar", nested: @nested)
+    if @section
+      @system_args[:id] ||= self.class.section_id(@section)
+      @system_args[:data][:section] = @section
+      @system_args[:hidden] = true unless @active
+    end
+    @system_args[:class] = cn(
+      "bg-sidebar text-sidebar-foreground flex h-full min-h-0 flex-col overflow-hidden",
+      (@nested == :rail ? "w-(--sidebar-width-icon) shrink-0 border-e border-sidebar-border" : "min-w-0 flex-1 md:group-data-[collapsible=icon]:hidden"),
       @system_args[:class]
     )
   end
@@ -89,7 +143,9 @@ class UI::Sidebar < UI::Base
       "-translate-x-full rtl:translate-x-full group-data-[side=right]:start-auto group-data-[side=right]:end-0",
       "group-data-[side=right]:translate-x-full transition-[translate,visibility] duration-200 ease-out",
       "group-data-[mobile=open]:visible group-data-[mobile=open]:translate-x-0 motion-reduce:transition-none",
-      "md:visible md:sticky md:top-0 md:z-10 md:h-svh md:max-h-full md:w-(--sidebar-width) md:translate-x-0",
+      # Below the wrapper's header, when there is one; --header-height is 0 otherwise.
+      "md:visible md:sticky md:top-(--header-height) md:z-10 md:h-[calc(100svh-var(--header-height))] md:max-h-full",
+      "md:w-(--sidebar-width) md:translate-x-0",
       "md:transition-[width,translate] md:group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
       "md:group-data-[variant=floating]:group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]",
       "md:group-data-[variant=inset]:group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]",
