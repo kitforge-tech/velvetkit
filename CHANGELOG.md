@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+Changes:
+
+- `Sidebar`: two more layouts. A `header` on `Sidebar::Wrapper` stretches
+  across the top, on the sidebar's surface so the two frame the page, with
+  the sidebar and page below it; the sidebar sticks just under the header,
+  as tall as what's left, with no height to work out by hand
+  (`header_height:`, 3.5rem by default). And an icon rail with a panel of
+  pages beside it, both `nested:` sidebars inside the outer one, which
+  collapses to the rail and opens both as the phone's drawer. A rail button
+  with `section:` shows that section's panel straight away, with no page to
+  load, and opens the sidebar if it was collapsed. `MenuButton` has
+  `shape: :block`, a row whose current page is filled in as a rounded block
+  with no bar at the edge; `shape: :icon` for the rail, a square filled in
+  for the current section with its name as a tooltip; and `tooltip:` for any
+  shape. `Wrapper` takes `sidebar_width:` and keeps a `style:` of its own.
+  (#115)
+- `Tooltip`: positioned `fixed`, so one inside a clipped box, such as a
+  sidebar, shows in full beside it. (#115)
+
 ## 0.6.0 — 2026-11-23
 
 New components:

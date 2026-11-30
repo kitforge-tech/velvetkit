@@ -1,0 +1,19 @@
+<%# The bar across the top of the full-width-header previews: the app's logo,
+    a workspace switcher, then search and the account on the right. It's
+    what goes in UI::Sidebar::Wrapper's `header` slot; the wrapper draws the
+    <header> itself, sticky and --header-height tall. %>
+<img src="/velvetkit/mark-light.svg" alt="VelvetKit" class="size-7 shrink-0 dark:hidden">
+<img src="/velvetkit/mark-dark.svg" alt="VelvetKit" class="hidden size-7 shrink-0 dark:block">
+<%= render(UI::Button.new(variant: :ghost, size: :sm, class: "gap-2")) do %>
+  <%= render(UI::Avatar.new(size: :sm, color: :purple)) { "A" } %>
+  <span class="font-medium">acme</span>
+  <%= render(UI::Icon.new(name: "chevrons-up-down", size: :sm, class: "text-muted-foreground")) %>
+<% end %>
+<div class="ms-auto flex items-center gap-2">
+  <%= render(UI::Button.new(variant: :outline, size: :sm, class: "w-56 justify-start gap-2 text-muted-foreground max-lg:hidden")) do %>
+    <%= render(UI::Icon.new(name: "search", size: :sm)) %>
+    <span>Search…</span>
+    <%= render(UI::Kbd.new("mod+k", size: :sm, class: "ms-auto")) %>
+  <% end %>
+  <%= render(UI::Avatar.new(size: :md, color: :purple)) { "A" } %>
+</div>

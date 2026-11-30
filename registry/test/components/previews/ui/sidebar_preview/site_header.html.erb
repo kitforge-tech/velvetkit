@@ -1,0 +1,52 @@
+<%# The header stretched across the top, the sidebar and page below it. The
+    wrapper's `header` slot is all it takes: the sidebar sticks just under
+    the header, as tall as what's left, with no height to work out by hand.
+    The phone's menu button goes in the header, since there's no sidebar
+    to put it in until it opens. The current page is filled in:
+    `shape: :block`. %>
+<% sections = UI::SidebarPreview::SECTIONS %>
+<% projects = ["Website redesign", "Spring campaign", "Mobile onboarding", "Pricing page", "Support handbook", "Q3 planning", "Partner portal", "Brand refresh"] %>
+
+<%# Fills the preview pane, so the sidebar's footer is in sight. %>
+<div class="relative h-[calc(100svh-3rem)] min-h-96 overflow-hidden rounded-lg border transform-gpu">
+  <%= render(UI::Sidebar::Wrapper.new(min_height: :none, class: "h-full")) do |wrapper| %>
+    <% wrapper.with_header(class: "gap-2 px-3") do %>
+      <%= render(UI::Sidebar::Trigger.new(sidebar_id: "preview-sidebar-site-header", class: "md:hidden")) %>
+      <%= render "ui/sidebar_preview/top_bar" %>
+    <% end %>
+
+    <%= render(UI::Sidebar.new(id: "preview-sidebar-site-header", collapsible: :icon)) do |sidebar| %>
+      <% sidebar.with_sidebar_content do |content| %>
+        <% content.with_sidebar_group(class: "px-3 py-4 group-data-[collapsible=icon]:px-2") do |group| %>
+          <% group.with_menu do |menu| %>
+            <% sections.each do |key, nav| %>
+              <% menu.with_menu_item do |item| %>
+                <% item.with_menu_button("#", active: key == "projects", shape: :block, tooltip: nav[:text]) do %>
+                  <%= render(UI::Icon.new(name: nav[:icon], size: :sm)) %>
+                  <span><%= nav[:text] %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% sidebar.with_sidebar_footer(class: "border-t border-sidebar-border px-3 group-data-[collapsible=icon]:px-2 max-md:hidden") do %>
+        <%= render(UI::Sidebar::Trigger.new(sidebar_id: "preview-sidebar-site-header")) %>
+      <% end %>
+    <% end %>
+
+    <%= render(UI::Sidebar::Inset.new(class: "@container overflow-y-auto")) do %>
+      <div class="mx-auto w-full max-w-4xl space-y-6 p-6 @xl:p-8">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-semibold">Projects</h1>
+          <p class="text-sm text-muted-foreground">Scroll this page: the header and the sidebar stay put.</p>
+        </div>
+        <div class="space-y-3">
+          <% projects.each do |name| %>
+            <div class="rounded-lg border px-4 py-5 text-sm"><%= name %></div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

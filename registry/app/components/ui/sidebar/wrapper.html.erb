@@ -1,1 +1,1 @@
-<%= tag.div(**@system_args) do %><%= content %><% end %>
+<%= tag.div(**@system_args) do %><% if header? %><%= header %><div data-slot="sidebar-wrapper-body" class="flex min-h-0 w-full flex-1"><%= content %></div><% else %><%= content %><% end %><% end %>

@@ -49,4 +49,53 @@ class UI::Sidebar::MenuButtonTest < ViewComponent::TestCase
     link = page.find("a", text: "Dashboard")
     assert_equal "step", link[:"aria-current"]
   end
+
+  def test_icon_shape_fills_the_current_section_and_names_it_in_a_tooltip
+    render_inline(UI::Sidebar::MenuButton.new("/projects", shape: :icon, active: true)) do
+      '<svg></svg><span>Projects</span>'.html_safe
+    end
+    link = page.find("a[href='/projects']")
+    assert_equal "icon", link[:"data-shape"]
+    assert_includes link[:class], "size-8"
+    assert_includes link[:class], "data-[active=true]:bg-sidebar-primary/15"
+    # The text stays for screen readers.
+    assert_includes link[:class], "[&>span]:sr-only"
+    assert_selector "[data-controller=ui--tooltip] [role=tooltip]", text: "Projects", visible: :all
+  end
+
+  def test_a_tooltip_of_its_own
+    render_inline(UI::Sidebar::MenuButton.new("#", tooltip: "Go home")) { "Home" }
+    assert_selector "[role=tooltip]", text: "Go home", visible: :all
+  end
+
+  def test_no_tooltip_unless_asked_for
+    render_inline(UI::Sidebar::MenuButton.new("#")) { "Home" }
+    assert_no_selector "[data-controller=ui--tooltip]"
+  end
+
+  def test_block_shape_fills_the_current_page_without_a_bar
+    render_inline(UI::Sidebar::MenuItem.new) do |item|
+      item.with_menu_button("#", active: true, shape: :block) { "Inbox" }
+    end
+    link = page.find("a", text: "Inbox")
+    assert_equal "block", link[:"data-shape"]
+    assert_includes link[:class], "rounded-lg"
+    assert_includes link[:class], "data-[active=true]:bg-sidebar-primary/15"
+    # The edge bar is for the default shape only.
+    assert_includes page.find("li")[:class], "has-[[data-active=true][data-shape=default]]:before:opacity-100"
+  end
+
+  def test_a_section_button_shows_its_panel_without_loading_a_page
+    render_inline(UI::Sidebar::MenuButton.new(section: "inbox", shape: :icon, active: true)) do
+      '<svg></svg><span>Inbox</span>'.html_safe
+    end
+    button = page.find("button[type=button][data-section=inbox]")
+    assert_equal "ui--sidebar#showSection", button[:"data-action"]
+    assert_equal "inbox", button[:"data-ui--sidebar-section-param"]
+    assert_equal UI::Sidebar.section_id("inbox"), button[:"aria-controls"]
+    assert_equal "true", button[:"aria-expanded"]
+    # It shows a panel rather than being the current page.
+    assert_nil button[:"aria-current"]
+    assert_no_selector "a"
+  end
 end
