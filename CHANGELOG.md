@@ -17,8 +17,9 @@ Changes:
   with no bar at the edge; `shape: :icon` for the rail, a square filled in
   for the current section with its name as a tooltip; and `tooltip:` for any
   shape. `Wrapper` takes `sidebar_width:` and keeps a `style:` of its own.
+  (#115)
 - `Tooltip`: positioned `fixed`, so one inside a clipped box, such as a
-  sidebar, shows in full beside it.
+  sidebar, shows in full beside it. (#115)
 
 ## 0.6.0 — 2026-11-23
 
