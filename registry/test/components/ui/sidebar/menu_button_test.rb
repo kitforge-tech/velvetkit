@@ -58,8 +58,8 @@ class UI::Sidebar::MenuButtonTest < ViewComponent::TestCase
     assert_equal "icon", link[:"data-shape"]
     assert_includes link[:class], "size-8"
     assert_includes link[:class], "data-[active=true]:bg-sidebar-primary/15"
-    # The text stays for screen readers.
-    assert_includes link[:class], "[&>span]:sr-only"
+    # The text stays in the button, clipped, as its name.
+    assert_selector "a[href='/projects'] span", text: "Projects"
     assert_selector "[data-controller=ui--tooltip] [role=tooltip]", text: "Projects", visible: :all
   end
 
@@ -97,5 +97,14 @@ class UI::Sidebar::MenuButtonTest < ViewComponent::TestCase
     # It shows a panel rather than being the current page.
     assert_nil button[:"aria-current"]
     assert_no_selector "a"
+  end
+
+  def test_an_icon_button_widens_to_show_its_name_when_no_panel_is_beside_the_rail
+    render_inline(UI::Sidebar::MenuButton.new("/", shape: :icon)) { '<svg></svg><span>Home</span>'.html_safe }
+    link = page.find("a[href='/']")
+    assert_includes link[:class], "size-8"
+    assert_includes link[:class], "group-[:has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))]:w-full"
+    # The name stays in the button, clipped, so it's still its name.
+    assert_selector "a[href='/'] span", text: "Home"
   end
 end

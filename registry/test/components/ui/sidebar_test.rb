@@ -155,8 +155,10 @@ class UI::SidebarTest < ViewComponent::TestCase
   def test_a_panel_hides_when_the_outer_sidebar_collapses_to_icons
     render_inline(UI::Sidebar.new(nested: :panel)) { "Pages" }
     panel = page.find("div[data-nested=panel]")
-    assert_includes panel[:class], "flex-1"
-    assert_includes panel[:class], "md:group-data-[collapsible=icon]:hidden"
+    # It slides out at its own width, then fades and leaves the tab order.
+    assert_includes panel[:class], "md:w-[calc(var(--sidebar-width)-var(--sidebar-width-icon))]"
+    assert_includes panel[:class], "md:group-data-[collapsible=icon]:invisible"
+    assert_includes panel[:class], "md:group-data-[collapsible=icon]:opacity-0"
   end
 
   def test_a_section_panel_shows_only_when_active
@@ -167,5 +169,20 @@ class UI::SidebarTest < ViewComponent::TestCase
 
     render_inline(UI::Sidebar.new(nested: :panel, section: "team")) { "Members" }
     assert_selector "div[data-section=team][hidden]", visible: :all
+  end
+
+  def test_a_rail_with_no_panel_showing_is_the_whole_sidebar
+    render_in_view_context do
+      render(UI::Sidebar.new(id: "outer")) do
+        render(UI::Sidebar.new(nested: :rail)) { "Sections" }
+      end
+    end
+    no_panel = ":has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))"
+    # The sidebar keeps its width, and the rail takes all of it: open or collapsed.
+    container = page.find("[data-slot=sidebar-container]", visible: :all)
+    refute_includes container[:class], "sidebar-width-icon)]"
+    rail = page.find("[data-nested=rail]", visible: :all)
+    assert_includes rail[:class], "group-[#{no_panel}]:w-full"
+    assert_includes rail[:class], "transition-[width]"
   end
 end

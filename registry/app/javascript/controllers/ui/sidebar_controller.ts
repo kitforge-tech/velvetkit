@@ -82,12 +82,20 @@ export default class extends Controller<HTMLElement> {
     if (!section) return;
 
     this.element.querySelectorAll<HTMLElement>('[data-nested=panel][data-section]').forEach((panel) => {
-      panel.hidden = panel.dataset.section !== section;
+      const show = panel.dataset.section === section;
+      if (show && panel.hidden) {
+        // Fades in, once; on a page load it's just there.
+        panel.classList.add('animate-in', 'fade-in-0', 'duration-200');
+        panel.addEventListener('animationend', () => panel.classList.remove('animate-in', 'fade-in-0', 'duration-200'), { once: true });
+      }
+      panel.hidden = !show;
     });
-    this.element.querySelectorAll<HTMLElement>('button[data-sidebar=menu-button][data-section]').forEach((button) => {
+    // The rail fills in the section showing, and no other; a link's
+    // aria-current still says which page this is.
+    this.element.querySelectorAll<HTMLElement>('[data-nested=rail] [data-sidebar=menu-button]').forEach((button) => {
       const shown = button.dataset.section === section;
       button.dataset.active = String(shown);
-      button.setAttribute('aria-expanded', String(shown));
+      if (button.dataset.section) button.setAttribute('aria-expanded', String(shown));
     });
     if (!this.mobile && this.state === 'collapsed') this.setState('expanded');
   }
