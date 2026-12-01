@@ -8,7 +8,9 @@
 # rounded block, with no bar; :pill, the same filled in edge to edge and
 # rounded at both ends; or :icon, the icon alone in a square, filled in
 # for the current page, for a rail of sections (`nested: :rail` on UI::Sidebar).
-# An :icon button's text stays for screen readers, and shows as a tooltip.
+# An :icon button's text is its name for screen readers, clipped out of sight,
+# and shows as a tooltip; with no panel beside the rail, it shows beside the
+# icon instead.
 #
 # `section:` in place of a path makes it a button that shows that section's
 # panel (`nested: :panel, section:` on UI::Sidebar) beside the rail, at once,
@@ -25,7 +27,10 @@ class UI::Sidebar::MenuButton < UI::Base
     default: "h-8 rounded-md p-2 data-[active=true]:bg-sidebar-primary/10",
     block: "h-9 gap-3 rounded-lg px-3 data-[active=true]:bg-sidebar-primary/15",
     pill: "h-10 gap-3 rounded-full px-4 data-[active=true]:bg-sidebar-primary/15 group-data-[collapsible=icon]:rounded-full!",
-    icon: "size-8 shrink-0 justify-center rounded-md p-0 data-[active=true]:bg-sidebar-primary/15 [&>span]:sr-only"
+    # A square with the icon centred and the name clipped beside it. With no
+    # panel beside the rail the button widens to show the name, and the width
+    # transition does the rest, open or collapsed.
+    icon: "size-8 shrink-0 justify-start gap-2 rounded-md px-2 data-[active=true]:bg-sidebar-primary/15 group-[:has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))]:w-full"
   }.freeze
 
   # rubocop:disable Lint/UnusedMethodArgument

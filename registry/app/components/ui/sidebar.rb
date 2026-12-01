@@ -55,6 +55,11 @@
 # same, without the switching: its links are the pages of the section the
 # server says you're in.
 #
+# A rail button with a path in place of `section:` is a link to a page of its
+# own, with no panel. On such a page no panel is `active:`, and the rail is
+# the whole sidebar, like any sidebar: open, its buttons show their names, and
+# the trigger collapses it to the icons.
+#
 # The outer one is the drawer on a phone, and what collapses: to the rail with
 # `collapsible: :icon`, the panel hidden. A nested sidebar is a plain column
 # with the same header, content and footer slots.
@@ -121,7 +126,20 @@ class UI::Sidebar < UI::Base
     end
     @system_args[:class] = cn(
       "bg-sidebar text-sidebar-foreground flex h-full min-h-0 flex-col overflow-hidden",
-      (@nested == :rail ? "w-(--sidebar-width-icon) shrink-0 border-e border-sidebar-border" : "min-w-0 flex-1 md:group-data-[collapsible=icon]:hidden"),
+      (if @nested == :rail
+         # With no panel showing the rail is the whole sidebar and its buttons
+         # show their names (see UI::Sidebar::MenuButton). Its width moves
+         # with the rest, so a panel opening or closing slides.
+         "w-(--sidebar-width-icon) shrink-0 border-e border-sidebar-border transition-[width] duration-200 ease-linear " \
+         "motion-reduce:transition-none group-[:has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))]:w-full group-[:has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))]:border-e-0"
+       else
+         # Its own width on a wide screen, so collapsing slides it out, clipped
+         # rather than squeezed, and fades it; invisible at the end keeps
+         # its links out of the tab order.
+         "min-w-0 flex-1 md:w-[calc(var(--sidebar-width)-var(--sidebar-width-icon))] md:flex-none md:shrink-0 " \
+         "transition-[opacity,visibility] duration-200 motion-reduce:transition-none " \
+         "md:group-data-[collapsible=icon]:invisible md:group-data-[collapsible=icon]:opacity-0"
+       end),
       @system_args[:class]
     )
   end
