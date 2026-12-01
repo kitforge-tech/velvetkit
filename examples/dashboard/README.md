@@ -22,6 +22,13 @@ Start the docs site and open <http://localhost:3000/examples/dashboard>:
 
 ## What's where
 
+- **Layout:** `app/views/layouts/helio/application.html.erb` fills the window
+  with the sidebar's rail layout: a header across the top, an icon rail, and
+  the page. Overview is a link in the rail with no panel, so there the rail
+  is the whole sidebar, open with its names and collapsing to the icons;
+  Customers opens a panel of its views and top
+  accounts beside the rail, with no page to load. `rail_items` in
+  `app/helpers/helio/dashboard_helper.rb` lists both.
 - **Components:** it uses the site's copy of the kit (`UI::`): the sidebar,
   `Table` with sortable headers and rows to select, `SelectionBar`,
   `Pagination`, `Chart`, `Tabs`, `Timeline`, `Menu` and `Command`.

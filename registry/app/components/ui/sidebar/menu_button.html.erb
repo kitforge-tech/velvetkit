@@ -3,7 +3,8 @@
 <% if label %>
 <%= render(UI::Tooltip.new(class: "flex")) do |tooltip| %>
   <% tooltip.with_trigger(class: "flex w-full") { button } %>
-  <% tooltip.with_content(side: :right) { label } %>
+  <%# The names show beside the icons when no panel is beside the rail, so no tooltip then. %>
+  <% tooltip.with_content(side: :right, class: "group-[:has([data-nested=rail]):not(:has([data-nested=panel]:not([hidden])))]:group-data-[collapsible='']:hidden!") { label } %>
 <% end %>
 <% else %>
 <%= button %>
