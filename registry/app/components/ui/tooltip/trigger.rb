@@ -22,11 +22,15 @@ class UI::Tooltip::Trigger < UI::Base
     opts[:type] = :button if opts[:as]&.to_sym == :button
     opts[:"aria-describedby"] = "ui-tooltip-content-#{@tooltip.id}"
     opts[:"data-ui--tooltip-target"] = "trigger"
+    # The trigger is a wrapper, and what takes focus is the button or link in
+    # it. `focus` and `blur` don't bubble, so they never reached the wrapper;
+    # `focusin` and `focusout` do. Escape closes it, without moving focus.
     opts[:"data-action"] = [
       "mouseenter->ui--tooltip#show",
       "mouseleave->ui--tooltip#hide",
-      "focus->ui--tooltip#show",
-      "blur->ui--tooltip#hide"
+      "focusin->ui--tooltip#show",
+      "focusout->ui--tooltip#hide",
+      "keydown.esc->ui--tooltip#hide"
     ].join(" ")
     opts
   end
