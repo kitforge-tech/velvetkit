@@ -71,8 +71,43 @@ export default class extends Controller<HTMLElement> {
   };
 
   // A link followed in the drawer closes it, so the next page isn't under it.
+  //
+  // A rail link to a page with no panel of its own is a page load, which draws
+  // the sidebar as it will be, with nothing to animate from. So the rail
+  // starts the change itself, panel out and rail widening, while the page
+  // loads, and the new page then draws the same state.
   navigate(event: Event) {
-    if (this.mobile && (event.target as Element).closest('a[href]')) this.close();
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+    if (!link) return;
+
+    if (this.mobile) this.close();
+    if (link.dataset.section || !link.closest('[data-nested=rail]')) return;
+
+    const click = event as MouseEvent;
+    const plain = !click.defaultPrevented && click.button === 0 && !(click.metaKey || click.ctrlKey || click.shiftKey || click.altKey);
+    if (plain && (!link.target || link.target === '_self')) {
+      this.reveal('');
+      link.dataset.active = 'true';
+      this.holdRender();
+    }
+  }
+
+  // Turbo swaps the page in as soon as it has loaded, which is likely before
+  // the 200ms slide is over, and the slide would jump to its end. Holds the
+  // swap until the slide is done; a page that takes longer isn't held.
+  private holdRender() {
+    const started = performance.now();
+    const hold = (event: Event) => {
+      const { resume } = (event as CustomEvent<{ resume?: () => void }>).detail ?? {};
+      const left = 200 - (performance.now() - started);
+      if (!resume || left <= 0) return;
+
+      event.preventDefault();
+      window.setTimeout(resume, left);
+    };
+    document.addEventListener('turbo:before-render', hold, { once: true });
+    // Not followed by a Turbo render (a full page load, or it failed): let go.
+    window.setTimeout(() => document.removeEventListener('turbo:before-render', hold), 5000);
   }
 
   // A rail button with `section:` shows that section's panel and hides the
@@ -81,6 +116,14 @@ export default class extends Controller<HTMLElement> {
     const section = String(event.params.section ?? '');
     if (!section) return;
 
+    this.reveal(section);
+    if (!this.mobile && this.state === 'collapsed') this.setState('expanded');
+  }
+
+  // Shows one section's panel, or none with '', and fills in its rail button.
+  // With no panel showing the rail widens to the whole sidebar (CSS, off
+  // what's hidden), and that's what animates.
+  private reveal(section: string) {
     this.element.querySelectorAll<HTMLElement>('[data-nested=panel][data-section]').forEach((panel) => {
       const show = panel.dataset.section === section;
       if (show && panel.hidden) {
@@ -93,11 +136,10 @@ export default class extends Controller<HTMLElement> {
     // The rail fills in the section showing, and no other; a link's
     // aria-current still says which page this is.
     this.element.querySelectorAll<HTMLElement>('[data-nested=rail] [data-sidebar=menu-button]').forEach((button) => {
-      const shown = button.dataset.section === section;
+      const shown = section !== '' && button.dataset.section === section;
       button.dataset.active = String(shown);
       if (button.dataset.section) button.setAttribute('aria-expanded', String(shown));
     });
-    if (!this.mobile && this.state === 'collapsed') this.setState('expanded');
   }
 
   // Opens or closes a group of links under a menu item.
