@@ -26,11 +26,14 @@ class UI::Toast < UI::Base
   # this same 300ms before removing a dismissed toast from the DOM — keep
   # them in sync if this changes.
   #
-  # A neutral bg-popover surface, same as Dialog/Sheet/Popover/Menu — the
-  # other floating, elevated surfaces in the kit. Variant color is carried by
-  # the icon alone, nothing else on the card changes: Alert is the one place
-  # that tints its whole surface, because it sits inline in the page rather
-  # than floating above it.
+  # The default is a neutral bg-popover surface, same as Dialog/Sheet/Popover/
+  # Menu, the other floating, elevated surfaces in the kit. The others fill the
+  # whole card in their colour with light text, so what kind of message it is
+  # reads at a glance from across the page, where a tinted icon alone didn't;
+  # the icon and the close button take the text's colour.
+  #
+  # The first line of text is 24px tall (leading-6), and the icon and the close
+  # button are centred on it, so the three sit on one line.
   # fill-mode-forwards matters here specifically: tw-animate-css's
   # animate-in/animate-out default to animation-fill-mode: none, so without
   # it the element snaps back to its unanimated state (fully visible, no
@@ -43,14 +46,14 @@ class UI::Toast < UI::Base
           "text-popover-foreground shadow-lg pointer-events-auto duration-300 fill-mode-forwards " \
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2 " \
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-2 " \
-          "[&>svg]:translate-y-0.5 [&>svg]:shrink-0",
+          "[&>svg]:mt-1 [&>svg]:shrink-0",
     variants: {
       variant: {
         default:     "[&>svg]:text-muted-foreground",
-        success:     "[&>svg]:text-emerald-600 dark:[&>svg]:text-emerald-400",
-        destructive: "[&>svg]:text-destructive",
-        warning:     "[&>svg]:text-amber-600 dark:[&>svg]:text-amber-400",
-        info:        "[&>svg]:text-sky-600 dark:[&>svg]:text-sky-400"
+        success:     "border-emerald-700 bg-emerald-600 text-white dark:border-emerald-600 dark:bg-emerald-700",
+        destructive: "border-destructive bg-destructive text-white dark:border-red-600 dark:bg-red-700",
+        warning:     "border-amber-600 bg-amber-500 text-amber-950 dark:border-amber-500 dark:bg-amber-600 dark:text-white",
+        info:        "border-sky-700 bg-sky-600 text-white dark:border-sky-600 dark:bg-sky-700"
       }
     },
     defaults: { variant: :default }

@@ -32,8 +32,12 @@ class UI::TooltipTest < ViewComponent::TestCase
     trigger = page.find("[data-ui--tooltip-target='trigger']")
     assert trigger[:"data-action"].include?("mouseenter->ui--tooltip#show")
     assert trigger[:"data-action"].include?("mouseleave->ui--tooltip#hide")
-    assert trigger[:"data-action"].include?("focus->ui--tooltip#show")
-    assert trigger[:"data-action"].include?("blur->ui--tooltip#hide")
+    # focusin/focusout, not focus/blur: the button or link inside the trigger
+    # takes focus, and only these bubble up to it.
+    assert trigger[:"data-action"].include?("focusin->ui--tooltip#show")
+    assert trigger[:"data-action"].include?("focusout->ui--tooltip#hide")
+    assert trigger[:"data-action"].include?("keydown.esc->ui--tooltip#hide")
+    refute_match(/(^| )focus->/, trigger[:"data-action"])
   end
 
   def test_content_has_role_tooltip
