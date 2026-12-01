@@ -13,7 +13,43 @@ permissions:
   contents: read
 
 jobs:
+  # Which checks a change can affect (.github/scripts/changed-checks.sh). A
+  # pull request that only edits the changelog or the sitemap's dates has no
+  # Ruby to lint, no gems to audit and nothing for the component tests to find,
+  # so those skip. Anything not named there runs everything, and so does a
+  # push to main.
+  #
+  # The required checks are kept as they are: lint and scan_ruby are skipped
+  # whole (a skipped job counts as passing), and the test matrix is skipped
+  # step by step, since a skipped matrix job is reported under an unexpanded
+  # name and would never satisfy "test (3.4)".
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      lint: ${{ steps.filter.outputs.lint }}
+      scan_ruby: ${{ steps.filter.outputs.scan_ruby }}
+      test: ${{ steps.filter.outputs.test }}
+      site: ${{ steps.filter.outputs.site }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            printf '%s\n' lint=true scan_ruby=true test=full site=true | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE...$HEAD" | tee /dev/stderr | .github/scripts/changed-checks.sh | tee -a "$GITHUB_OUTPUT"
+
   lint:
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -27,6 +63,8 @@ jobs:
         run: bundle exec rubocop -f github
 
   scan_ruby:
+    needs: changes
+    if: needs.changes.outputs.scan_ruby == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -51,29 +89,44 @@ jobs:
           brakeman --no-pager
 
   test:
+    needs: changes
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         # pagy 43, used by the components' tests, needs Ruby 3.3+.
         ruby: ["3.3", "3.4", "4.0"]
+    env:
+      # The whole suite on every Ruby, or for a changelog alone, its tests on 3.4.
+      FULL: ${{ needs.changes.outputs.test == 'full' }}
+      CHANGELOG_ONLY: ${{ needs.changes.outputs.test == 'changelog' && matrix.ruby == '3.4' }}
     steps:
       - uses: actions/checkout@v5
+        if: env.FULL == 'true' || env.CHANGELOG_ONLY == 'true'
 
       - uses: ruby/setup-ruby@v1
+        if: env.FULL == 'true' || env.CHANGELOG_ONLY == 'true'
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - name: Gem, components and namespaced copies
+        if: env.FULL == 'true'
         run: bundle exec rake test
 
       - name: Build the gem
+        if: env.FULL == 'true'
         run: gem build velvetkit.gemspec
+
+      - name: Changelog tests
+        if: env.CHANGELOG_ONLY == 'true'
+        run: bundle exec ruby -Itest test/velvetkit/changelog_test.rb test/velvetkit/changelog_release_test.rb
 
   # The docs site renders every page, component example, release note and
   # SEO/AI endpoint from the registry, so a change to either can break it.
   site:
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
