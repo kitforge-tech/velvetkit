@@ -23,47 +23,36 @@ class UI::ToastTest < ViewComponent::TestCase
     assert_includes toast_el[:class].split, "fill-mode-forwards"
   end
 
-  def test_surface_is_neutral_regardless_of_variant
-    # Color lives on the icon only, not the surface — matching
-    # Dialog/Sheet/Popover/Menu rather than Alert's tinted banner.
-    %i[default success destructive warning info].each do |variant|
-      render_inline(UI::Toast.new(variant: variant, title: "x"))
-      classes = toast_el[:class].split
-      assert_includes classes, "bg-popover"
-      assert_includes classes, "text-popover-foreground"
-      refute classes.any? { |c| c.match?(/^(bg|border)-(emerald|amber|sky|destructive)/) },
-             "variant #{variant} colored something other than the icon"
-    end
-  end
-
-  def test_default_variant_classes
+  def test_default_surface_is_neutral
+    # Like Dialog/Sheet/Popover/Menu; the icon is muted.
     render_inline(UI::Toast.new(title: "x"))
     classes = toast_el[:class].split
+    assert_includes classes, "bg-popover"
+    assert_includes classes, "text-popover-foreground"
     assert_includes classes, "[&>svg]:text-muted-foreground"
   end
 
-  def test_success_variant_classes
-    render_inline(UI::Toast.new(variant: :success, title: "x"))
-    classes = toast_el[:class].split
-    assert_includes classes, "[&>svg]:text-emerald-600"
+  def test_each_coloured_variant_fills_the_whole_card
+    { success: "bg-emerald-600", destructive: "bg-destructive", warning: "bg-amber-500", info: "bg-sky-600" }.each do |variant, fill|
+      render_inline(UI::Toast.new(variant: variant, title: "x"))
+      classes = toast_el[:class].split
+      assert_includes classes, fill, "#{variant} isn't filled"
+      refute_includes classes, "bg-popover", "#{variant} kept the neutral surface"
+      refute_includes classes, "text-popover-foreground"
+      assert classes.any? { |c| c.start_with?("text-") && c != "text-popover-foreground" }, "#{variant} has no text colour of its own"
+      # The icon takes the text's colour, so no colour of its own.
+      refute classes.any? { |c| c.start_with?("[&>svg]:text-") }
+    end
   end
 
-  def test_destructive_variant_classes
-    render_inline(UI::Toast.new(variant: :destructive, title: "x"))
-    classes = toast_el[:class].split
-    assert_includes classes, "[&>svg]:text-destructive"
-  end
-
-  def test_warning_variant_classes
-    render_inline(UI::Toast.new(variant: :warning, title: "x"))
-    classes = toast_el[:class].split
-    assert_includes classes, "[&>svg]:text-amber-600"
-  end
-
-  def test_info_variant_classes
-    render_inline(UI::Toast.new(variant: :info, title: "x"))
-    classes = toast_el[:class].split
-    assert_includes classes, "[&>svg]:text-sky-600"
+  def test_the_first_line_is_24px_with_the_icon_and_close_centred_on_it
+    render_inline(UI::Toast.new(title: "Saved", description: "Your changes are in."))
+    assert_includes toast_el[:class].split, "[&>svg]:mt-1"
+    assert_selector "[data-ui--toast-target=title].leading-6"
+    # A description alone gets the same first line.
+    render_inline(UI::Toast.new(description: "Only this."))
+    assert_selector "[data-ui--toast-target=description].first\\:py-0\\.5"
+    assert_selector "button.-my-0\\.5"
   end
 
   def test_default_icon_per_variant
