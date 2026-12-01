@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.6.2 — 2026-12-01
+
+Changes:
+
+- `Sidebar`: a rail with no panel showing is the whole sidebar, like any
+  other: open, its buttons show their names beside the icons, and the
+  trigger collapses it to the icons. Before, the sidebar kept its full width
+  with an empty space beside the rail. The motion is smoother too: the rail,
+  its buttons and the panel move with the sidebar's width, a panel slides
+  out clipped and fades when the sidebar collapses, and fades in when a rail
+  button shows it. A rail link to a page with no panel slides the panel out
+  before the page loads, so the change is seen, not jumped to. (#117)
+- Docs: Helio, the example dashboard, fills the window with the rail layout:
+  a header across the top, an icon rail, and a panel of Customers' views.
+  (#117)
+
 ## 0.6.1 — 2026-11-30
 
 Changes:
