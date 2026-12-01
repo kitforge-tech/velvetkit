@@ -6,7 +6,10 @@ class HelioTest < ActionDispatch::IntegrationTest
     get "/examples/dashboard"
     assert_response :success
     assert_select "title", /\AOverview · Helio/
-    assert_select "aside#helio-sidebar a[aria-current=page]", text: "Overview"
+    # Overview is a link in the rail, with no panel showing beside it.
+    assert_select "aside#helio-sidebar [data-nested=rail] a[aria-current=page][data-shape=icon]", text: "Overview"
+    assert_select "aside#helio-sidebar [data-nested=panel][data-section=customers][hidden]"
+    assert_select "aside#helio-sidebar [data-nested=panel]:not([hidden])", count: 0
     assert_select "main ul li", minimum: 4
     assert_select "main", /Monthly revenue/
     assert_select "[data-slot=chart]", 3
@@ -20,6 +23,10 @@ class HelioTest < ActionDispatch::IntegrationTest
     get "/examples/dashboard/customers"
     assert_response :success
     assert_select "nav[aria-label=Views] a[aria-current=page]", /All/
+    # Customers opens its panel in the rail, its pages listed beside it.
+    assert_select "[data-nested=rail] button[data-section=customers][data-active=true][aria-expanded=true]"
+    assert_select "[data-nested=panel][data-section=customers]:not([hidden]) a[aria-current=page]", /All customers/
+    assert_select "[data-nested=panel][data-section=customers] a[href=?]", "/examples/dashboard/customers?view=trialing", text: /Trialing/
     assert_select "table[aria-label=Customers] tbody tr", 20
     assert_select "tbody [data-selection=item][form=bulk]", 20
     assert_select "th[aria-sort=descending]", /MRR/
