@@ -133,3 +133,14 @@ views), and the test matrix above on Ruby 3.3, 3.4 and 4.0. A `site` job copies
 the kit into the docs app, type-checks the Stimulus controllers (`bun run
 typecheck`, as Bun builds TypeScript without checking it) and runs the site's
 `bin/rails test`.
+
+Not every change runs all of it. `.github/scripts/changed-checks.sh` reads the
+files a pull request changes and skips what they can't affect, so a pull
+request that only edits `CHANGELOG.md` and `site/config/lastmod.yml` runs the
+changelog's tests on Ruby 3.4 and the `site` job, and skips rubocop, the
+audits and the rest of the tests. The required checks (`lint`, `scan_ruby`,
+`test (3.3)`, `(3.4)`, `(4.0)`) still report, as passing: a skipped job counts
+as one, and the test matrix is skipped step by step because a skipped matrix
+job would be reported under another name. A push to `main`, and any change
+under `.github/`, runs everything. If you add something CI should check, add
+its path to that script and a case to `test/velvetkit/ci_changes_test.rb`.
