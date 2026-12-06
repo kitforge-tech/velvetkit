@@ -8,6 +8,12 @@ import { useFloating } from './_internal/use_floating.js';
 // and Shift+F10 fire contextmenu with no pointer). The menu is placed against a
 // zero-size anchor moved to that point, so Floating UI keeps it on screen.
 //
+// Two events tell the page which thing was clicked, for one menu over many
+// things (the rows of a table, which can't each hold a wrapper element):
+// `ui--context-menu:open`, cancelable, before it opens, and
+// `ui--context-menu:select`, when an item is picked. Both carry the clicked
+// element as detail.target. Cancelling `open` leaves the browser's own menu.
+//
 // Dismissing is done here, on pointerdown rather than click: a long press opens
 // the menu while the finger is still down, and the click that follows lifting
 // it must not close it again.
@@ -27,6 +33,7 @@ export default class extends Controller<HTMLElement> {
   private pressTimer: number | null = null;
   private pressFrom: { x: number; y: number } | null = null;
   private returnFocus: HTMLElement | null = null;
+  private clicked: HTMLElement | null = null;
   private isOpen = false;
 
   connect() {
@@ -43,7 +50,12 @@ export default class extends Controller<HTMLElement> {
   contextmenu(event: MouseEvent) {
     if (this.disabledValue || event.defaultPrevented) return;
 
+    const target = event.target as HTMLElement;
+    const opening = this.dispatch('open', { detail: { target, x: event.clientX, y: event.clientY }, cancelable: true });
+    if (opening.defaultPrevented) return;
+
     event.preventDefault();
+    this.clicked = target;
     // The menu key has no pointer: its event has no position, or a pointerType
     // of ''. Then the menu opens at the element, and focus goes into it.
     const keyboard = (event as PointerEvent).pointerType === '' || (event.clientX === 0 && event.clientY === 0);
@@ -65,6 +77,11 @@ export default class extends Controller<HTMLElement> {
       // Android sends contextmenu for a long press itself, at about this time.
       if (this.isOpen) return;
 
+      const target = event.target as HTMLElement;
+      const opening = this.dispatch('open', { detail: { target, x: event.clientX, y: event.clientY }, cancelable: true });
+      if (opening.defaultPrevented) return;
+
+      this.clicked = target;
       this.show(event.clientX, event.clientY, false);
     }, LONG_PRESS);
   }
@@ -115,8 +132,11 @@ export default class extends Controller<HTMLElement> {
 
   // Picking an item closes the menu and puts focus back.
   pick(event: Event) {
-    const item = (event.target as HTMLElement).closest('[role="menuitem"]');
-    if (item && !item.hasAttribute('data-disabled')) this.hide();
+    const item = (event.target as HTMLElement).closest<HTMLElement>('[role="menuitem"]');
+    if (!item || item.hasAttribute('data-disabled')) return;
+
+    this.dispatch('select', { detail: { item, target: this.clicked } });
+    this.hide();
   }
 
   private hide(restoreFocus = true) {

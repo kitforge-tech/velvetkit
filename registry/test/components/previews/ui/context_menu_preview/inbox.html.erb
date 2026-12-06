@@ -1,0 +1,95 @@
+<%
+  emails = [
+    { from: "Priya Nair", subject: "Q4 launch checklist", snippet: "Can you check the last three items before Friday?", time: "9:41", unread: true },
+    { from: "Stripe", subject: "Your payout is on its way", snippet: "A payout of $2,480.00 will arrive in 2 business days.", time: "8:15", unread: true },
+    { from: "Daniel Okafor", subject: "Re: Pricing page copy", snippet: "Looks good to me. One small change to the second plan.", time: "Yesterday", unread: false },
+    { from: "GitHub", subject: "[velvetkit] Pull request merged", snippet: "ContextMenu: a menu that opens at the pointer was merged.", time: "Yesterday", unread: false },
+    { from: "Aisha Rahman", subject: "Lunch on Thursday?", snippet: "The new place on Church Street has a table for six.", time: "Mon", unread: false }
+  ]
+  keyed = ->(name, key) { safe_join([ name, tag.span(render(UI::Kbd.new(key)), class: "ml-auto pl-8 text-xs text-muted-foreground") ]) }
+%>
+<div class="w-[44rem] max-w-full space-y-2">
+  <%# The empty space under the messages has its own menu. Each message has its
+      own, nested inside, and the one under the pointer wins. %>
+  <%= render(UI::ContextMenu.new) do |inbox| %>
+    <% inbox.with_trigger(class: "min-h-80 overflow-hidden rounded-lg border", data: { inbox: true }) do %>
+      <div class="flex items-center justify-between border-b px-4 py-2.5">
+        <h3 class="text-sm font-semibold">Inbox</h3>
+        <span class="text-xs text-muted-foreground" data-unread-count></span>
+      </div>
+      <% emails.each do |email| %>
+        <%= render(UI::ContextMenu.new) do |message| %>
+          <% message.with_trigger(class: "flex items-center gap-3 border-b px-4 py-3 text-sm hover:bg-accent data-[unread=true]:font-semibold",
+                                  data: { email: true, unread: email[:unread] }) do %>
+            <span class="w-32 shrink-0 truncate"><%= email[:from] %></span>
+            <span class="min-w-0 flex-1 truncate"><span><%= email[:subject] %></span><span class="font-normal text-muted-foreground"> — <%= email[:snippet] %></span></span>
+            <span class="shrink-0 text-xs font-normal text-muted-foreground"><%= email[:time] %></span>
+          <% end %>
+          <% message.with_content(class: "w-56", "aria-label": "Actions for #{email[:subject]}") do |menu| %>
+            <% menu.with_item(keyed.call("Reply", "r"), data: { act: "reply" }) %>
+            <% menu.with_item(keyed.call("Forward", "f"), data: { act: "forward" }) %>
+            <% menu.with_divider %>
+            <% menu.with_item(keyed.call("Archive", "e"), data: { act: "archive" }) %>
+            <% menu.with_item(keyed.call(email[:unread] ? "Mark as read" : "Mark as unread", "shift+u"), data: { act: "toggle-read" }) %>
+            <% menu.with_item(keyed.call("Snooze", "b"), data: { act: "snooze" }) %>
+            <% menu.with_divider %>
+            <% menu.with_item(keyed.call("Delete", "#"), variant: :destructive, data: { act: "delete" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <div class="hidden flex-col items-center gap-1 px-4 py-16 text-center" data-empty>
+        <%= render(UI::Icon.new(name: "check", size: :lg, class: "text-muted-foreground")) %>
+        <p class="text-sm font-medium">Inbox zero</p>
+        <p class="text-sm text-muted-foreground">Nothing left to do. Right-click anywhere here to write a message or refresh.</p>
+      </div>
+    <% end %>
+    <% inbox.with_content(class: "w-56", "aria-label": "Inbox actions") do |menu| %>
+      <% menu.with_item(keyed.call("Compose", "c"), data: { act: "compose" }) %>
+      <% menu.with_item("Mark all as read", data: { act: "read-all" }) %>
+      <% menu.with_divider %>
+      <% menu.with_item("Refresh", data: { act: "refresh" }) %>
+    <% end %>
+  <% end %>
+  <p class="text-xs text-muted-foreground">Right-click a message for its actions, or the blank space for the inbox's. Archive or delete them all to see the empty inbox.</p>
+</div>
+
+<%= render(UI::Toast::Viewport.new) %>
+
+<script>
+  (() => {
+    const toast = (title, description, variant = "default") =>
+      window.dispatchEvent(new CustomEvent("toast:show", { detail: { title, description, variant } }));
+    const inbox = document.querySelector("[data-inbox]");
+    const rows = () => [...inbox.querySelectorAll("[data-email]")];
+    const refresh = () => {
+      const unread = rows().filter((r) => r.dataset.unread === "true").length;
+      inbox.querySelector("[data-unread-count]").textContent = unread ? `${unread} unread` : "";
+      inbox.querySelector("[data-empty]").classList.toggle("hidden", rows().length > 0);
+      inbox.querySelector("[data-empty]").classList.toggle("flex", rows().length === 0);
+    };
+    // The label of "Mark as read" follows the message's state, in the menu that belongs to it.
+    const relabel = (row) => {
+      const item = row.closest("[data-slot=context-menu]").querySelector("[data-act=toggle-read]");
+      item.firstChild.textContent = row.dataset.unread === "true" ? "Mark as read" : "Mark as unread";
+    };
+    const subject = (row) => row.querySelector("span:nth-child(2) > span").textContent;
+
+    document.addEventListener("ui--context-menu:select", ({ detail: { item, target } }) => {
+      const act = item.dataset.act;
+      const row = target?.closest("[data-email]");
+      switch (act) {
+        case "reply": return toast("Reply", `Replying to ${row.querySelector("span").textContent}`, "info");
+        case "forward": return toast("Forward", subject(row), "info");
+        case "snooze": return toast("Snoozed until tomorrow, 8:00", subject(row));
+        case "archive": row.closest("[data-slot=context-menu]").remove(); toast("Conversation archived", subject(row), "success"); break;
+        case "delete": row.closest("[data-slot=context-menu]").remove(); toast("Moved to trash", subject(row)); break;
+        case "toggle-read": row.dataset.unread = row.dataset.unread === "true" ? "false" : "true"; relabel(row); break;
+        case "read-all": rows().forEach((r) => { r.dataset.unread = "false"; relabel(r); }); break;
+        case "compose": return toast("New message", "The composer would open here.", "info");
+        case "refresh": return location.reload();
+      }
+      refresh();
+    });
+    refresh();
+  })();
+</script>

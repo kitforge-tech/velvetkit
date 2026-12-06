@@ -20,21 +20,30 @@ class UI::ContextMenuPreview < ViewComponent::Preview
     end
   end
 
-  # @label Empty Area
-  def empty_area; render_with_template; end
+  # @label Basic
+  def basic; render_with_template; end
 
-  # @label Items And Empty Space
-  def items_and_empty_space; render_with_template; end
+  # @label With Shortcuts
+  def with_shortcuts; render_with_template; end
+
+  # @label In Groups
+  def in_groups; render_with_template; end
+
+  # @label With Icons
+  def with_icons; render_with_template; end
+
+  # @label Destructive And Disabled
+  def destructive_and_disabled; render_with_template; end
+
+  # @label Inbox
+  def inbox; render_with_template; end
+
+  # @label Orders Table
+  def orders_table; render_with_template; end
+
+  # @label Kanban Board
+  def kanban_board; render_with_template; end
 
   # @label Ways To Open It
   def ways_to_open; render_with_template; end
-
-  # @label Button And Right-Click
-  def button_and_right_click; render_with_template; end
-
-  # @label File Rows
-  def file_rows; render_with_template; end
-
-  # @label In A Scrolling Box
-  def in_a_scrolling_box; render_with_template; end
 end

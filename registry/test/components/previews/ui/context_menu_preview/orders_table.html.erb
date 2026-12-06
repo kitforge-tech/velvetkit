@@ -1,0 +1,84 @@
+<%
+  orders = [
+    { number: "1048", customer: "Maya Rao", email: "maya@example.com", total: "$128.00", status: "paid" },
+    { number: "1047", customer: "Tom Eriksen", email: "tom@example.com", total: "$54.90", status: "shipped" },
+    { number: "1046", customer: "Lena Fischer", email: "lena@example.com", total: "$310.00", status: "paid" },
+    { number: "1045", customer: "Carlos Mendes", email: "carlos@example.com", total: "$22.50", status: "refunded" },
+    { number: "1044", customer: "Aiko Tanaka", email: "aiko@example.com", total: "$89.00", status: "shipped" }
+  ]
+%>
+<div class="w-[44rem] max-w-full space-y-2">
+  <%# One menu around the whole table: a <tr> can't hold a wrapper, and rows of a
+      table share their actions. The page listens for which row was clicked. %>
+  <%= render(UI::ContextMenu.new(data: { orders_menu: true })) do |menu| %>
+    <% menu.with_trigger do %>
+      <%= render(UI::Table.new(caption: "Recent orders")) do |table| %>
+        <% table.with_head do |head| %>
+          <% head.with_column { "Order" } %>
+          <% head.with_column { "Customer" } %>
+          <% head.with_column { "Status" } %>
+          <% head.with_column(align: :end) { "Total" } %>
+        <% end %>
+        <% orders.each do |order| %>
+          <% table.with_row(data: { order: order[:number], email: order[:email], status: order[:status] }) do |row| %>
+            <% row.with_cell(class: "font-medium") { "##{order[:number]}" } %>
+            <% row.with_cell { order[:customer] } %>
+            <% row.with_cell do %>
+              <span class="font-medium capitalize data-[status=paid]:text-amber-600 data-[status=shipped]:text-emerald-600 data-[status=refunded]:text-muted-foreground" data-status-text data-status="<%= order[:status] %>"><%= order[:status] %></span>
+            <% end %>
+            <% row.with_cell(align: :end, class: "tabular-nums") { order[:total] } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% menu.with_content(class: "w-56", "aria-label": "Order actions") do |content| %>
+      <% content.with_label("Order") %>
+      <% content.with_item("View order", href: "#", data: { act: "view" }) %>
+      <% content.with_item("Copy order number", data: { act: "copy-number" }) %>
+      <% content.with_item("Copy customer email", data: { act: "copy-email" }) %>
+      <% content.with_divider %>
+      <% content.with_item("Mark as shipped", data: { act: "ship" }) %>
+      <% content.with_item("Refund order", variant: :destructive, data: { act: "refund" }) %>
+    <% end %>
+  <% end %>
+  <p class="text-xs text-muted-foreground">Right-click an order. "Mark as shipped" is off for an order that has shipped, and refund is off once it is refunded. A right-click on the header keeps the browser's own menu.</p>
+</div>
+
+<%= render(UI::Toast::Viewport.new) %>
+
+<script>
+  (() => {
+    const toast = (title, description, variant = "default") =>
+      window.dispatchEvent(new CustomEvent("toast:show", { detail: { title, description, variant } }));
+    const root = document.querySelector("[data-orders-menu]");
+    const item = (act) => root.querySelector(`[data-act=${act}]`);
+    const setEnabled = (el, enabled) => {
+      el.toggleAttribute("data-disabled", !enabled);
+      el.setAttribute("aria-disabled", String(!enabled));
+    };
+    const copy = (text, what) => navigator.clipboard?.writeText(text).catch(() => {}).finally(() => toast(`${what} copied`, text, "success"));
+
+    // Before the menu opens: only a body row has a menu, and its state decides what is on.
+    document.addEventListener("ui--context-menu:open", (event) => {
+      const row = event.detail.target.closest("tbody tr");
+      if (!row) return event.preventDefault();
+
+      const status = row.dataset.status;
+      setEnabled(item("ship"), status === "paid");
+      setEnabled(item("refund"), status !== "refunded");
+      root.querySelector("[data-slot=context-menu-content] > div:first-child").textContent = `Order #${row.dataset.order}`;
+    });
+
+    document.addEventListener("ui--context-menu:select", ({ detail: { item: picked, target } }) => {
+      const row = target.closest("tbody tr");
+      const status = row.querySelector("[data-status-text]");
+      switch (picked.dataset.act) {
+        case "view": return toast(`Order #${row.dataset.order}`, "The order page would open here.", "info");
+        case "copy-number": return copy(`#${row.dataset.order}`, "Order number");
+        case "copy-email": return copy(row.dataset.email, "Email");
+        case "ship": status.dataset.status = row.dataset.status = "shipped"; status.textContent = "shipped"; return toast("Marked as shipped", `Order #${row.dataset.order}`, "success");
+        case "refund": status.dataset.status = row.dataset.status = "refunded"; status.textContent = "refunded"; return toast("Order refunded", `Order #${row.dataset.order}`, "destructive");
+      }
+    });
+  })();
+</script>

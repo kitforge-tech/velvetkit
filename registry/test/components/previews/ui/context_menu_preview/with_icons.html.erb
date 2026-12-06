@@ -1,0 +1,17 @@
+<%
+  iconed = ->(icon, name) { safe_join([ render(UI::Icon.new(name: icon, size: :sm, class: "text-muted-foreground")), name ]) }
+%>
+<%= render(UI::ContextMenu.new) do |menu| %>
+  <% menu.with_trigger(class: "flex h-40 w-80 max-w-full items-center justify-center gap-2 rounded-lg border border-dashed text-sm") do %>
+    <%= render(UI::Icon.new(name: "file-text", class: "text-muted-foreground")) %>
+    <span class="font-medium">Invoice 2041.pdf</span>
+  <% end %>
+  <% menu.with_content(class: "w-52") do |content| %>
+    <% content.with_item(iconed.call("eye", "Preview")) %>
+    <% content.with_item(iconed.call("download", "Download")) %>
+    <% content.with_item(iconed.call("printer", "Print")) %>
+    <% content.with_item(iconed.call("star", "Add to favourites")) %>
+    <% content.with_divider %>
+    <% content.with_item(safe_join([ render(UI::Icon.new(name: "trash-2", size: :sm)), "Delete" ]), variant: :destructive) %>
+  <% end %>
+<% end %>

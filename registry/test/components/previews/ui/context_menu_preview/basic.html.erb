@@ -1,0 +1,12 @@
+<%= render(UI::ContextMenu.new) do |menu| %>
+  <% menu.with_trigger(class: "flex h-40 w-80 max-w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-center text-sm") do %>
+    <span class="font-medium">Quarterly report</span>
+    <span class="text-muted-foreground">Right-click here, or press and hold on a touch screen</span>
+  <% end %>
+  <% menu.with_content(class: "w-48") do |content| %>
+    <% content.with_item("Open") %>
+    <% content.with_item("Rename") %>
+    <% content.with_item("Duplicate") %>
+    <% content.with_item("Move to archive") %>
+  <% end %>
+<% end %>
