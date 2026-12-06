@@ -1,0 +1,11 @@
+<%= render(UI::ContextMenu.new) do |menu| %>
+  <% menu.with_trigger(class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm") do %>
+    <span class="hidden pointer-fine:inline">Right click here</span>
+    <span class="pointer-fine:hidden">Long press here</span>
+  <% end %>
+  <% menu.with_content(class: "w-40") do |content| %>
+    <% content.with_item("Back") %>
+    <% content.with_item("Forward", disabled: true) %>
+    <% content.with_item("Reload") %>
+  <% end %>
+<% end %>

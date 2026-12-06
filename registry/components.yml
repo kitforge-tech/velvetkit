@@ -56,6 +56,8 @@ components:
     description: A search box over pages, actions and records, inline or opened with ⌘K.
   confirm_dialog:
     description: A styled dialog that answers data-turbo-confirm, in place of the browser's confirm box.
+  context_menu:
+    description: A menu that opens at the pointer on right-click or a long press, with the same items as the dropdown menu.
   data_grid:
     description: A sortable, filterable, server-paged table on AG Grid.
   date_picker:

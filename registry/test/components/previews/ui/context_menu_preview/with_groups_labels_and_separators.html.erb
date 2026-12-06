@@ -1,0 +1,23 @@
+<%
+  keyed = ->(name, key) { safe_join([ name, tag.span(render(UI::Kbd.new(key)), class: "ml-auto pl-8 text-xs text-muted-foreground") ]) }
+%>
+<%= render(UI::ContextMenu.new) do |menu| %>
+  <% menu.with_trigger(class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm") do %>
+    <span class="hidden pointer-fine:inline">Right click here</span>
+    <span class="pointer-fine:hidden">Long press here</span>
+  <% end %>
+  <% menu.with_content(class: "w-56") do |content| %>
+    <% content.with_label("File") %>
+    <% content.with_item(keyed.call("New File", "mod+n")) %>
+    <% content.with_item(keyed.call("Open File", "mod+o")) %>
+    <% content.with_item(keyed.call("Save", "mod+s")) %>
+    <% content.with_divider %>
+    <% content.with_label("Edit") %>
+    <% content.with_item(keyed.call("Undo", "mod+z")) %>
+    <% content.with_item(keyed.call("Redo", "mod+shift+z")) %>
+    <% content.with_divider %>
+    <% content.with_label("View") %>
+    <% content.with_item(keyed.call("Zoom In", "mod+=")) %>
+    <% content.with_item(keyed.call("Zoom Out", "mod+-")) %>
+  <% end %>
+<% end %>

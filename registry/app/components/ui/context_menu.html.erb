@@ -1,0 +1,7 @@
+<%= tag.div(class: root_classes, data: root_data, **@html_attrs.except(:data)) do %>
+  <%= trigger %>
+  <%# Where the menu is placed: a point at the pointer, which the menu is
+      positioned against. %>
+  <%= tag.span(class: "pointer-events-none fixed size-0", aria: { hidden: true }, data: { "ui--context-menu-target": "anchor" }) %>
+  <%= context_menu_content %>
+<% end %>

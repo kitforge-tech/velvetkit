@@ -9,6 +9,7 @@
 align-center: { tabler: align-center, phosphor: text-align-center }
 align-left: { tabler: align-left, phosphor: text-align-left }
 align-right: { tabler: align-right, phosphor: text-align-right }
+archive: { tabler: archive, phosphor: archive }
 arrow-down: { tabler: arrow-down, phosphor: arrow-down }
 arrow-left: { tabler: arrow-left, phosphor: arrow-left }
 arrow-right: { tabler: arrow-right, phosphor: arrow-right }
@@ -27,7 +28,9 @@ chevron-right: { tabler: chevron-right, phosphor: caret-right }
 chevrons-up-down: { tabler: selector, phosphor: caret-up-down }
 circle-alert: { tabler: alert-circle, phosphor: warning-circle }
 circle-check: { tabler: circle-check, phosphor: check-circle }
+clipboard-paste: { tabler: clipboard, phosphor: clipboard }
 cloud: { tabler: cloud, phosphor: cloud }
+copy: { tabler: copy, phosphor: copy }
 credit-card: { tabler: credit-card, phosphor: credit-card }
 download: { tabler: download, phosphor: download-simple }
 ellipsis: { tabler: dots, phosphor: dots-three }
@@ -66,6 +69,7 @@ newspaper: { tabler: news, phosphor: newspaper }
 package: { tabler: package, phosphor: package }
 panel-left: { tabler: layout-sidebar, phosphor: sidebar }
 pause: { tabler: player-pause, phosphor: pause }
+pencil: { tabler: pencil, phosphor: pencil-simple }
 percent: { tabler: percentage, phosphor: percent }
 plus: { tabler: plus, phosphor: plus }
 printer: { tabler: printer, phosphor: printer }
@@ -74,8 +78,10 @@ receipt: { tabler: receipt, phosphor: receipt }
 rocket: { tabler: rocket, phosphor: rocket }
 rotate-cw: { tabler: rotate-clockwise, phosphor: arrow-clockwise }
 scan-barcode: { tabler: barcode, phosphor: barcode }
+scissors: { tabler: scissors, phosphor: scissors }
 search: { tabler: search, phosphor: magnifying-glass }
 settings: { tabler: settings, phosphor: gear }
+share: { tabler: share, phosphor: share }
 shield: { tabler: shield, phosphor: shield }
 shield-check: { tabler: shield-check, phosphor: shield-check }
 store: { tabler: building-store, phosphor: storefront }
