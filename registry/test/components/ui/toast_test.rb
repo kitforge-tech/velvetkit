@@ -32,6 +32,16 @@ class UI::ToastTest < ViewComponent::TestCase
     assert_includes classes, "[&>svg]:text-muted-foreground"
   end
 
+  def test_no_variant_draws_a_border
+    # The toast stands off the page by its shadow and, for the coloured ones,
+    # its fill; an outline around it is left out.
+    %i[default success destructive warning info].each do |variant|
+      render_inline(UI::Toast.new(title: "x", variant: variant))
+      border = toast_el[:class].split.grep(/\A(dark:)?border/)
+      assert_empty border, "#{variant} toast has #{border.inspect}"
+    end
+  end
+
   def test_each_coloured_variant_fills_the_whole_card
     { success: "bg-emerald-600", destructive: "bg-destructive", warning: "bg-amber-500", info: "bg-sky-600" }.each do |variant, fill|
       render_inline(UI::Toast.new(variant: variant, title: "x"))

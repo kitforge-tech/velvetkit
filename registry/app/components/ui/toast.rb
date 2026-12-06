@@ -42,7 +42,7 @@ class UI::Toast < UI::Base
   # never remove the element after animating; Toast is the first thing here
   # that does.
   variants(
-    base: "relative flex w-full items-start gap-3 rounded-lg border bg-popover p-4 " \
+    base: "relative flex w-full items-start gap-3 rounded-lg bg-popover p-4 " \
           "text-popover-foreground shadow-lg pointer-events-auto duration-300 fill-mode-forwards " \
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2 " \
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-2 " \
@@ -50,10 +50,10 @@ class UI::Toast < UI::Base
     variants: {
       variant: {
         default:     "[&>svg]:text-muted-foreground",
-        success:     "border-emerald-700 bg-emerald-600 text-white dark:border-emerald-600 dark:bg-emerald-700",
-        destructive: "border-destructive bg-destructive text-white dark:border-red-600 dark:bg-red-700",
-        warning:     "border-amber-600 bg-amber-500 text-amber-950 dark:border-amber-500 dark:bg-amber-600 dark:text-white",
-        info:        "border-sky-700 bg-sky-600 text-white dark:border-sky-600 dark:bg-sky-700"
+        success:     "bg-emerald-600 text-white dark:bg-emerald-700",
+        destructive: "bg-destructive text-white dark:bg-red-700",
+        warning:     "bg-amber-500 text-amber-950 dark:bg-amber-600 dark:text-white",
+        info:        "bg-sky-600 text-white dark:bg-sky-700"
       }
     },
     defaults: { variant: :default }
