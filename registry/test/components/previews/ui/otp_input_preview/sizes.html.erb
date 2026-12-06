@@ -1,0 +1,5 @@
+<div class="flex flex-col gap-6">
+  <%= render(UI::OtpInput.new(name: "sm", size: :sm, label: "Small")) %>
+  <%= render(UI::OtpInput.new(name: "default", label: "Default")) %>
+  <%= render(UI::OtpInput.new(name: "lg", size: :lg, label: "Large, for touch screens")) %>
+</div>

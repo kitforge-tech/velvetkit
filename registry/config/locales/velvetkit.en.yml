@@ -81,6 +81,8 @@ en:
     number_input:
       decrement: 'Decrease'
       increment: 'Increase'
+    otp_input:
+      label: 'Verification code'
     password_input:
       show: 'Show password'
       hide: 'Hide password'

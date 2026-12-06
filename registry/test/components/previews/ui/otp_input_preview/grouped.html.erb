@@ -1,0 +1,4 @@
+<div class="flex flex-col gap-6">
+  <%= render(UI::OtpInput.new(name: "pair", groups: [ 3, 3 ], label: "Three and three", hint: "Paste 123 456 to fill every box.")) %>
+  <%= render(UI::OtpInput.new(name: "recovery", length: 8, groups: [ 4, 4 ], type: :alphanumeric, label: "Recovery code")) %>
+</div>

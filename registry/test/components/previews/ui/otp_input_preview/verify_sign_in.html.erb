@@ -1,0 +1,9 @@
+<form class="flex w-80 flex-col gap-4 rounded-lg border p-6" onsubmit="event.preventDefault(); this.querySelector('[data-result]').textContent = 'Submitted ' + this.elements.code.value">
+  <div>
+    <h3 class="text-lg font-semibold">Check your phone</h3>
+    <p class="text-sm text-muted-foreground">We sent a six-digit code. It submits when the last digit goes in.</p>
+  </div>
+  <%= render(UI::OtpInput.new(name: "code", label: "Code", submit: true, autofocus: true)) %>
+  <p class="text-sm text-muted-foreground" data-result></p>
+  <%= render(UI::Button.new(type: "submit")) { "Verify" } %>
+</form>
