@@ -1,0 +1,21 @@
+<%
+  toast = ->(seconds, title, description, variant) do
+    { title: title, description: description, variant: variant, duration: seconds }.to_json
+  end
+  demos = [
+    [ 3, "Dismiss after 3 seconds", toast.call(3, "Link copied", "This goes away in 3 seconds.", :default) ],
+    [ 5, "Dismiss after 5 seconds", toast.call(5, "Changes saved", "This goes away in 5 seconds, the default.", :success) ],
+    [ 10, "Dismiss after 10 seconds", toast.call(10, "Import finished", "This goes away in 10 seconds.", :info) ]
+  ]
+%>
+<div class="max-w-md space-y-3">
+  <div class="flex flex-wrap gap-2">
+    <% demos.each do |_seconds, label, payload| %>
+      <%= render(UI::Button.new(variant: :outline, onclick: "window.dispatchEvent(new CustomEvent('toast:show', { detail: #{payload} }))")) { label } %>
+    <% end %>
+  </div>
+  <p class="text-sm text-muted-foreground">
+    Press a button, and a toast appears in the corner and goes away by itself. Move the pointer over it to
+    pause the timer, and move away to start it again. The close button dismisses it at once.
+  </p>
+</div>
