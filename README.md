@@ -83,7 +83,7 @@ bin/rails generate velvetkit:add dialog  # Dialog, and what it uses
 
 ## Components
 
-38 components, each with live examples on [velvetkit.com](https://velvetkit.com/docs/components):
+70 components, each with live examples on [velvetkit.com](https://velvetkit.com/docs/components):
 
 [Accordion](https://velvetkit.com/docs/components/accordion) ·
 [Alert](https://velvetkit.com/docs/components/alert) ·
@@ -94,30 +94,55 @@ bin/rails generate velvetkit:add dialog  # Dialog, and what it uses
 [Breadcrumb](https://velvetkit.com/docs/components/breadcrumb) ·
 [Button](https://velvetkit.com/docs/components/button) ·
 [ButtonTo](https://velvetkit.com/docs/components/button_to) ·
+[Calendar](https://velvetkit.com/docs/components/calendar) ·
 [Card](https://velvetkit.com/docs/components/card) ·
+[Carousel](https://velvetkit.com/docs/components/carousel) ·
+[Chart](https://velvetkit.com/docs/components/chart) ·
 [Checkbox](https://velvetkit.com/docs/components/checkbox) ·
 [Collapsible](https://velvetkit.com/docs/components/collapsible) ·
+[Command](https://velvetkit.com/docs/components/command) ·
+[ConfirmDialog](https://velvetkit.com/docs/components/confirm_dialog) ·
 [DataGrid](https://velvetkit.com/docs/components/data_grid) ·
 [DatePicker](https://velvetkit.com/docs/components/date_picker) ·
 [Dialog](https://velvetkit.com/docs/components/dialog) ·
 [Divider](https://velvetkit.com/docs/components/divider) ·
+[EmptyState](https://velvetkit.com/docs/components/empty_state) ·
+[Fieldset](https://velvetkit.com/docs/components/fieldset) ·
+[FileField](https://velvetkit.com/docs/components/file_field) ·
+[FileTree](https://velvetkit.com/docs/components/file_tree) ·
 [FormField](https://velvetkit.com/docs/components/form_field) ·
+[Gallery](https://velvetkit.com/docs/components/gallery) ·
+[HoverCard](https://velvetkit.com/docs/components/hover_card) ·
 [Icon](https://velvetkit.com/docs/components/icon) ·
 [Image](https://velvetkit.com/docs/components/image) ·
 [Input](https://velvetkit.com/docs/components/input) ·
 [InputGroup](https://velvetkit.com/docs/components/input_group) ·
+[Kbd](https://velvetkit.com/docs/components/kbd) ·
 [Label](https://velvetkit.com/docs/components/label) ·
 [Link](https://velvetkit.com/docs/components/link) ·
 [Menu](https://velvetkit.com/docs/components/menu) ·
+[MoneyInput](https://velvetkit.com/docs/components/money_input) ·
 [NativeSelect](https://velvetkit.com/docs/components/native_select) ·
+[NavigationMenu](https://velvetkit.com/docs/components/navigation_menu) ·
+[NumberInput](https://velvetkit.com/docs/components/number_input) ·
+[OtpInput](https://velvetkit.com/docs/components/otp_input) ·
 [Pagination](https://velvetkit.com/docs/components/pagination) ·
 [PasswordInput](https://velvetkit.com/docs/components/password_input) ·
 [Popover](https://velvetkit.com/docs/components/popover) ·
+[Progress](https://velvetkit.com/docs/components/progress) ·
 [RadioGroup](https://velvetkit.com/docs/components/radio_group) ·
+[Rating](https://velvetkit.com/docs/components/rating) ·
+[ScanInput](https://velvetkit.com/docs/components/scan_input) ·
+[Scrubber](https://velvetkit.com/docs/components/scrubber) ·
 [Select](https://velvetkit.com/docs/components/select) ·
+[SelectionBar](https://velvetkit.com/docs/components/selection_bar) ·
+[SessionTabs](https://velvetkit.com/docs/components/session_tabs) ·
 [Sheet](https://velvetkit.com/docs/components/sheet) ·
 [Sidebar](https://velvetkit.com/docs/components/sidebar) ·
+[Skeleton](https://velvetkit.com/docs/components/skeleton) ·
+[Slider](https://velvetkit.com/docs/components/slider) ·
 [Spinner](https://velvetkit.com/docs/components/spinner) ·
+[Stepper](https://velvetkit.com/docs/components/stepper) ·
 [Switch](https://velvetkit.com/docs/components/switch) ·
 [Table](https://velvetkit.com/docs/components/table) ·
 [TableOfContents](https://velvetkit.com/docs/components/table_of_contents) ·
@@ -125,6 +150,9 @@ bin/rails generate velvetkit:add dialog  # Dialog, and what it uses
 [Text](https://velvetkit.com/docs/components/text) ·
 [Textarea](https://velvetkit.com/docs/components/textarea) ·
 [ThemeToggle](https://velvetkit.com/docs/components/theme_toggle) ·
+[Timeline](https://velvetkit.com/docs/components/timeline) ·
+[Toast](https://velvetkit.com/docs/components/toast) ·
+[ToggleGroup](https://velvetkit.com/docs/components/toggle_group) ·
 [Tooltip](https://velvetkit.com/docs/components/tooltip) ·
 [Typography](https://velvetkit.com/docs/components/typography)
 
@@ -160,7 +188,7 @@ bin/rails generate velvetkit:add --all            # everything
 
 - copies the component, its templates and sub-components
 - copies its Stimulus controllers and any lazily-loaded entry points (AG Grid
-  for `data_grid`, Chart.js for `chart`, Vanilla Calendar Pro for `date_picker`),
+  for `data_grid`, Chart.js for `chart`, Vanilla Calendar Pro for `date_picker` and `calendar`),
   and adds those to your JavaScript build: to `bun.config.js`'s `entrypoints`,
   `webpack.config.js`'s `entry`, or a build script that lists `application.js`.
   esbuild's default `app/javascript/*.*` already takes them; for any other setup
