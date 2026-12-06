@@ -96,6 +96,8 @@ components:
     description: Site navigation with links and hover or click panels of rich links.
   number_input:
     description: A number field with - and + buttons that keep counting while held.
+  otp_input:
+    description: A one-time code field, one box for each character, that takes a paste or an SMS autofill and can submit when it is full.
   pagination:
     description: Page links for a long list, from a Pagy object.
     gems: [pagy]

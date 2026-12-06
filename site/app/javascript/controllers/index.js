@@ -129,3 +129,6 @@ application.register("ui--rating", UI__RatingController)
 
 import UI__FileTreeController from "./ui/file_tree_controller"
 application.register("ui--file-tree", UI__FileTreeController)
+
+import UI__OtpInputController from "./ui/otp_input_controller"
+application.register("ui--otp-input", UI__OtpInputController)

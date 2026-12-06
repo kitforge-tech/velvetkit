@@ -1,0 +1,19 @@
+<%# frozen_string_literal: true %>
+<%= render(wrapper) do %>
+  <%= tag.div(**container_options) do %>
+    <div class="flex items-center gap-2" aria-hidden="true">
+      <% groups.each_with_index do |group, position| %>
+        <% if position.positive? %><span class="h-0.5 w-3 rounded-full bg-border" data-slot="otp-separator"></span><% end %>
+        <div class="flex items-center gap-1.5">
+          <% group.each do |index| %>
+            <%= tag.div(class: slot_classes, data: { slot: "otp-slot", "ui--otp-input-target": "slot" }) do %>
+              <span data-char></span>
+              <span class="pointer-events-none absolute h-1/2 w-px animate-pulse bg-foreground" data-caret hidden></span>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if form_field? %><%= @form.text_field(@field, **builder_options) %><% else %><%= tag.input(type: "text", **input_options) %><% end %>
+  <% end %>
+<% end %>
