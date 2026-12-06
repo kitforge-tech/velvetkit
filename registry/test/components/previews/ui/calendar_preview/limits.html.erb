@@ -1,0 +1,10 @@
+<div class="flex flex-wrap items-start gap-6">
+  <div class="flex flex-col gap-2">
+    <p class="text-sm font-medium">This month only</p>
+    <%= render(UI::Calendar.new(name: "this_month", min: Date.current.beginning_of_month, max: Date.current.end_of_month)) %>
+  </div>
+  <div class="flex flex-col gap-2">
+    <p class="text-sm font-medium">From today, week starting on Sunday</p>
+    <%= render(UI::Calendar.new(name: "from_today", min: Date.current, week_starts_on: 0)) %>
+  </div>
+</div>

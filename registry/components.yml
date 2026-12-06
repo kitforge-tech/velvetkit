@@ -40,6 +40,8 @@ components:
     description: Buttons in every variant and size, with icons and a loading state.
   button_to:
     description: A button that submits a one-off form, like Rails' button_to.
+  calendar:
+    description: A month calendar shown in the page, to pick a date or a range, on Vanilla Calendar Pro.
   card:
     description: A surface for one thing, with a header and action, body, footer and optional image.
   carousel:

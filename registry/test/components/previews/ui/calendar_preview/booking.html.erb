@@ -1,0 +1,14 @@
+<form class="flex flex-wrap items-start gap-6" onsubmit="event.preventDefault()">
+  <%= render(UI::Calendar.new(name: "date", value: Date.current, min: Date.current, label: "Choose a day to book",
+                              data: { action: "ui--calendar:select->ui-demo#show" })) %>
+  <div class="w-56 text-sm" aria-live="polite">
+    <p class="font-medium">Chosen day</p>
+    <p class="text-muted-foreground" id="booking-day">Today</p>
+  </div>
+</form>
+<script>
+  document.addEventListener("ui--calendar:select", (event) => {
+    const day = new Date(`${event.detail.dates[0]}T00:00:00`);
+    document.getElementById("booking-day").textContent = day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  });
+</script>
