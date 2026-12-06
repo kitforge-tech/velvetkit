@@ -8,13 +8,20 @@ class UI::ToastPreview < ViewComponent::Preview
   # @param duration number Seconds before it auto-dismisses; 0 stays until dismissed.
   # @param dismissible toggle
   def playground(variant: :success, title: "Saved", description: "Your changes have been saved.",
-                  duration: 5, dismissible: true)
+                  duration: 0, dismissible: true)
     render(UI::Toast.new(variant: variant.to_sym, title: title, description: description,
                           duration: duration, dismissible: dismissible))
   end
 
   # @label All Variants
   def variants; render_with_template; end
+
+  # @label Auto Dismiss
+  #
+  # The other examples stay on screen so they can be read. Here a button shows a
+  # toast that goes away by itself, as it does in an app: after 3, 5 or 10
+  # seconds, pausing while the pointer is over it.
+  def auto_dismiss; render_with_template; end
 
   # @label With Action
   def with_action; render_with_template; end
