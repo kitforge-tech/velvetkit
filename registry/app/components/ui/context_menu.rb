@@ -20,14 +20,6 @@
 # Escape or Tab closes the menu, putting focus back where it was. Picking an
 # item, scrolling or resizing closes it too.
 #
-# One menu can serve many things, for a table whose rows can't each hold a
-# wrapper: put the menu around the whole table, and listen for what was clicked.
-# `ui--context-menu:open` fires before the menu opens, with the clicked element
-# in `detail.target`; calling `preventDefault()` on it leaves the browser's own
-# menu (a right-click on the header, say), and otherwise it's the moment to
-# switch items on or off for that row. `ui--context-menu:select` fires when an
-# item is picked, with `detail.item` and the same `detail.target`.
-#
 # Right-click is easy to miss, and a touch screen needs a long press, so never
 # make it the only way to reach an action: put the same actions in a UI::Menu
 # or on the page. The trigger isn't a tab stop; `focusable: true` makes it one,

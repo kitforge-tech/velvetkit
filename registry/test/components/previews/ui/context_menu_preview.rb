@@ -23,27 +23,21 @@ class UI::ContextMenuPreview < ViewComponent::Preview
   # @label Basic
   def basic; render_with_template; end
 
-  # @label With Shortcuts
-  def with_shortcuts; render_with_template; end
-
-  # @label In Groups
-  def in_groups; render_with_template; end
-
   # @label With Icons
   def with_icons; render_with_template; end
 
-  # @label Destructive And Disabled
-  def destructive_and_disabled; render_with_template; end
+  # @label With Shortcuts
+  def with_shortcuts; render_with_template; end
 
-  # @label Inbox
-  def inbox; render_with_template; end
+  # @label With Groups, Labels And Separators
+  def with_groups_labels_and_separators; render_with_template; end
 
-  # @label Orders Table
-  def orders_table; render_with_template; end
+  # @label With Destructive Items
+  def with_destructive_items; render_with_template; end
 
-  # @label Kanban Board
-  def kanban_board; render_with_template; end
+  # @label In Dialog
+  def in_dialog; render_with_template; end
 
-  # @label Ways To Open It
-  def ways_to_open; render_with_template; end
+  # @label With Inset
+  def with_inset; render_with_template; end
 end

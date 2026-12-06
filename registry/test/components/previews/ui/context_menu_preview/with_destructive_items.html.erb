@@ -1,0 +1,16 @@
+<%
+  labeled = ->(icon, name) { safe_join([ icon, name ]) }
+%>
+<%= render(UI::ContextMenu.new) do |menu| %>
+  <% menu.with_trigger(class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm") do %>
+    <span class="hidden pointer-fine:inline">Right click here</span>
+    <span class="pointer-fine:hidden">Long press here</span>
+  <% end %>
+  <% menu.with_content(class: "w-40") do |content| %>
+    <% content.with_item(labeled.call(render(UI::Icon.new(name: "pencil", size: :sm, class: "text-muted-foreground")), "Edit")) %>
+    <% content.with_item(labeled.call(render(UI::Icon.new(name: "share", size: :sm, class: "text-muted-foreground")), "Share")) %>
+    <% content.with_divider %>
+    <% content.with_item(labeled.call(render(UI::Icon.new(name: "archive", size: :sm, class: "text-muted-foreground")), "Archive")) %>
+    <% content.with_item(labeled.call(render(UI::Icon.new(name: "trash-2", size: :sm)), "Delete"), variant: :destructive) %>
+  <% end %>
+<% end %>

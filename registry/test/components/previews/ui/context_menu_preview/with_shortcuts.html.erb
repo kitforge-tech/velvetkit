@@ -2,17 +2,16 @@
   keyed = ->(name, key) { safe_join([ name, tag.span(render(UI::Kbd.new(key)), class: "ml-auto pl-8 text-xs text-muted-foreground") ]) }
 %>
 <%= render(UI::ContextMenu.new) do |menu| %>
-  <% menu.with_trigger(class: "w-96 max-w-full rounded-lg border p-5 text-sm leading-6") do %>
-    <p>Notes from the planning call. Right-click anywhere in this text to see the edit actions and the keys that do the same thing.</p>
+  <% menu.with_trigger(class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm") do %>
+    <span class="hidden pointer-fine:inline">Right click here</span>
+    <span class="pointer-fine:hidden">Long press here</span>
   <% end %>
-  <% menu.with_content(class: "w-56") do |content| %>
-    <% content.with_item(keyed.call("Undo", "mod+z")) %>
-    <% content.with_item(keyed.call("Redo", "mod+shift+z")) %>
+  <% menu.with_content(class: "w-52") do |content| %>
+    <% content.with_item(keyed.call("Back", "mod+[")) %>
+    <% content.with_item(keyed.call("Forward", "mod+]"), disabled: true) %>
+    <% content.with_item(keyed.call("Reload", "mod+r")) %>
     <% content.with_divider %>
-    <% content.with_item(keyed.call("Cut", "mod+x")) %>
-    <% content.with_item(keyed.call("Copy", "mod+c")) %>
-    <% content.with_item(keyed.call("Paste", "mod+v")) %>
-    <% content.with_divider %>
-    <% content.with_item(keyed.call("Select all", "mod+a")) %>
+    <% content.with_item(keyed.call("Save", "mod+s")) %>
+    <% content.with_item(keyed.call("Print", "mod+p")) %>
   <% end %>
 <% end %>

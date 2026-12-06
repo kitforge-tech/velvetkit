@@ -1,0 +1,18 @@
+<%= render(UI::Dialog.new) do |dialog| %>
+  <% dialog.with_trigger(variant: :outline) { "Open Dialog" } %>
+  <% dialog.with_content do |content| %>
+    <% content.with_title { "Context menu in a dialog" } %>
+    <% content.with_description { "Right click the area below to open the menu from inside the dialog." } %>
+    <%= render(UI::ContextMenu.new) do |menu| %>
+      <% menu.with_trigger(class: "flex h-[150px] w-full items-center justify-center rounded-md border border-dashed text-sm") do %>
+        <span class="hidden pointer-fine:inline">Right click here</span>
+        <span class="pointer-fine:hidden">Long press here</span>
+      <% end %>
+      <% menu.with_content(class: "w-40") do |item| %>
+        <% item.with_item("Copy") %>
+        <% item.with_item("Cut") %>
+        <% item.with_item("Paste") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
