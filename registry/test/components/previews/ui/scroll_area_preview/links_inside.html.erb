@@ -1,0 +1,10 @@
+<div class="space-y-2">
+  <p class="text-xs text-muted-foreground">The links take focus, so the box itself needn't: <code>focusable: false</code>.</p>
+  <%= render(UI::ScrollArea.new(focusable: false, label: "Recent orders", class: "h-56 w-64 rounded-md border")) do %>
+    <ul class="divide-y text-sm">
+      <% 20.times do |i| %>
+        <li><a href="#" class="block px-4 py-2 hover:bg-accent focus:bg-accent focus:outline-none">Order #<%= 4800 + i %></a></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

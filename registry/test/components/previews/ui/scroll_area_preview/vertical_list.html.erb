@@ -1,0 +1,9 @@
+<%= render(UI::ScrollArea.new(label: "Tags", class: "h-72 w-56 rounded-md border")) do %>
+  <div class="p-4">
+    <h4 class="mb-3 text-sm font-medium leading-none">Tags</h4>
+    <% 40.times do |i| %>
+      <div class="py-2 text-sm">v1.2.<%= 40 - i %>-beta.<%= i + 1 %></div>
+      <%= render(UI::Divider.new) unless i == 39 %>
+    <% end %>
+  </div>
+<% end %>

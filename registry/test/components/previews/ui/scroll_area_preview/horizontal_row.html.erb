@@ -1,0 +1,10 @@
+<%= render(UI::ScrollArea.new(orientation: :horizontal, label: "Albums", class: "w-96 max-w-full whitespace-nowrap rounded-md border")) do %>
+  <div class="flex w-max gap-4 p-4">
+    <% %w[Dawn Harbour Orchard Winter Market Ferry Lantern Quarry].each do |name| %>
+      <figure class="shrink-0">
+        <div class="flex h-32 w-24 items-end rounded-md bg-muted p-2 text-xs text-muted-foreground">Photo</div>
+        <figcaption class="pt-2 text-xs text-muted-foreground"><%= name %></figcaption>
+      </figure>
+    <% end %>
+  </div>
+<% end %>

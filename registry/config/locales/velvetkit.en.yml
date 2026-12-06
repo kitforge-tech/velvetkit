@@ -98,6 +98,8 @@ en:
       count:
         one: '%{count} rating'
         other: '%{count} ratings'
+    scroll_area:
+      label: 'Scrollable content'
     slider:
       from: 'Minimum'
       to: 'Maximum'
