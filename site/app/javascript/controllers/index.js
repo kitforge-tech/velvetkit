@@ -138,3 +138,6 @@ application.register("ui--calendar", UI__CalendarController)
 
 import UI__OtpInputController from "./ui/otp_input_controller"
 application.register("ui--otp-input", UI__OtpInputController)
+
+import UI__ContextMenuController from "./ui/context_menu_controller"
+application.register("ui--context-menu", UI__ContextMenuController)

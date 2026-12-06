@@ -1,0 +1,15 @@
+<%= render(UI::ScrollArea.new(label: "Photos", class: "h-56 w-80 rounded-md border")) do %>
+  <%= render(UI::ContextMenu.new) do |menu| %>
+    <% menu.with_trigger(class: "grid grid-cols-3 gap-2 p-3") do %>
+      <% 24.times do |i| %>
+        <div class="flex aspect-square items-center justify-center rounded-md bg-muted text-xs text-muted-foreground"><%= i + 1 %></div>
+      <% end %>
+    <% end %>
+    <% menu.with_content(class: "w-44") do |content| %>
+      <% content.with_item("Open") %>
+      <% content.with_item("Set as cover") %>
+      <% content.with_divider %>
+      <% content.with_item("Delete", variant: :destructive) %>
+    <% end %>
+  <% end %>
+<% end %>

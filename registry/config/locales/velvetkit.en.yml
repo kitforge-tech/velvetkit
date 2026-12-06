@@ -34,6 +34,8 @@ en:
       pick_end: 'Now pick an end date'
       previous: 'Previous month'
       next: 'Next month'
+    context_menu:
+      label: 'Actions'
     carousel:
       roledescription: 'carousel'
       previous: 'Previous'
