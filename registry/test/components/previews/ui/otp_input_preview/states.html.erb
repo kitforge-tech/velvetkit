@@ -1,0 +1,6 @@
+<div class="flex flex-col gap-6">
+  <%= render(UI::OtpInput.new(name: "filled", value: "123456", label: "Filled")) %>
+  <%= render(UI::OtpInput.new(name: "partial", value: "123", label: "Part filled")) %>
+  <%= render(UI::OtpInput.new(name: "disabled", value: "1234", disabled: true, label: "Disabled")) %>
+  <%= render(UI::OtpInput.new(name: "invalid", value: "123456", error: "That code is wrong or has expired.", label: "With an error")) %>
+</div>
