@@ -119,6 +119,8 @@ components:
     description: The browser's own select, styled closed; best for phones' system pickers.
   scan_input:
     description: A field for a barcode or QR scanner, submitting each code as it's scanned and keeping focus.
+  scroll_area:
+    description: A scrollable box with a slim themed scrollbar, vertical, horizontal or both, that keyboard users can reach.
   scrubber:
     description: A rail down the side of a long list for jumping through it by date, by dragging or from the keyboard.
   select:

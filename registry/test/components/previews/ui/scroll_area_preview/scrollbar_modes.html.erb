@@ -1,0 +1,11 @@
+<div class="flex flex-wrap gap-6">
+  <% { auto: "A slim bar, always there", hover: "The bar shows on hover or focus", hidden: "No bar, still scrolls" }.each do |mode, note| %>
+    <div class="space-y-2">
+      <p class="text-sm font-medium"><%= mode %></p>
+      <p class="text-xs text-muted-foreground"><%= note %></p>
+      <%= render(UI::ScrollArea.new(scrollbar: mode, label: "#{mode} scrollbar", class: "h-48 w-56 rounded-md border p-4 text-sm")) do %>
+        <% 14.times do |i| %><p class="pb-2">Line <%= i + 1 %> of a longer piece of text.</p><% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
