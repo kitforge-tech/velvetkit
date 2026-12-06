@@ -29,6 +29,11 @@ en:
         this_month: 'This month'
         last_month: 'Last month'
         this_year: 'This year'
+    calendar:
+      label: 'Calendar'
+      pick_end: 'Now pick an end date'
+      previous: 'Previous month'
+      next: 'Next month'
     carousel:
       roledescription: 'carousel'
       previous: 'Previous'

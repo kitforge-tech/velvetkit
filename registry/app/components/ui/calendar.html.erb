@@ -1,0 +1,12 @@
+<%# frozen_string_literal: true %>
+<%= tag.div(**root_attrs) do %>
+  <%# The calendar replaces the classes of the element it's given, so the kit's
+      colours sit on the wrapper above instead. %>
+  <%= tag.div data: { "ui--calendar-target": "calendar" } %>
+  <% if range? %>
+    <%= tag.p "", role: "status", class: "min-h-5 px-2 pb-1 text-xs text-muted-foreground", data: { "ui--calendar-target": "status" } %>
+  <% end %>
+  <% fields.each do |target, name, iso| %>
+    <%= tag.input type: "hidden", name: name, value: iso, data: { "ui--calendar-target": "hidden", field: target } %>
+  <% end %>
+<% end %>
