@@ -1,0 +1,21 @@
+<div class="w-[28rem] max-w-full space-y-3">
+  <%= render(UI::ContextMenu.new) do |menu| %>
+    <% menu.with_trigger(class: "flex h-56 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-center") do %>
+      <%= render(UI::Icon.new(name: "folder", size: :lg, class: "text-muted-foreground")) %>
+      <p class="text-sm font-medium">This folder is empty</p>
+      <p class="max-w-xs text-sm text-muted-foreground">
+        Right-click anywhere in this box to add something. On a touch screen, press and hold.
+      </p>
+    <% end %>
+    <% menu.with_content(class: "w-48", "aria-label": "Folder actions") do |content| %>
+      <% content.with_item("New file") %>
+      <% content.with_item("New folder") %>
+      <% content.with_divider %>
+      <% content.with_item("Paste", disabled: true) %>
+      <% content.with_item("Refresh") %>
+    <% end %>
+  <% end %>
+  <p class="text-xs text-muted-foreground">
+    The whole box is the trigger, so there is no button to find. "Paste" is off because nothing has been copied.
+  </p>
+</div>

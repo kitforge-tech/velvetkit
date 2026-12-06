@@ -20,6 +20,18 @@ class UI::ContextMenuPreview < ViewComponent::Preview
     end
   end
 
+  # @label Empty Area
+  def empty_area; render_with_template; end
+
+  # @label Items And Empty Space
+  def items_and_empty_space; render_with_template; end
+
+  # @label Ways To Open It
+  def ways_to_open; render_with_template; end
+
+  # @label Button And Right-Click
+  def button_and_right_click; render_with_template; end
+
   # @label File Rows
   def file_rows; render_with_template; end
 

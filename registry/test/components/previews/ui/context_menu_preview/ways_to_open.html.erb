@@ -1,0 +1,35 @@
+<div class="w-[34rem] max-w-full space-y-4">
+  <ul class="grid gap-3 text-sm sm:grid-cols-3">
+    <li class="rounded-lg border p-3">
+      <p class="font-medium">Mouse</p>
+      <p class="mt-1 text-muted-foreground">Right-click the area. The menu opens at the pointer.</p>
+    </li>
+    <li class="rounded-lg border p-3">
+      <p class="font-medium">Touch</p>
+      <p class="mt-1 text-muted-foreground">Press and hold for half a second. Moving the finger cancels it.</p>
+    </li>
+    <li class="rounded-lg border p-3">
+      <p class="font-medium">Keyboard</p>
+      <p class="mt-1 text-muted-foreground">
+        Focus the area, then press <%= render(UI::Kbd.new("shift+F10")) %> or the menu key.
+      </p>
+    </li>
+  </ul>
+
+  <%= render(UI::ContextMenu.new(focusable: true)) do |menu| %>
+    <% menu.with_trigger(class: "flex h-32 items-center justify-center rounded-lg border bg-muted/40 text-sm text-muted-foreground", "aria-label": "Try the context menu here") do %>
+      Try it here: right-click, press and hold, or Tab to this box
+    <% end %>
+    <% menu.with_content(class: "w-48") do |content| %>
+      <% content.with_item("Copy") %>
+      <% content.with_item("Paste") %>
+      <% content.with_divider %>
+      <% content.with_item("Inspect") %>
+    <% end %>
+  <% end %>
+
+  <ul class="space-y-1 text-xs text-muted-foreground">
+    <li>Once it is open: <%= render(UI::Kbd.new("up")) %> <%= render(UI::Kbd.new("down")) %> move, <%= render(UI::Kbd.new("home")) %> and <%= render(UI::Kbd.new("end")) %> jump, <%= render(UI::Kbd.new("enter")) %> picks, <%= render(UI::Kbd.new("esc")) %> closes.</li>
+    <li>This box has <code>focusable: true</code>, so it is a tab stop. Use it when nothing inside the area can take focus.</li>
+  </ul>
+</div>
