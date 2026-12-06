@@ -17,5 +17,3 @@
   <%= render(UI::Button.new(variant: :outline, size: :sm,
         onclick: "window.dispatchEvent(new CustomEvent('toast:show', { detail: #{persistent} }))")) { "Persistent" } %>
 </div>
-
-<%= render(UI::Toast::Viewport.new) %>
