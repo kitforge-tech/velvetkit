@@ -132,3 +132,9 @@ application.register("ui--file-tree", UI__FileTreeController)
 
 import UI__HoverCardController from "./ui/hover_card_controller"
 application.register("ui--hover-card", UI__HoverCardController)
+
+import UI__CalendarController from "./ui/calendar_controller"
+application.register("ui--calendar", UI__CalendarController)
+
+import UI__OtpInputController from "./ui/otp_input_controller"
+application.register("ui--otp-input", UI__OtpInputController)
