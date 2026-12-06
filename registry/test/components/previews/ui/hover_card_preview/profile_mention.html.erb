@@ -1,0 +1,17 @@
+<div class="max-w-md text-sm leading-6">
+  The new checkout flow was designed by
+  <%= render(UI::HoverCard.new) do |card| %>
+    <% card.with_trigger { link_to "@maya", "#", class: "font-medium text-primary underline-offset-4 hover:underline" } %>
+    <% card.with_content(align: :start) do %>
+      <div class="flex gap-3">
+        <%= render(UI::Avatar.new) { |avatar| avatar.with_fallback { "MR" } } %>
+        <div class="space-y-1">
+          <p class="font-semibold">Maya Rao</p>
+          <p class="text-muted-foreground">Product designer. Joined March 2024.</p>
+          <p class="text-xs text-muted-foreground">48 designs · 12 reviews</p>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+  and reviewed by the payments team. Hover or Tab to the name.
+</div>
