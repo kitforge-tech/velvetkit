@@ -210,4 +210,17 @@ class UI::TableTest < ViewComponent::TestCase
     assert_includes classes, "sticky"
     refute_includes classes, "relative"
   end
+
+  def test_fit_button_shares_the_controller_with_the_table
+    render_inline(UI::Table.new(resizable: true, fit_button: true)) do |table|
+      table.with_head { |head| head.with_column { "Name" } }
+    end
+    assert_selector "[data-controller='ui--table-resize']", count: 1
+    assert_selector "[data-controller='ui--table-resize'] button[data-action='ui--table-resize#fitColumns']", text: "Fit columns"
+    assert_selector "[data-controller='ui--table-resize'] [data-slot='table'] table"
+  end
+
+  def test_fit_button_needs_resizable_columns
+    assert_raises(ArgumentError) { UI::Table.new(fit_button: true) }
+  end
 end

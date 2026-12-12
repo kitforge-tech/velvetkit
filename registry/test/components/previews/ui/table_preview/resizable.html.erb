@@ -1,7 +1,7 @@
 <%# Drag a header's right edge, or focus it and use the arrow keys (Shift for
-    bigger steps). Double-click puts the column back. What no longer fits is cut
+    bigger steps). "Fit columns" sizes each to its content. Double-click puts the column back. What no longer fits is cut
     off, and a table wider than its box scrolls sideways. %>
-<%= render(UI::Table.new(resizable: true, id: "resizable-orders")) do |table| %>
+<%= render(UI::Table.new(resizable: true, fit_button: true, id: "resizable-orders")) do |table| %>
   <% table.with_head do |head| %>
     <% head.with_column { "Order" } %>
     <% head.with_column { "Customer" } %>

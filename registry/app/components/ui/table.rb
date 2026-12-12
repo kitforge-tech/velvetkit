@@ -57,6 +57,8 @@
 # it and use the arrow keys, to change the column's width; double-click puts it
 # back. Give the table an `id:` and the widths are kept while the page stays,
 # through a sort or a page change in a Turbo Frame. A reload starts afresh.
+# `fit_button: true` adds a "Fit columns" button above the table, which makes
+# each column as wide as the longest thing in it.
 #
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
@@ -69,7 +71,10 @@ class UI::Table < UI::Base
   renders_one :empty_state
 
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
-                 save_url: nil, autosave: false, autosave_toggle: false, resizable: false, class: nil, **html_attrs)
+                 save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false, class: nil, **html_attrs)
+    raise ArgumentError, "fit_button: needs resizable: true" if fit_button && !resizable
+
+    @fit_button = fit_button
     @resizable  = resizable
     @save_url   = save_url
     @autosave   = autosave
@@ -107,6 +112,7 @@ class UI::Table < UI::Base
   HANDLE_ROOM = "[&_th]:pe-3 [&_td]:pe-3"
 
   def resizable? = @resizable
+  def fit_button? = @fit_button
 
   def classes = cn("w-full caption-bottom text-sm", { "#{HANDLE_ROOM} #{RESIZED}" => @resizable }, @user_class)
 
@@ -125,7 +131,8 @@ class UI::Table < UI::Base
   private
 
   def wrapper_data
-    return { slot: "table" } unless @resizable
+    # With the button, the controller is on what holds both.
+    return { slot: "table" } unless @resizable && !@fit_button
 
     { slot: "table", controller: "ui--table-resize" }
   end

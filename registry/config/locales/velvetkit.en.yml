@@ -119,6 +119,7 @@ en:
       select_all: 'Select all rows'
       select_row: 'Select %{label}'
       resize: 'Resize column'
+      fit_columns: 'Fit columns'
       autosave: 'Autosave'
       discard: 'Discard'
       save: 'Save changes'

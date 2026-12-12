@@ -63,6 +63,24 @@ export default class extends Controller<HTMLElement> {
     if (cell?.dataset.initialWidth) this.resize(cell, Number(cell.dataset.initialWidth));
   }
 
+  // Each column as wide as the longest thing in it: the table is laid out with
+  // nothing wrapping or held, measured, and fixed at what it came to.
+  fitColumns() {
+    const table = this.table;
+    if (!table) return;
+
+    this.freeze();
+    const cells = this.cells;
+    delete table.dataset.resized;
+    cells.forEach((cell) => (cell.style.width = ''));
+    table.style.width = 'max-content';
+    table.style.maxWidth = 'none';
+    const widths = cells.map((cell) => Math.ceil(cell.getBoundingClientRect().width));
+    table.dataset.resized = '';
+    cells.forEach((cell, index) => (cell.style.width = `${Math.max(MIN, widths[index]!)}px`));
+    this.fit();
+  }
+
   key(event: KeyboardEvent) {
     const cell = (event.currentTarget as HTMLElement).closest('th');
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

@@ -1,7 +1,19 @@
-<% table = capture do %>
+<% scroller = capture do %>
   <%# The wrapper scrolls sideways so a wide table never breaks the page. %>
   <%= tag.div(**wrapper_attrs) do %>
     <%= tag.table class: classes, **@html_attrs do %><% if caption.present? %><caption class="mt-4 px-2 text-sm text-muted-foreground text-left"><%= caption %></caption><% end %><%= head %><tbody class="[&_tr:last-child]:border-0"><% if show_empty_state? %><tr><td colspan="<%= column_count %>" class="p-8 text-center text-sm text-muted-foreground"><%= empty_state %></td></tr><% else %><%= rows.map(&:to_s).join.html_safe %><% end %></tbody><% if footer_rows? %><tfoot class="border-t border-border bg-muted/50 font-medium [&_tr:last-child]:border-0"><%= footer_rows.map(&:to_s).join.html_safe %></tfoot><% end %><% end %>
+  <% end %>
+<% end %>
+<% table = capture do %>
+  <% if fit_button? %>
+    <div class="w-full space-y-2" data-controller="ui--table-resize">
+      <div class="flex justify-end">
+        <%= render(UI::Button.new(variant: :outline, size: :sm, type: :button, data: { action: "ui--table-resize#fitColumns" })) { t("ui.table.fit_columns", default: "Fit columns") } %>
+      </div>
+      <%= scroller %>
+    </div>
+  <% else %>
+    <%= scroller %>
   <% end %>
 <% end %>
 <% if editing? %>
