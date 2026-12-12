@@ -1,0 +1,21 @@
+<%# Drag a header's right edge, or focus it and use the arrow keys (Shift for
+    bigger steps). Double-click puts the column back. What no longer fits is cut
+    off, and a table wider than its box scrolls sideways. %>
+<%= render(UI::Table.new(resizable: true, id: "resizable-orders")) do |table| %>
+  <% table.with_head do |head| %>
+    <% head.with_column { "Order" } %>
+    <% head.with_column { "Customer" } %>
+    <% head.with_column { "Delivery address" } %>
+    <% head.with_column(align: :end) { "Amount" } %>
+  <% end %>
+  <% [ [ "ORD-2201", "Aditi Rao", "14 Lake View Road, Indiranagar, Bengaluru", "₹4,250" ],
+       [ "ORD-2202", "Arjun Nair", "7 Marine Drive, Ernakulam, Kochi", "₹1,180" ],
+       [ "ORD-2203", "Chitra Menon", "221 Anna Salai, Teynampet, Chennai", "₹9,900" ] ].each do |order, customer, address, amount| %>
+    <% table.with_row do |row| %>
+      <% row.with_cell(header: true) { order } %>
+      <% row.with_cell { customer } %>
+      <% row.with_cell { address } %>
+      <% row.with_cell(align: :end, class: "tabular-nums") { amount } %>
+    <% end %>
+  <% end %>
+<% end %>

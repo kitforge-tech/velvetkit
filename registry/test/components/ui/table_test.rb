@@ -187,4 +187,27 @@ class UI::TableTest < ViewComponent::TestCase
     render_table
     assert_includes page.find("div[data-slot='table']")[:class].split, "bg-card"
   end
+
+  def test_resizable_columns_have_a_focusable_handle
+    render_inline(UI::Table.new(resizable: true)) do |table|
+      table.with_head { |head| 2.times { head.with_column { "Name" } } }
+    end
+    assert_selector "[data-slot='table'][data-controller='ui--table-resize']"
+    assert_selector "th [role='separator'][tabindex='0'][aria-label='Resize column']", count: 2
+  end
+
+  def test_columns_have_no_handle_unless_asked_for
+    render_table
+    assert_no_selector "[role='separator']"
+  end
+
+  # `relative` would take the place of `sticky` and the header would scroll away.
+  def test_a_resizable_header_can_still_be_sticky
+    render_inline(UI::Table.new(resizable: true, sticky_header: true)) do |table|
+      table.with_head { |head| head.with_column { "Name" } }
+    end
+    classes = page.find("th")[:class].split
+    assert_includes classes, "sticky"
+    refute_includes classes, "relative"
+  end
 end

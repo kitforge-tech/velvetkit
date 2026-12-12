@@ -53,10 +53,15 @@
 # {"errors": {"lines[12][quantity]": "must be positive"}} and save none of them.
 # Locking a cell only hides the field: check in the controller what may change.
 #
+# `resizable: true` puts a handle on each header's right edge: drag it, or focus
+# it and use the arrow keys, to change the column's width; double-click puts it
+# back. Give the table an `id:` and the widths are kept while the page stays,
+# through a sort or a page change in a Turbo Frame. A reload starts afresh.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
-  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, sticky: @sticky_header, form: @form, **args) }
+  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, sticky: @sticky_header, form: @form, resizable: @resizable, **args) }
   renders_many :rows, ->(**args) { build_row(**args) }
   renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
@@ -64,7 +69,8 @@ class UI::Table < UI::Base
   renders_one :empty_state
 
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
-                 save_url: nil, autosave: false, autosave_toggle: false, class: nil, **html_attrs)
+                 save_url: nil, autosave: false, autosave_toggle: false, resizable: false, class: nil, **html_attrs)
+    @resizable  = resizable
     @save_url   = save_url
     @autosave   = autosave
     @autosave_toggle = autosave_toggle
@@ -90,7 +96,19 @@ class UI::Table < UI::Base
       "ui--table-edit-messages-value": edit_messages.to_json }
   end
 
-  def classes = cn("w-full caption-bottom text-sm", @user_class)
+  # Once a column has been dragged the widths are fixed, and what doesn't fit
+  # is cut off rather than wrapped.
+  RESIZED = "data-[resized]:table-fixed data-[resized]:[&_td]:overflow-hidden data-[resized]:[&_td]:text-ellipsis " \
+            "data-[resized]:[&_td]:whitespace-nowrap data-[resized]:[&_th]:overflow-hidden data-[resized]:[&_th]:text-ellipsis " \
+            "data-[resized]:[&_td_input]:min-w-0 data-[resized]:[&_td_[role=combobox]]:min-w-0"
+
+  # Keeps a right-aligned header clear of its resize handle, and its cells in
+  # line with it.
+  HANDLE_ROOM = "[&_th]:pe-3 [&_td]:pe-3"
+
+  def resizable? = @resizable
+
+  def classes = cn("w-full caption-bottom text-sm", { "#{HANDLE_ROOM} #{RESIZED}" => @resizable }, @user_class)
 
   def empty? = rows.none?
 
@@ -101,10 +119,16 @@ class UI::Table < UI::Base
 
   def wrapper_attrs
     { class: cn("relative w-full overflow-x-auto rounded-md border border-border bg-card text-card-foreground", { "overflow-y-auto" => @max_height }),
-      style: ("max-height: #{@max_height}" if @max_height), data: { slot: "table" } }
+      style: ("max-height: #{@max_height}" if @max_height), data: wrapper_data }
   end
 
   private
+
+  def wrapper_data
+    return { slot: "table" } unless @resizable
+
+    { slot: "table", controller: "ui--table-resize" }
+  end
 
   def build_row(**args)
     UI::Table::Row.new(selection: @selection, form: @form, editing: editing?, **args)

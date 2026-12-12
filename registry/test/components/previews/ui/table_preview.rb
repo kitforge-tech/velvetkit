@@ -27,6 +27,9 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Editable Cells, Autosave
   def autosave; render_with_template; end
 
+  # @label Resizable Columns
+  def resizable; render_with_template; end
+
   # @label Footer, Row Actions and Pages
   def invoices; render_with_template; end
 end

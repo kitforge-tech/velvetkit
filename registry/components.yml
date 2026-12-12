@@ -146,7 +146,7 @@ components:
   switch:
     description: An on/off toggle.
   table:
-    description: A styled table with headers that sort, rows to select, cells to edit and save, and a footer.
+    description: A styled table with headers that sort, rows to select, cells to edit and save, columns to resize, and a footer.
   table_of_contents:
     description: An "On this page" list that follows the reader's scroll.
   tabs:

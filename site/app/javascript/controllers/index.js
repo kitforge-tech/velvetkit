@@ -144,3 +144,6 @@ application.register("ui--context-menu", UI__ContextMenuController)
 
 import UI__TableEditController from "./ui/table_edit_controller"
 application.register("ui--table-edit", UI__TableEditController)
+
+import UI__TableResizeController from "./ui/table_resize_controller"
+application.register("ui--table-resize", UI__TableResizeController)
