@@ -115,9 +115,32 @@ en:
     sidebar:
       toggle: 'Toggle sidebar'
       toggle_sub: 'Show the links under %{name}'
+    sortable:
+      move: 'Move'
+      moved: '%{label}, %{position} of %{total}'
     table:
       select_all: 'Select all rows'
       select_row: 'Select %{label}'
+      resize: 'Resize column'
+      loading: 'Loading…'
+      columns: 'Columns'
+      move: 'Move column'
+      order: 'Order'
+      details: 'Details'
+      show_details: 'Details of %{label}'
+      fit_columns: 'Fit columns'
+      autosave: 'Autosave'
+      discard: 'Discard'
+      save: 'Save changes'
+      saving: 'Saving…'
+      saved: 'Saved'
+      save_failed: 'Could not save'
+      leave: 'You have unsaved changes. Leave anyway?'
+      row: 'Row %{number}'
+      bad_date: 'Enter a date'
+      unsaved:
+        one: '%{count} unsaved change'
+        other: '%{count} unsaved changes'
     table_of_contents:
       label: 'On this page'
     navigation_menu:

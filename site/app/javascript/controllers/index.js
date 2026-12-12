@@ -141,3 +141,27 @@ application.register("ui--otp-input", UI__OtpInputController)
 
 import UI__ContextMenuController from "./ui/context_menu_controller"
 application.register("ui--context-menu", UI__ContextMenuController)
+
+import UI__TableEditController from "./ui/table_edit_controller"
+application.register("ui--table-edit", UI__TableEditController)
+
+import UI__TableResizeController from "./ui/table_resize_controller"
+application.register("ui--table-resize", UI__TableResizeController)
+
+import UI__TableColumnsController from "./ui/table_columns_controller"
+application.register("ui--table-columns", UI__TableColumnsController)
+
+import UI__TableExpandController from "./ui/table_expand_controller"
+application.register("ui--table-expand", UI__TableExpandController)
+
+import UI__TableStackController from "./ui/table_stack_controller"
+application.register("ui--table-stack", UI__TableStackController)
+
+import UI__TableReorderController from "./ui/table_reorder_controller"
+application.register("ui--table-reorder", UI__TableReorderController)
+
+import UI__SortableController from "./ui/sortable_controller"
+application.register("ui--sortable", UI__SortableController)
+
+import UI__TablePositionController from "./ui/table_position_controller"
+application.register("ui--table-position", UI__TablePositionController)

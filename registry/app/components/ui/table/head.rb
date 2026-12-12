@@ -2,17 +2,23 @@
 
 # The header row of a UI::Table.
 class UI::Table::Head < UI::Base
-  renders_many :columns, ->(**args) { UI::Table::Column.new(sticky: @sticky, **args) }
+  renders_many :columns, ->(**args) { UI::Table::Column.new(sticky: @sticky, resizable: @resizable, reorderable: @reorderable, **args) }
 
-  def initialize(selection: nil, sticky: false, form: nil, class: nil, **html_attrs)
+  def initialize(selection: nil, expandable: false, movable: false, sticky: false, form: nil, resizable: false, reorderable: false, class: nil, **html_attrs)
     @selection  = selection
+    @expandable = expandable
+    @movable    = movable
     @sticky     = sticky
     @form       = form
+    @resizable  = resizable
+    @reorderable = reorderable
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
   end
 
   def selection? = @selection.present?
+  def expandable? = @expandable
+  def movable? = @movable
 
   def select_all_box
     UI::SelectionBar.checkbox(:all, label: t("ui.table.select_all", default: "Select all rows"), form: nil)

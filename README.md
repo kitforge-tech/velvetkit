@@ -141,6 +141,7 @@ bin/rails generate velvetkit:add dialog  # Dialog, and what it uses
 [Sidebar](https://velvetkit.com/docs/components/sidebar) ·
 [Skeleton](https://velvetkit.com/docs/components/skeleton) ·
 [Slider](https://velvetkit.com/docs/components/slider) ·
+[Sortable](https://velvetkit.com/docs/components/sortable) ·
 [Spinner](https://velvetkit.com/docs/components/spinner) ·
 [Stepper](https://velvetkit.com/docs/components/stepper) ·
 [Switch](https://velvetkit.com/docs/components/switch) ·

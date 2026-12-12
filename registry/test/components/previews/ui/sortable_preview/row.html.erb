@@ -1,0 +1,7 @@
+<%# `handle: false`: the whole item is dragged, or focused and moved with the
+    arrow keys. %>
+<%= render(UI::Sortable.new(layout: :row, handle: false)) do |list| %>
+  <% %w[Invoice Customer Status Amount Due].each do |name| %>
+    <% list.with_item(value: name.downcase, label: name, class: "px-3 py-1.5") { name } %>
+  <% end %>
+<% end %>

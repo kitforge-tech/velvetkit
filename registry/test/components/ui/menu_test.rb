@@ -149,4 +149,20 @@ class UI::MenuTest < ViewComponent::TestCase
     assert_text "Icon"
     assert_text "Profile"
   end
+
+  # Without this the arrow keys do nothing once the menu is open.
+  def test_content_hears_the_keys
+    render_menu
+    content = page.find("[role='menu']", visible: false)
+    assert_includes content[:"data-action"], "keydown->ui--menu#contentKeydown"
+  end
+
+  def test_content_keeps_the_callers_actions
+    render_inline(UI::Menu.new) do |menu|
+      menu.with_trigger { "Open" }
+      menu.with_content(data: { action: "click->rows#pick" }) { |content| content.with_item("Item") }
+    end
+    actions = page.find("[role='menu']", visible: false)[:"data-action"].split
+    assert_equal %w[keydown->ui--menu#contentKeydown click->ui--menu#pick click->rows#pick], actions
+  end
 end

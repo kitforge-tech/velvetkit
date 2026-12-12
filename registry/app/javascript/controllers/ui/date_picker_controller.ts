@@ -65,10 +65,13 @@ export default class extends Controller<HTMLElement> {
   private quiet = false;
 
   connect() {
-    this.fieldTargets.forEach((field, i) => (field.value = this.typedOf(this.hiddenTargets[i].value)));
+    this.element.addEventListener('ui--date-picker:sync', this.sync);
+    this.sync();
   }
 
   disconnect() {
+    this.element.removeEventListener('ui--date-picker:sync', this.sync);
+    window.removeEventListener('scroll', this.scrolled, true);
     this.calendar?.destroy();
     this.calendar = null;
   }
@@ -133,6 +136,7 @@ export default class extends Controller<HTMLElement> {
     if (this.panelTarget.hidden) return;
 
     this.panelTarget.hidden = true;
+    window.removeEventListener('scroll', this.scrolled, true);
     this.toggleTarget.setAttribute('aria-expanded', 'false');
     if (this.hasStatusTarget) this.statusTarget.textContent = '';
   }
@@ -270,13 +274,47 @@ export default class extends Controller<HTMLElement> {
     const panel = this.panelTarget;
     panel.style.left = '';
     panel.style.right = '';
+    panel.style.top = '';
+    panel.style.position = '';
+    panel.style.marginTop = '';
     if (!window.matchMedia(WIDE).matches) return;
+
+    // In a table, which scrolls in its own box, the panel would be cut off.
+    if (this.element.closest('[data-slot="table"]')) return this.float();
 
     if (panel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
       panel.style.left = 'auto';
       panel.style.right = '0';
     }
   }
+
+  // Placed against the window: under the field, or over it when there's no
+  // room below. A scroll would leave it behind, so it closes.
+  private float() {
+    const panel = this.panelTarget;
+    const field = this.element.getBoundingClientRect();
+    panel.style.position = 'fixed';
+    panel.style.marginTop = '0';
+    const { width, height } = panel.getBoundingClientRect();
+    const below = field.bottom + 4;
+    const top = below + height > window.innerHeight && field.top - height - 4 > 0 ? field.top - height - 4 : below;
+    panel.style.left = `${Math.max(8, Math.min(field.left, document.documentElement.clientWidth - width - 8))}px`;
+    panel.style.top = `${top}px`;
+    window.addEventListener('scroll', this.scrolled, true);
+  }
+
+  private scrolled = (event: Event) => {
+    if (!this.panelTarget.contains(event.target as Node)) this.close();
+  };
+
+  // Draws the typed fields from the hidden ones: on arrival, and when other
+  // code has set them and fires `ui--date-picker:sync`.
+  private sync = () => {
+    this.fieldTargets.forEach((field, i) => {
+      field.value = this.typedOf(this.hiddenTargets[i].value);
+      field.setAttribute('aria-invalid', 'false');
+    });
+  };
 
   private loadModule() {
     calendarModule ??= import(this.moduleUrlValue);

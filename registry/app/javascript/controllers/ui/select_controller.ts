@@ -10,7 +10,8 @@ import { useDismiss } from './_internal/use_dismiss.js';
 //
 // The hidden native <select> holds the value. Every pick is written to it and
 // announced with `input` and `change`, so forms and listeners see an ordinary
-// select. A multiple select stays open while you tick options.
+// select. A multiple select stays open while you tick options. Code that sets
+// the native select itself fires `ui--select:sync` on it, so the button follows.
 //
 // With a `url`, the search box asks the server instead of filtering what's on
 // the page. A picked option is added to the native select if it isn't there
@@ -72,17 +73,20 @@ export default class extends Controller<HTMLElement> {
   private slowTimer?: number;
   private resultCount = 0;
   private onReset = () => requestAnimationFrame(() => this.sync());
+  private onSync = () => this.sync();
   private onInvalid = () => this.triggerTarget.setAttribute('aria-invalid', 'true');
 
   connect() {
     this.nativeTarget.form?.addEventListener('reset', this.onReset);
     this.nativeTarget.addEventListener('invalid', this.onInvalid);
+    this.nativeTarget.addEventListener('ui--select:sync', this.onSync);
     this.sync();
   }
 
   disconnect() {
     this.nativeTarget.form?.removeEventListener('reset', this.onReset);
     this.nativeTarget.removeEventListener('invalid', this.onInvalid);
+    this.nativeTarget.removeEventListener('ui--select:sync', this.onSync);
     this.stopSearch();
     this.teardown();
   }

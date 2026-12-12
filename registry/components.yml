@@ -139,6 +139,8 @@ components:
     description: A pulsing placeholder shown in a piece of content's shape while it loads.
   slider:
     description: A handle to drag along a track for a value, or two for a range, on the browser's own range input.
+  sortable:
+    description: A list, row or grid of cards that can be put in order by dragging, by touch or with the keys.
   spinner:
     description: A loading indicator.
   stepper:
@@ -146,7 +148,7 @@ components:
   switch:
     description: An on/off toggle.
   table:
-    description: A styled table with a caption, headers that sort, and rows to select.
+    description: A table with sorting, row selection, cells to edit and save, and columns to resize, hide and reorder.
   table_of_contents:
     description: An "On this page" list that follows the reader's scroll.
   tabs:

@@ -1,0 +1,11 @@
+<%# A grid: the cards make way in both directions. %>
+<div class="max-w-2xl">
+  <%= render(UI::Sortable.new(layout: :grid)) do |list| %>
+    <% [ [ "Sales", "₹4,25,000" ], [ "Orders", "1,204" ], [ "Returns", "18" ], [ "Customers", "862" ], [ "Stock", "3,410" ], [ "Dues", "₹38,200" ] ].each do |title, figure| %>
+      <% list.with_item(value: title.downcase, label: title, class: "items-start p-3") do %>
+        <p class="text-xs text-muted-foreground"><%= title %></p>
+        <p class="text-lg font-semibold tabular-nums"><%= figure %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,1 @@
+<%= tag.li(**item_attrs) do %><% if handle? %><button type="button" class="<%= handle_classes %>" aria-label="<%= move_label %>" data-ui--sortable-handle><%= render(UI::Icon.new(name: "grip-vertical", size: :sm)) %></button><% end %><div class="min-w-0 flex-1"><%= content %></div><% if name %><input type="hidden" name="<%= name %>" value="<%= value %>"><% end %><% end %>

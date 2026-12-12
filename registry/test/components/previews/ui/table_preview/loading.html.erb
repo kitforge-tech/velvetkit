@@ -1,0 +1,10 @@
+<%# Placeholder rows while the list is on its way. %>
+<div class="max-w-lg">
+  <%= render(UI::Table.new(loading: true, loading_rows: 4)) do |table| %>
+    <% table.with_head do |head| %>
+      <% head.with_column { "Customer" } %>
+      <% head.with_column { "Plan" } %>
+      <% head.with_column(align: :end) { "Seats" } %>
+    <% end %>
+  <% end %>
+</div>
