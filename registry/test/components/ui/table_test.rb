@@ -155,7 +155,7 @@ class UI::TableTest < ViewComponent::TestCase
   def test_edit_needs_save_url_name_and_a_known_editor
     assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :text, name: "a") }
     assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :text, editing: true) }
-    assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :date, name: "a", editing: true) }
+    assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :colour, name: "a", editing: true) }
   end
 
   def test_a_header_cell_names_its_row
@@ -282,5 +282,14 @@ class UI::TableTest < ViewComponent::TestCase
   def test_stacked_puts_its_controller_on_the_table_box
     render_orders(stacked: true)
     assert_selector "[data-slot='table'][data-controller='ui--table-stack'] table"
+  end
+
+  def test_a_date_cell_uses_the_kit_date_picker
+    render_inline(UI::Table.new(save_url: "/x")) do |table|
+      table.with_row { |row| row.with_cell(edit: :date, name: "lines[1][date]", value: "2026-12-18") }
+    end
+    assert_selector "td [data-table-edit-date] [data-controller='ui--date-picker']"
+    assert_selector "input[type='hidden'][name='lines[1][date]'][value='2026-12-18']", visible: :all
+    assert_no_selector "input[type='date']"
   end
 end

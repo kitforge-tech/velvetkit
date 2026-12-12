@@ -48,6 +48,12 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Resizable Columns
   def resizable; render_with_template; end
 
+  # @label Date and Search Editors, Keys and Paste
+  def editors; render_with_template; end
+
+  # @label Search and Filters
+  def filters; render_with_template; end
+
   # @label Footer, Row Actions and Pages
   def invoices; render_with_template; end
 end

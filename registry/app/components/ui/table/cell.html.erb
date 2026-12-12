@@ -1,1 +1,1 @@
-<%= tag.public_send(tag_name, **cell_attrs) do %><% if edit? %><%= render(editor) %><p id="<%= error_id %>" class="mt-1 px-1 text-xs text-destructive" data-table-edit-error hidden></p><% else %><%= content.presence || text %><% end %><% end %>
+<%= tag.public_send(tag_name, **cell_attrs) do %><% if edit? %><% if date? %><div data-table-edit-date><%= render(editor) %></div><% else %><%= render(editor) %><% end %><p id="<%= error_id %>" class="mt-1 px-1 text-xs text-destructive" data-table-edit-error hidden></p><% else %><%= content.presence || text %><% end %><% end %>

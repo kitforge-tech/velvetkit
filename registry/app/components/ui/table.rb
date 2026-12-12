@@ -37,7 +37,7 @@
 # cell makes it the row's header (<th scope="row">).
 #
 # Editing. Give the table `save_url:` and say which cells can be edited, with
-# `edit:` (:text, :number or :select), the parameter `name:` and the `value:`.
+# `edit:` (:text, :number, :select or :date), the parameter `name:` and the `value:`.
 # `options:` lists a select's choices, `input:` passes attributes to the field
 # (min, max, step, required). A cell without `edit:` is plain text, showing its
 # block or else its value, so a locked cell is `edit: (:number unless paid)`.
@@ -45,6 +45,10 @@
 #   <%= render(UI::Table.new(save_url: lines_path)) do |table| %>
 #     ...
 #     <% row.with_cell(edit: :number, name: "lines[#{line.id}][quantity]", value: line.quantity) %>
+#
+# `input: { searchable: true }` puts a search box in a select's list. In the
+# fields, Up and Down move between rows, and cells copied from a spreadsheet
+# paste across the fields from the one you're in.
 #
 # Changes wait for "Save changes", or save as each field is left with
 # `autosave: true`. `autosave_toggle: true` lets the user choose. Either way the
@@ -117,7 +121,7 @@ class UI::Table < UI::Base
 
   def edit_data
     { controller: "ui--table-edit",
-      action: "input->ui--table-edit#track change->ui--table-edit#commit keydown->ui--table-edit#keydown",
+      action: "input->ui--table-edit#track change->ui--table-edit#commit keydown->ui--table-edit#keydown paste->ui--table-edit#paste",
       "ui--table-edit-url-value": @save_url,
       "ui--table-edit-autosave-value": @autosave,
       "ui--table-edit-messages-value": edit_messages.to_json }
@@ -224,6 +228,7 @@ class UI::Table < UI::Base
       saved: t("ui.table.saved", default: "Saved"),
       failed: t("ui.table.save_failed", default: "Could not save"),
       leave: t("ui.table.leave", default: "You have unsaved changes. Leave anyway?"),
-      row: t("ui.table.row", default: "Row %{number}") }
+      row: t("ui.table.row", default: "Row %{number}"),
+      badDate: t("ui.table.bad_date", default: "Enter a date") }
   end
 end

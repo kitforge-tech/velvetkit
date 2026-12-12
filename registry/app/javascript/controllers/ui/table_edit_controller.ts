@@ -6,11 +6,12 @@ import { Controller } from '@hotwired/stimulus';
 // has changed is read from the fields themselves, and rows added or replaced by
 // Turbo need no setting up. Changed fields are sent to `url` as a PATCH: on
 // "Save changes", or as each is left when autosave is on.
-const FIELD = '[data-table-edit-field]';
+// A date's value is in the date picker's hidden input.
+const FIELD = '[data-table-edit-field], [data-table-edit-date] input[type="hidden"]';
 const SAVED_FOR = 2000;
 
 type Field = HTMLInputElement | HTMLSelectElement;
-type Messages = Record<'one' | 'other' | 'saving' | 'saved' | 'failed' | 'leave' | 'row', string>;
+type Messages = Record<'one' | 'other' | 'saving' | 'saved' | 'failed' | 'leave' | 'row' | 'badDate', string>;
 interface TurboGlobal { renderStreamMessage: (html: string) => void }
 
 export default class extends Controller<HTMLElement> {
@@ -77,16 +78,95 @@ export default class extends Controller<HTMLElement> {
     const field = this.fieldFor(event) ?? button?.closest('td, th')?.querySelector<Field>(FIELD);
     if (!field || event.isComposing) return;
 
+    if (!button && this.move(event, field)) return;
+
     if (event.key === 'Enter' && field instanceof HTMLInputElement) {
       // Not the surrounding form's submit.
       event.preventDefault();
       if (this.autosaveValue) this.save(false);
-    } else if (event.key === 'Escape' && this.changed(field)) {
+    } else if (event.key === 'Escape' && this.changed(field) && !this.calendarOpen(field)) {
       // Prevented, so it doesn't also clear a selection or close a dialog.
       event.preventDefault();
       this.revert(field);
       this.update();
     }
+  }
+
+  // Up and Down go to the field above or below; Left and Right, at either end
+  // of a text field, to the one beside it. (A date's Down opens its calendar.)
+  private move(event: KeyboardEvent, field: Field): boolean {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return false;
+
+    const target = event.target as HTMLInputElement;
+    const cell = field.closest<HTMLTableCellElement>('td, th');
+    if (!cell) return false;
+
+    let next: Field | undefined;
+    if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && field.type !== 'hidden') {
+      const column = this.fields.filter((other) => other.closest<HTMLTableCellElement>('td, th')?.cellIndex === cell.cellIndex);
+      next = column[column.indexOf(field) + (event.key === 'ArrowUp' ? -1 : 1)];
+    } else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && target.type === 'text') {
+      const back = event.key === 'ArrowLeft';
+      const edge = back ? 0 : target.value.length;
+      if (target.selectionStart !== edge || target.selectionEnd !== edge) return false;
+
+      const row = this.fields.filter((other) => other.closest('tr') === cell.closest('tr') && !other.closest('td, th')?.hasAttribute('hidden'));
+      next = row[row.indexOf(field) + (back ? -1 : 1)];
+    }
+    if (!next) return false;
+
+    event.preventDefault();
+    const control = this.control(next);
+    control.focus();
+    if (control instanceof HTMLInputElement) control.select();
+    return true;
+  }
+
+  // Cells copied from a spreadsheet fill the fields from the one pasted into,
+  // rightwards and down. Plain cells and hidden columns are passed over.
+  paste(event: ClipboardEvent) {
+    const start = this.fieldFor(event)?.closest<HTMLTableCellElement>('td, th');
+    const text = event.clipboardData?.getData('text/plain').replace(/\r/g, '').replace(/\n$/, '') ?? '';
+    if (!start || !/[\t\n]/.test(text)) return;
+
+    event.preventDefault();
+    const rows = Array.from(start.closest('tbody, tfoot')?.querySelectorAll<HTMLTableRowElement>(':scope > tr:not([data-detail])') ?? []);
+    const shown = (row: HTMLTableRowElement) => Array.from(row.cells).filter((cell) => !cell.hidden);
+    const from = rows.indexOf(start.closest('tr')!);
+    const column = shown(rows[from]!).indexOf(start);
+    text.split('\n').forEach((line, down) => {
+      const row = rows[from + down];
+      if (!row) return;
+
+      line.split('\t').forEach((value, across) => {
+        const field = shown(row)[column + across]?.querySelector<Field>(FIELD);
+        if (field) this.fill(field, value.trim());
+      });
+    });
+    this.update();
+    if (this.autosaveValue) this.save(false);
+  }
+
+  private fill(field: Field, value: string) {
+    if (field instanceof HTMLSelectElement) {
+      const wanted = value.toLowerCase();
+      const option = Array.from(field.options).find((o) => o.value.toLowerCase() === wanted || o.text.trim().toLowerCase() === wanted);
+      if (!option) return;
+
+      field.value = option.value;
+      field.dispatchEvent(new Event('ui--select:sync'));
+    } else if (field.type === 'hidden') {
+      // Typed into the picker, which reads it in its own written format.
+      const typed = this.control(field) as HTMLInputElement;
+      typed.value = value;
+      typed.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    } else {
+      // A number field refuses the thousands commas a spreadsheet writes.
+      field.value = field.type === 'number' ? value.replace(/,/g, '') : value;
+    }
+    this.showError(field, '');
+    this.setState(field, this.changed(field) ? 'dirty' : null);
   }
 
   discard() {
@@ -116,8 +196,8 @@ export default class extends Controller<HTMLElement> {
     }
 
     let fields = this.fields.filter((field) => this.changed(field) && (retry || !this.failed(field)));
-    const invalid = fields.filter((field) => !field.checkValidity());
-    invalid.forEach((field) => this.showError(field, field.validationMessage));
+    const invalid = fields.filter((field) => !field.checkValidity() || this.badDate(field));
+    invalid.forEach((field) => this.showError(field, this.badDate(field) ? this.messagesValue.badDate : field.validationMessage));
     // "Save changes" saves them all or none; autosave saves what it can.
     if (invalid.length > 0) fields = retry ? [] : fields.filter((field) => !invalid.includes(field));
     if (fields.length === 0) {
@@ -239,10 +319,19 @@ export default class extends Controller<HTMLElement> {
 
   private fieldFor(event: Event): Field | null {
     const target = event.target as HTMLElement;
-    return target.matches(FIELD) ? (target as Field) : null;
+    if (target.matches(FIELD)) return target as Field;
+
+    return target.closest('[data-table-edit-date]')?.querySelector<Field>(FIELD) ?? null;
+  }
+
+  // Something typed that isn't a date: the picker leaves its value empty.
+  private badDate(field: Field): boolean {
+    return field.type === 'hidden' && field.value === '' && (this.control(field) as HTMLInputElement).value.trim() !== '';
   }
 
   private savedValue(field: Field): string {
+    // A hidden input's default follows its value, so it's kept aside.
+    if (field.type === 'hidden') return (field.dataset.saved ??= field.value);
     if (field instanceof HTMLInputElement) return field.defaultValue;
 
     const options = Array.from(field.options);
@@ -250,6 +339,10 @@ export default class extends Controller<HTMLElement> {
   }
 
   private setSaved(field: Field, value: string) {
+    if (field.type === 'hidden') {
+      field.dataset.saved = value;
+      return;
+    }
     if (field instanceof HTMLInputElement) {
       field.defaultValue = value;
       return;
@@ -263,21 +356,30 @@ export default class extends Controller<HTMLElement> {
 
   // A number field holding "1e" has an empty value, so badInput counts too.
   private changed(field: Field): boolean {
-    return field.value !== this.savedValue(field) || field.validity.badInput;
+    return field.value !== this.savedValue(field) || field.validity.badInput || this.badDate(field);
   }
 
   private revert(field: Field) {
     field.value = this.savedValue(field);
     if (field instanceof HTMLSelectElement) field.dispatchEvent(new Event('ui--select:sync'));
+    if (field.type === 'hidden') field.dispatchEvent(new Event('ui--date-picker:sync', { bubbles: true }));
     this.showError(field, '');
     this.setState(field, null);
   }
 
   // What the user sees and focuses: the field, or a select's button.
   private control(field: Field): HTMLElement {
+    if (field.type === 'hidden') {
+      return field.closest('td, th')?.querySelector<HTMLElement>('[data-ui--date-picker-target="field"]') ?? field;
+    }
     if (field instanceof HTMLInputElement) return field;
 
     return field.closest('td, th')?.querySelector<HTMLElement>('[role="combobox"]') ?? field;
+  }
+
+  // Escape closes an open calendar first; the next one puts the value back.
+  private calendarOpen(field: Field): boolean {
+    return field.closest('td, th')?.querySelector<HTMLElement>('[data-ui--date-picker-target="panel"]')?.hidden === false;
   }
 
   private failed(field: Field): boolean {
@@ -312,6 +414,8 @@ export default class extends Controller<HTMLElement> {
   // A field without `label:` is named by its column and its row.
   private label() {
     this.fields.forEach((field) => {
+      // Noted before anything can change it.
+      this.savedValue(field);
       const control = this.control(field);
       if (control.hasAttribute('aria-label')) return;
 

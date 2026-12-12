@@ -132,6 +132,7 @@ en:
       save_failed: 'Could not save'
       leave: 'You have unsaved changes. Leave anyway?'
       row: 'Row %{number}'
+      bad_date: 'Enter a date'
       unsaved:
         one: '%{count} unsaved change'
         other: '%{count} unsaved changes'

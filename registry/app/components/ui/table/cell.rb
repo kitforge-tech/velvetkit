@@ -4,7 +4,7 @@ require "securerandom"
 
 # A data cell. With `edit:` it holds a field for the value; see UI::Table.
 class UI::Table::Cell < UI::Base
-  EDITORS = %i[text number select].freeze
+  EDITORS = %i[text number select date].freeze
 
   # The field looks like the cell's text until it's pointed at or focused.
   # The left padding puts its text in line with the cells that have no field.
@@ -30,6 +30,7 @@ class UI::Table::Cell < UI::Base
 
   def edit? = !@edit.nil?
   def select? = @edit == :select
+  def date? = @edit == :date
   def tag_name = @header ? :th : :td
 
   def error_id
@@ -63,7 +64,12 @@ class UI::Table::Cell < UI::Base
   end
 
   def editor
-    if select?
+    if date?
+      UI::DatePicker.new(name: @name, value: value, label: false, hint: false, presets: false,
+                         min: @input[:min], max: @input[:max], required: @input[:required],
+                         class: cn("min-w-36 [&>div:first-child]:h-8 [&>div:first-child]:border-transparent " \
+                                   "[&>div:first-child]:bg-transparent [&>div:first-child:hover]:border-input", @input[:class]))
+    elsif select?
       UI::Select.new(name: @name, options: options, selected: value, size: :sm,
                      class: field_classes("min-w-28 shadow-none"), **field_attrs)
     else
