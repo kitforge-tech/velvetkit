@@ -2,14 +2,15 @@
 
 # The header row of a UI::Table.
 class UI::Table::Head < UI::Base
-  renders_many :columns, ->(**args) { UI::Table::Column.new(sticky: @sticky, resizable: @resizable, **args) }
+  renders_many :columns, ->(**args) { UI::Table::Column.new(sticky: @sticky, resizable: @resizable, reorderable: @reorderable, **args) }
 
-  def initialize(selection: nil, expandable: false, sticky: false, form: nil, resizable: false, class: nil, **html_attrs)
+  def initialize(selection: nil, expandable: false, sticky: false, form: nil, resizable: false, reorderable: false, class: nil, **html_attrs)
     @selection  = selection
     @expandable = expandable
     @sticky     = sticky
     @form       = form
     @resizable  = resizable
+    @reorderable = reorderable
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
   end

@@ -121,6 +121,7 @@ en:
       resize: 'Resize column'
       loading: 'Loading…'
       columns: 'Columns'
+      move: 'Move column'
       details: 'Details'
       show_details: 'Details of %{label}'
       fit_columns: 'Fit columns'

@@ -75,10 +75,14 @@
 # row as a list of labelled values on a narrow screen. Column widths, hidden
 # columns and open rows aren't saved across a reload.
 #
+# `reorderable: true` gives each header a grip: drag it onto another column to
+# move there, or focus it and use the arrow keys. A column under a cell that
+# spans several (a total's label) stays where it is.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
-  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, sticky: @sticky_header, form: @form, resizable: @resizable, **args) }
+  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, sticky: @sticky_header, form: @form, resizable: @resizable, reorderable: @reorderable, **args) }
   renders_many :rows, ->(**args) { build_row(**args) }
   renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
@@ -88,7 +92,7 @@ class UI::Table < UI::Base
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
                  save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false,
                  size: :default, striped: false, loading: false, loading_rows: 5, sticky_column: false,
-                 column_menu: false, expandable: false, stacked: false,
+                 column_menu: false, expandable: false, stacked: false, reorderable: false,
                  class: nil, **html_attrs)
     raise ArgumentError, "fit_button: needs resizable: true" if fit_button && !resizable
 
@@ -98,6 +102,7 @@ class UI::Table < UI::Base
     @loading_rows = loading_rows
     @sticky_column = sticky_column
     @column_menu = column_menu
+    @reorderable = reorderable
     @expandable = expandable
     @stacked    = stacked
     @fit_button = fit_button
@@ -174,7 +179,7 @@ class UI::Table < UI::Base
   # The controllers that act on the whole table go on what holds it and the
   # toolbar, or on the table's own box when there is no toolbar.
   def controllers
-    [ ("ui--table-resize" if resizable?), ("ui--table-columns" if column_menu?),
+    [ ("ui--table-reorder" if @reorderable), ("ui--table-resize" if resizable?), ("ui--table-columns" if column_menu?),
       ("ui--table-expand" if expandable?), ("ui--table-stack" if @stacked) ].compact.join(" ").presence
   end
 

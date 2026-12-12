@@ -292,4 +292,16 @@ class UI::TableTest < ViewComponent::TestCase
     assert_selector "input[type='hidden'][name='lines[1][date]'][value='2026-12-18']", visible: :all
     assert_no_selector "input[type='date']"
   end
+
+  def test_reorderable_headers_have_a_grip
+    render_orders(reorderable: true)
+    assert_selector "[data-slot='table'][data-controller='ui--table-reorder']"
+    assert_selector "thead th button[draggable='true'][aria-label='Move column']", count: 2
+    assert_includes page.find("thead th", text: "City")[:"data-action"], "drop->ui--table-reorder#drop"
+  end
+
+  def test_reorder_connects_before_resize_and_the_column_menu
+    render_orders(reorderable: true, resizable: true, column_menu: true)
+    assert_selector "[data-controller='ui--table-reorder ui--table-resize ui--table-columns']"
+  end
 end

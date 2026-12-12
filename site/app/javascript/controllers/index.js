@@ -156,3 +156,6 @@ application.register("ui--table-expand", UI__TableExpandController)
 
 import UI__TableStackController from "./ui/table_stack_controller"
 application.register("ui--table-stack", UI__TableStackController)
+
+import UI__TableReorderController from "./ui/table_reorder_controller"
+application.register("ui--table-reorder", UI__TableReorderController)
