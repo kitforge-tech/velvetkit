@@ -223,4 +223,31 @@ class UI::TableTest < ViewComponent::TestCase
   def test_fit_button_needs_resizable_columns
     assert_raises(ArgumentError) { UI::Table.new(fit_button: true) }
   end
+
+  def test_compact_and_striped_add_their_classes
+    render_inline(UI::Table.new(size: :sm, striped: true)) { |table| table.with_row { |row| row.with_cell { "x" } } }
+    classes = page.find("table")[:class]
+    assert_includes classes, "[&_td]:py-1"
+    assert_includes classes, "nth-child(even_of_"
+  end
+
+  def test_loading_shows_placeholder_rows_and_says_so
+    render_inline(UI::Table.new(loading: true, loading_rows: 3)) do |table|
+      table.with_head { |head| 2.times { head.with_column { "Name" } } }
+      table.with_row { |row| row.with_cell { "Not yet" } }
+      table.with_empty_state { "Nothing" }
+    end
+    assert_selector "table[aria-busy='true'] tbody tr", count: 3
+    assert_selector "tbody tr:first-child td", count: 2
+    assert_text "Loading…"
+    assert_no_text "Not yet"
+    assert_no_text "Nothing"
+  end
+
+  def test_sticky_column_allows_for_the_checkbox
+    render_inline(UI::Table.new(sticky_column: true, selection: "ids[]")) do |table|
+      table.with_row(value: 1) { |row| row.with_cell { "x" } }
+    end
+    assert_includes page.find("table")[:class], "[&_tr>*:nth-child(2)]:left-8"
+  end
 end

@@ -60,6 +60,11 @@
 # `fit_button: true` adds a "Fit columns" button above the table, which makes
 # each column as wide as the longest thing in it.
 #
+# `size: :sm` tightens the rows and `striped: true` shades every other one.
+# `loading: true` shows `loading_rows:` placeholder rows in place of the rows,
+# for a list still on its way (a lazy Turbo Frame's first content, say).
+# `sticky_column: true` holds the first column while the rest scroll sideways.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
@@ -71,9 +76,16 @@ class UI::Table < UI::Base
   renders_one :empty_state
 
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
-                 save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false, class: nil, **html_attrs)
+                 save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false,
+                 size: :default, striped: false, loading: false, loading_rows: 5, sticky_column: false,
+                 class: nil, **html_attrs)
     raise ArgumentError, "fit_button: needs resizable: true" if fit_button && !resizable
 
+    @size       = size
+    @striped    = striped
+    @loading    = loading
+    @loading_rows = loading_rows
+    @sticky_column = sticky_column
     @fit_button = fit_button
     @resizable  = resizable
     @save_url   = save_url
@@ -111,10 +123,35 @@ class UI::Table < UI::Base
   # line with it.
   HANDLE_ROOM = "[&_th]:pe-3 [&_td]:pe-3"
 
+  SIZES = { default: nil, sm: "[&_th]:h-8 [&_td]:py-1 text-xs" }.freeze
+  # Rows that only show another row's detail aren't counted.
+  STRIPES = "[&_tbody_tr:nth-child(even_of_:not([data-detail]))]:bg-muted/40"
+  # The cells that stay put, keyed by how many narrow ones (expander,
+  # checkbox) sit before the first column. Each of those is 2rem wide.
+  STICKY_COLUMN = [
+    "[&_tr>*:nth-child(1)]:sticky [&_tr>*:nth-child(1)]:left-0 [&_tr>*:nth-child(1)]:z-[5] [&_tr>*:nth-child(1)]:bg-card " \
+    "[&_thead_tr>*:nth-child(1)]:z-20 [&_thead_tr>*:nth-child(1)]:bg-muted",
+    "[&_tr>*:nth-child(-n+2)]:sticky [&_tr>*:nth-child(1)]:left-0 [&_tr>*:nth-child(2)]:left-8 [&_tr>*:nth-child(-n+2)]:z-[5] " \
+    "[&_tr>*:nth-child(-n+2)]:bg-card [&_thead_tr>*:nth-child(-n+2)]:z-20 [&_thead_tr>*:nth-child(-n+2)]:bg-muted",
+    "[&_tr>*:nth-child(-n+3)]:sticky [&_tr>*:nth-child(1)]:left-0 [&_tr>*:nth-child(2)]:left-8 [&_tr>*:nth-child(3)]:left-16 " \
+    "[&_tr>*:nth-child(-n+3)]:z-[5] [&_tr>*:nth-child(-n+3)]:bg-card [&_thead_tr>*:nth-child(-n+3)]:z-20 [&_thead_tr>*:nth-child(-n+3)]:bg-muted"
+  ].freeze
+
+  def loading? = @loading
+  attr_reader :loading_rows
+
+  # How many narrow cells come before the first column.
+  def leading_columns = @selection ? 1 : 0
+
   def resizable? = @resizable
   def fit_button? = @fit_button
 
-  def classes = cn("w-full caption-bottom text-sm", { "#{HANDLE_ROOM} #{RESIZED}" => @resizable }, @user_class)
+  def classes
+    cn("w-full caption-bottom text-sm", SIZES.fetch(@size),
+       { "#{HANDLE_ROOM} #{RESIZED}" => @resizable, STRIPES => @striped,
+         STICKY_COLUMN[leading_columns] => @sticky_column },
+       @user_class)
+  end
 
   def empty? = rows.none?
 

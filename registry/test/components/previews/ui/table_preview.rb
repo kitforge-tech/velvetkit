@@ -27,6 +27,15 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Editable Cells, Autosave
   def autosave; render_with_template; end
 
+  # @label Compact and Striped
+  def compact; render_with_template; end
+
+  # @label Loading
+  def loading; render_with_template; end
+
+  # @label Sticky First Column
+  def sticky_column; render_with_template; end
+
   # @label Resizable Columns
   def resizable; render_with_template; end
 
