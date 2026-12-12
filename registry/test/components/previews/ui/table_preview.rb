@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# The editing examples save to /demo/table, which the docs site answers: a
+# quantity over 100 is refused there.
 class UI::TablePreview < ViewComponent::Preview
   # @label Customers
   def customers; render_with_template; end
@@ -18,4 +20,13 @@ class UI::TablePreview < ViewComponent::Preview
 
   # @label Sticky Header
   def sticky_header; render_with_template; end
+
+  # @label Editable Cells, Save Many Rows
+  def editable; render_with_template; end
+
+  # @label Editable Cells, Autosave
+  def autosave; render_with_template; end
+
+  # @label Footer, Row Actions and Pages
+  def invoices; render_with_template; end
 end
