@@ -15,7 +15,7 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Sortable Columns
   def sortable; render_with_template; end
 
-  # @label Rows to Select, With a Selection Bar
+  # @label Rows to Select
   def selectable; render_with_template; end
 
   # @label Sticky Header
