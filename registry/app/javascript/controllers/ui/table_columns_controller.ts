@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { arrange, flip, still } from './_internal/flip.js';
 
 // Connects to data-controller="ui--table-columns"
 //
@@ -22,6 +23,7 @@ export default class extends Controller<HTMLElement> {
     });
     this.element.addEventListener('ui--table-reorder:move', this.moved);
     this.apply();
+    this.order();
     this.observer = new MutationObserver(() => this.apply());
     this.observer.observe(table, { childList: true, subtree: true });
   }
@@ -38,11 +40,33 @@ export default class extends Controller<HTMLElement> {
 
     const id = this.table?.id;
     if (id) remembered.set(id, [...this.hidden]);
-    this.apply();
+    const cells = Array.from(this.table?.querySelectorAll<HTMLElement>('th, td') ?? []);
+    const gone = cells.filter((cell) => cell.hidden);
+    flip(cells, () => this.apply());
+    // A column coming back fades in.
+    if (!still()) gone.filter((cell) => !cell.hidden).forEach((cell) => cell.animate([{ opacity: 0 }, { opacity: 1 }], 200));
     this.dispatch('change', { detail: { hidden: [...this.hidden] } });
   }
 
-  private moved = () => this.apply();
+  private moved = () => {
+    this.apply();
+    this.order();
+  };
+
+  // The menu's list, in the order the columns are in.
+  private order() {
+    const list = this.element.querySelector('[data-table-column-list] ul');
+    if (!list) return;
+
+    const items = Array.from(list.children) as HTMLElement[];
+    const keys = Array.from(this.table?.tHead?.rows[0]?.cells ?? [], (cell) => cell.dataset.column);
+    const sorted = [...items].sort((a, b) => keys.indexOf(a.dataset.value) - keys.indexOf(b.dataset.value));
+    // Only when it differs, so focus isn't lost for nothing.
+    if (sorted.every((item, index) => item === items[index])) return;
+
+    const held = items.find((item) => item.contains(document.activeElement)) ?? sorted[0]!;
+    flip(items, () => arrange(sorted, held));
+  }
 
   private apply() {
     // Where each hidden column is now: a move leaves its number behind.

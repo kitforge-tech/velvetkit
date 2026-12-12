@@ -115,6 +115,9 @@ en:
     sidebar:
       toggle: 'Toggle sidebar'
       toggle_sub: 'Show the links under %{name}'
+    sortable:
+      move: 'Move'
+      moved: '%{label}, %{position} of %{total}'
     table:
       select_all: 'Select all rows'
       select_row: 'Select %{label}'

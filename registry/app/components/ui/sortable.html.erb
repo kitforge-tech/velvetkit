@@ -1,0 +1,4 @@
+<%= tag.div(**root_attrs) do %>
+  <ul class="<%= classes %>"><% items.each do |item| %><%= item %><% end %></ul>
+  <p class="sr-only" aria-live="polite" data-ui--sortable-target="status"></p>
+<% end %>

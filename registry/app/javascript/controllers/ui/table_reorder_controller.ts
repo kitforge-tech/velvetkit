@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { flip } from './_internal/flip.js';
 
 // Connects to data-controller="ui--table-reorder"
 //
@@ -15,6 +16,7 @@ export default class extends Controller<HTMLElement> {
   private from: number | null = null;
 
   connect() {
+    this.element.addEventListener('ui--sortable:move', this.listed);
     this.stamp();
     const id = this.table?.id;
     const order = id ? remembered.get(id) : undefined;
@@ -25,6 +27,23 @@ export default class extends Controller<HTMLElement> {
       if (from >= 0 && from !== to) this.shift(from, to);
     });
   }
+
+  disconnect() {
+    this.element.removeEventListener('ui--sortable:move', this.listed);
+  }
+
+  // The "Columns" list was put in a new order: the table follows. A move the
+  // table can't make is announced anyway, so the list goes back.
+  private listed = (event: Event) => {
+    if (!(event.target as HTMLElement).hasAttribute('data-table-column-list')) return;
+
+    const { value, to, from, order } = (event as CustomEvent<{ value: string; to: number; from: number; order: string[] }>).detail;
+    // It goes after the one now before it, or before the one now after it.
+    const neighbour = order[to > from ? to - 1 : to + 1];
+    const column = (key: string | undefined) => this.headers.findIndex((cell) => cell.dataset.column === key);
+    this.move(column(value), column(neighbour));
+    this.announce();
+  };
 
   gripTargetConnected(grip: HTMLElement) {
     const name = grip.closest('th')?.textContent?.trim();
@@ -88,9 +107,13 @@ export default class extends Controller<HTMLElement> {
   private move(from: number, to: number) {
     if (from === to || !this.allowed(from, to)) return;
 
-    this.shift(from, to);
+    flip(this.rows.flatMap((row) => Array.from(row.cells)), () => this.shift(from, to));
     const id = this.table?.id;
     if (id) remembered.set(id, this.headers.map((cell) => cell.dataset.column!));
+    this.announce();
+  }
+
+  private announce() {
     this.dispatch('move', { detail: { order: this.headers.map((cell) => cell.dataset.column) } });
   }
 

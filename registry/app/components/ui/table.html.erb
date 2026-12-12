@@ -11,9 +11,18 @@
         <% if column_menu? %>
           <%= render(UI::Popover.new) do |popover| %>
             <% popover.with_trigger(variant: :outline, size: :sm) { t("ui.table.columns", default: "Columns") } %>
-            <% popover.with_popover_content(side: :bottom, align: :end, class: "w-48 space-y-2 p-3", "aria-label": t("ui.table.columns", default: "Columns")) do %>
-              <% hideable_columns.each do |index, label| %>
-                <div><%= render(UI::Checkbox.new(label: label, checked: true, data: { action: "change->ui--table-columns#toggle", "ui--table-columns-index-param": index })) %></div>
+            <% popover.with_popover_content(side: :bottom, align: :end, class: "w-56 p-2", "aria-label": t("ui.table.columns", default: "Columns")) do %>
+              <% toggle = ->(key, label, hideable) { render(UI::Switch.new(label: label, size: :sm, checked: true, disabled: !hideable, data: { action: "change->ui--table-columns#toggle", "ui--table-columns-index-param": key })) } %>
+              <% if reorderable? %>
+                <%= render(UI::Sortable.new(class: "gap-1", data: { "table-column-list": "" })) do |list| %>
+                  <% menu_columns.each do |key, label, hideable| %>
+                    <% list.with_item(value: key, label: label, class: "border-0 p-1") do %><%= toggle.(key, label, hideable) %><% end %>
+                  <% end %>
+                <% end %>
+              <% else %>
+                <% menu_columns.each do |key, label, hideable| %>
+                  <div class="p-1"><%= toggle.(key, label, hideable) %></div>
+                <% end %>
               <% end %>
             <% end %>
           <% end %>
@@ -32,8 +41,8 @@
     <div class="flex min-h-9 flex-wrap items-center justify-end gap-2">
       <p class="mr-auto text-sm text-muted-foreground" aria-live="polite" data-ui--table-edit-target="status"></p>
       <% if autosave_toggle? %><%= render(UI::Switch.new(label: t("ui.table.autosave", default: "Autosave"), size: :sm, checked: autosave, data: { action: "change->ui--table-edit#toggleAutosave" })) %><% end %>
-      <%= render(UI::Button.new(variant: :ghost, size: :sm, type: :button, hidden: true, data: { action: "ui--table-edit#discard", "ui--table-edit-target": "discard" })) { t("ui.table.discard", default: "Discard") } %>
-      <%= render(UI::Button.new(size: :sm, type: :button, hidden: true, data: { action: "ui--table-edit#saveAll", "ui--table-edit-target": "save" })) { t("ui.table.save", default: "Save changes") } %>
+      <%= render(UI::Button.new(variant: :ghost, size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#discard", "ui--table-edit-target": "discard" })) { t("ui.table.discard", default: "Discard") } %>
+      <%= render(UI::Button.new(size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#saveAll", "ui--table-edit-target": "save" })) { t("ui.table.save", default: "Save changes") } %>
     </div>
     <%= table %>
   <% end %>

@@ -265,10 +265,18 @@ class UI::TableTest < ViewComponent::TestCase
     end
   end
 
-  def test_column_menu_lists_what_can_be_hidden
+  def test_column_menu_has_a_switch_for_what_can_be_hidden
     render_orders(column_menu: true)
-    assert_selector "[data-controller='ui--table-columns'] input[type='checkbox'][data-ui--table-columns-index-param='1']", visible: :all, count: 1
+    assert_selector "[data-controller='ui--table-columns'] input[role='switch'][data-ui--table-columns-index-param]", visible: :all, count: 1
     assert_selector "button", text: "Columns"
+    assert_no_selector "[data-controller='ui--sortable']"
+  end
+
+  # All of them, to be put in order; the one that names the row stays on.
+  def test_a_reorderable_column_menu_is_a_sortable_list
+    render_orders(column_menu: true, reorderable: true)
+    assert_selector "[data-table-column-list] li", visible: :all, count: 2
+    assert_selector "li input[role='switch'][disabled]", visible: :all, count: 1
   end
 
   def test_an_expandable_row_has_a_button_and_a_hidden_row

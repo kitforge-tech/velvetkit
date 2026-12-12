@@ -69,8 +69,9 @@
 # for a list still on its way (a lazy Turbo Frame's first content, say).
 # `sticky_column: true` holds the first column while the rest scroll sideways.
 #
-# `column_menu: true` adds a "Columns" button that shows and hides columns;
-# `with_column(hideable: false)` keeps one out of it. `expandable: true` lets a
+# `column_menu: true` adds a "Columns" button with a switch for each column;
+# `with_column(hideable: false)` keeps one from being hidden. With
+# `reorderable: true` the list can be dragged to order the columns, too. `expandable: true` lets a
 # row carry more under it: `row.with_detail { ... }`. `stacked: true` shows each
 # row as a list of labelled values on a narrow screen. Column widths, hidden
 # columns and open rows aren't saved across a reload.
@@ -166,15 +167,20 @@ class UI::Table < UI::Base
   def column_menu? = @column_menu
   def toolbar? = fit_button? || column_menu?
 
-  # What the menu lists: [ position in the row, header text ].
-  def hideable_columns
+  # What the menu lists: [ the column's first place, header text, can it hide ].
+  # A column that can't be hidden is listed only when it can be moved.
+  def menu_columns
     return [] unless head?
 
     head.columns.each_with_index.filter_map do |column, index|
       label = strip_tags(column.to_s).strip
-      [ index + leading_columns, label ] if column.hideable? && label.present?
+      next if label.blank? || !(column.hideable? || @reorderable)
+
+      [ index + leading_columns, label, column.hideable? ]
     end
   end
+
+  def reorderable? = @reorderable
 
   # The controllers that act on the whole table go on what holds it and the
   # toolbar, or on the table's own box when there is no toolbar.

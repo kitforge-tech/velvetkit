@@ -1,0 +1,9 @@
+<%# Drag a grip, or focus it and use the arrow keys. With `name:`, a form
+    posts the values in this order. %>
+<div class="max-w-sm">
+  <%= render(UI::Sortable.new(name: "task_ids[]")) do |list| %>
+    <% [ [ 1, "Design the invoice" ], [ 2, "Check the totals" ], [ 3, "Send to the customer" ], [ 4, "Record the payment" ] ].each do |id, task| %>
+      <% list.with_item(value: id, label: task) { task } %>
+    <% end %>
+  <% end %>
+</div>
