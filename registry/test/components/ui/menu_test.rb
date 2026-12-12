@@ -163,6 +163,6 @@ class UI::MenuTest < ViewComponent::TestCase
       menu.with_content(data: { action: "click->rows#pick" }) { |content| content.with_item("Item") }
     end
     actions = page.find("[role='menu']", visible: false)[:"data-action"].split
-    assert_equal %w[keydown->ui--menu#contentKeydown click->rows#pick], actions
+    assert_equal %w[keydown->ui--menu#contentKeydown click->ui--menu#pick click->rows#pick], actions
   end
 end
