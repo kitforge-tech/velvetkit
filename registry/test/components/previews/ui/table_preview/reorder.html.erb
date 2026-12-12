@@ -1,5 +1,5 @@
-<%# Drag a header's grip onto another column, or focus it and use the arrow
-    keys. It works with resizing and the "Columns" menu. A column under a cell
+<%# Drag a header's grip and the other columns make way, or focus it and use
+    the arrow keys. It works with resizing and the "Columns" menu. A column under a cell
     that spans several stays put, so this footer spans none. %>
 <%= render(UI::Table.new(reorderable: true, resizable: true, column_menu: true, id: "orders-reorder")) do |table| %>
   <% table.with_head do |head| %>

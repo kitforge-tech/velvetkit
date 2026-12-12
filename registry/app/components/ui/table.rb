@@ -76,8 +76,9 @@
 # row as a list of labelled values on a narrow screen. Column widths, hidden
 # columns and open rows aren't saved across a reload.
 #
-# `reorderable: true` gives each header a grip: drag it onto another column to
-# move there, or focus it and use the arrow keys. A column under a cell that
+# `reorderable: true` gives each header a grip: drag it, by mouse or touch, and
+# the other columns make way (Escape puts it back), or focus it and use the
+# arrow keys. A column under a cell that
 # spans several (a total's label) stays where it is.
 #
 # `sticky_header: true` keeps the header in sight while the rows scroll under
@@ -182,6 +183,10 @@ class UI::Table < UI::Base
 
   def reorderable? = @reorderable
 
+  # The column in hand, lifted over the ones making way for it.
+  DRAGGED = "[&_[data-dragging]]:bg-muted [&_[data-dragging]]:z-30 [&_[data-dragging]:not(.sticky)]:relative " \
+            "[&_thead_[data-dragging]]:shadow-md"
+
   # The controllers that act on the whole table go on what holds it and the
   # toolbar, or on the table's own box when there is no toolbar.
   def controllers
@@ -205,7 +210,7 @@ class UI::Table < UI::Base
   def classes
     cn("w-full caption-bottom text-sm", SIZES.fetch(@size),
        { "#{HANDLE_ROOM} #{RESIZED}" => @resizable, STRIPES => @striped,
-         STICKY_COLUMN[leading_columns] => @sticky_column, STACKED => @stacked },
+         STICKY_COLUMN[leading_columns] => @sticky_column, STACKED => @stacked, DRAGGED => @reorderable },
        @user_class)
   end
 

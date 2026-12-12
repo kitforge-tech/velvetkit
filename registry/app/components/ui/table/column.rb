@@ -27,12 +27,12 @@ class UI::Table::Column < UI::Base
   def reorderable? = @reorderable
 
   def grip_attrs
-    { type: "button", draggable: "true",
-      class: cn("me-1 inline-flex size-5 shrink-0 cursor-grab items-center justify-center rounded-sm align-middle " \
+    { type: "button",
+      class: cn("me-1 inline-flex size-5 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-sm align-middle " \
                 "text-muted-foreground/60 hover:text-foreground active:cursor-grabbing", UI::Base::FOCUS_RING),
       aria: { label: t("ui.table.move", default: "Move column") },
       data: { "ui--table-reorder-target": "grip",
-              action: "dragstart->ui--table-reorder#start dragend->ui--table-reorder#finish keydown->ui--table-reorder#key" } }
+              action: "pointerdown->ui--table-reorder#start keydown->ui--table-reorder#key" } }
   end
 
   # A line at the column's right edge, inside it so it isn't cut off.
@@ -50,11 +50,6 @@ class UI::Table::Column < UI::Base
   def th_attrs
     attrs = { scope: "col", class: classes, **@html_attrs }
     attrs[:"aria-sort"] = { asc: "ascending", desc: "descending" }[@sorted] if sortable? && @sorted
-    if reorderable?
-      data = (attrs[:data] || {}).dup
-      data[:action] = [ "dragover->ui--table-reorder#over dragleave->ui--table-reorder#leave drop->ui--table-reorder#drop", data[:action] ].compact.join(" ")
-      attrs[:data] = data
-    end
     attrs
   end
 
@@ -67,7 +62,6 @@ class UI::Table::Column < UI::Base
 
   def classes
     cn("h-10 px-2 align-middle font-medium text-foreground whitespace-nowrap",
-       ALIGNMENTS.fetch(@align, ALIGNMENTS[:start]), { "sticky top-0 z-10 bg-muted" => @sticky, "relative" => @resizable && !@sticky,
-         "data-[over]:bg-primary/10" => @reorderable }, @user_class)
+       ALIGNMENTS.fetch(@align, ALIGNMENTS[:start]), { "sticky top-0 z-10 bg-muted" => @sticky, "relative" => @resizable && !@sticky }, @user_class)
   end
 end

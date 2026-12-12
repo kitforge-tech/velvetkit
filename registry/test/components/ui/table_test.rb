@@ -304,8 +304,7 @@ class UI::TableTest < ViewComponent::TestCase
   def test_reorderable_headers_have_a_grip
     render_orders(reorderable: true)
     assert_selector "[data-slot='table'][data-controller='ui--table-reorder']"
-    assert_selector "thead th button[draggable='true'][aria-label='Move column']", count: 2
-    assert_includes page.find("thead th", text: "City")[:"data-action"], "drop->ui--table-reorder#drop"
+    assert_selector "thead th button[aria-label='Move column'][data-action*='pointerdown->ui--table-reorder#start']", count: 2
   end
 
   def test_reorder_connects_before_resize_and_the_column_menu
