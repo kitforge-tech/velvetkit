@@ -100,7 +100,7 @@ class UI::Table < UI::Base
   def column_count = (head? ? head.columns.size : 1) + (@selection ? 1 : 0)
 
   def wrapper_attrs
-    { class: cn("relative w-full overflow-x-auto rounded-md border border-border", { "overflow-y-auto" => @max_height }),
+    { class: cn("relative w-full overflow-x-auto rounded-md border border-border bg-card text-card-foreground", { "overflow-y-auto" => @max_height }),
       style: ("max-height: #{@max_height}" if @max_height), data: { slot: "table" } }
   end
 

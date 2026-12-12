@@ -72,7 +72,9 @@ export default class extends Controller<HTMLElement> {
   }
 
   keydown(event: KeyboardEvent) {
-    const field = this.fieldFor(event);
+    // A select's keys are heard on its button, not on the field behind it.
+    const button = (event.target as HTMLElement).closest('[role="combobox"]');
+    const field = this.fieldFor(event) ?? button?.closest('td, th')?.querySelector<Field>(FIELD);
     if (!field || event.isComposing) return;
 
     if (event.key === 'Enter' && field instanceof HTMLInputElement) {
@@ -266,12 +268,20 @@ export default class extends Controller<HTMLElement> {
 
   private revert(field: Field) {
     field.value = this.savedValue(field);
+    if (field instanceof HTMLSelectElement) field.dispatchEvent(new Event('ui--select:sync'));
     this.showError(field, '');
     this.setState(field, null);
   }
 
+  // What the user sees and focuses: the field, or a select's button.
+  private control(field: Field): HTMLElement {
+    if (field instanceof HTMLInputElement) return field;
+
+    return field.closest('td, th')?.querySelector<HTMLElement>('[role="combobox"]') ?? field;
+  }
+
   private failed(field: Field): boolean {
-    return field.getAttribute('aria-invalid') === 'true';
+    return this.control(field).getAttribute('aria-invalid') === 'true';
   }
 
   private setState(field: Field, state: 'dirty' | 'saving' | 'saved' | 'error' | null) {
@@ -288,20 +298,22 @@ export default class extends Controller<HTMLElement> {
 
     error.textContent = message;
     error.hidden = !message;
+    const control = this.control(field);
     if (message) {
-      field.setAttribute('aria-invalid', 'true');
-      field.setAttribute('aria-describedby', error.id);
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-describedby', error.id);
       this.setState(field, 'error');
     } else {
-      field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-describedby');
+      control.removeAttribute('aria-invalid');
+      control.removeAttribute('aria-describedby');
     }
   }
 
   // A field without `label:` is named by its column and its row.
   private label() {
     this.fields.forEach((field) => {
-      if (field.hasAttribute('aria-label')) return;
+      const control = this.control(field);
+      if (control.hasAttribute('aria-label')) return;
 
       const cell = field.closest<HTMLTableCellElement>('td, th');
       const row = cell?.closest('tr');
@@ -312,7 +324,7 @@ export default class extends Controller<HTMLElement> {
         row.querySelector('th[scope="row"]')?.textContent?.trim() ||
         row.dataset.rowLabel ||
         this.messagesValue.row.replace('%{number}', String(row.sectionRowIndex + 1));
-      field.setAttribute('aria-label', [column, name].filter(Boolean).join(', '));
+      control.setAttribute('aria-label', [column, name].filter(Boolean).join(', '));
     });
   }
 

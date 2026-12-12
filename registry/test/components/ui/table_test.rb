@@ -176,4 +176,15 @@ class UI::TableTest < ViewComponent::TestCase
     render_table
     assert_no_selector "tfoot"
   end
+
+  def test_a_select_cell_uses_the_kit_dropdown
+    render_editable
+    assert_selector "tbody td [data-controller='ui--select'] button[role='combobox']", text: "Paid"
+  end
+
+  # A patterned or tinted page must not show through the rows.
+  def test_the_table_has_its_own_surface
+    render_table
+    assert_includes page.find("div[data-slot='table']")[:class].split, "bg-card"
+  end
 end

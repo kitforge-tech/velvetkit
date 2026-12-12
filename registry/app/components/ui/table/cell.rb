@@ -64,8 +64,8 @@ class UI::Table::Cell < UI::Base
 
   def editor
     if select?
-      UI::NativeSelect.new(name: @name, options: options, selected: value, size: :sm,
-                           class: field_classes("min-w-28"), **field_attrs)
+      UI::Select.new(name: @name, options: options, selected: value, size: :sm,
+                     class: field_classes("min-w-28 shadow-none"), **field_attrs)
     else
       UI::Input.new(type: @edit, name: @name, value: value, size: :sm,
                     class: field_classes({ "min-w-20 pr-1 tabular-nums" => @edit == :number, "min-w-32 pr-1" => @edit == :text }),

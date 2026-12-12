@@ -1,6 +1,11 @@
-<%# Totals in a footer row, a menu of actions on each row, and pages below. %>
-<% invoices = [ [ "INV-1040", "Aditi Rao", "Paid", 12_400 ], [ "INV-1041", "Arjun Nair", "Open", 8_250 ],
-                [ "INV-1042", "Chitra Menon", "Open", 3_900 ], [ "INV-1043", "Dev Patel", "Overdue", 15_600 ] ] %>
+<%# Totals in a footer row, a menu of actions on each row, and pages below. The
+    Turbo Frame swaps the list alone when you change page. %>
+<% names = [ "Aditi Rao", "Arjun Nair", "Chitra Menon", "Dev Patel", "Esha Iyer", "Farhan Ali" ] %>
+<% all = 12.times.map { |i| [ "INV-#{1040 + i}", names[i % 6], %w[Paid Open Open Overdue][i % 4], ((i * 37 % 23) + 3) * 650 ] } %>
+<% page = params[:page].to_i.clamp(1, 3) %>
+<% invoices = all.each_slice(4).to_a[page - 1] %>
+<% say = ->(text) { "window.dispatchEvent(new CustomEvent('toast:show', { detail: #{{ title: text, description: "It's a demo, so nothing changed." }.to_json} }))" } %>
+<turbo-frame id="table-pages-demo" class="block">
 <div class="max-w-2xl space-y-4">
   <%= render(UI::Table.new) do |table| %>
     <% table.with_head do |head| %>
@@ -20,10 +25,10 @@
           <%= render(UI::Menu.new) do |menu| %>
             <% menu.with_trigger(variant: :ghost, size: :icon_sm, aria: { label: "Actions for #{number}" }) do %><%= render(UI::Icon.new(name: "ellipsis")) %><% end %>
             <% menu.with_content(align: :end) do |content| %>
-              <% content.with_item("View") %>
-              <% content.with_item("Edit") %>
+              <% content.with_item("View", onclick: say.("View #{number}")) %>
+              <% content.with_item("Edit", onclick: say.("Edit #{number}")) %>
               <% content.with_divider %>
-              <% content.with_item("Delete", variant: :destructive) %>
+              <% content.with_item("Delete", variant: :destructive, onclick: say.("Delete #{number}")) %>
             <% end %>
           <% end %>
         <% end %>
@@ -35,5 +40,6 @@
       <% row.with_cell %>
     <% end %>
   <% end %>
-  <%= render(UI::Pagination.new(pagy: Pagy::Offset.new(count: 48, page: 1, limit: 4))) %>
+  <%= render(UI::Pagination.new(pagy: Pagy::Offset.new(count: all.size, page: page, limit: 4)) { |number| "?page=#{number}" }) %>
 </div>
+</turbo-frame>

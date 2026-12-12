@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Upgrading an app: re-run `velvetkit:add table menu` for editable cells and
+Upgrading an app: re-run `velvetkit:add table menu select` for editable cells and
 footer rows, and for the arrow keys in an open `Menu`.
 
 ## 0.6.2 — 2026-12-01
