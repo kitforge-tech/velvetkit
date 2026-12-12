@@ -162,3 +162,6 @@ application.register("ui--table-reorder", UI__TableReorderController)
 
 import UI__SortableController from "./ui/sortable_controller"
 application.register("ui--sortable", UI__SortableController)
+
+import UI__TablePositionController from "./ui/table_position_controller"
+application.register("ui--table-position", UI__TablePositionController)

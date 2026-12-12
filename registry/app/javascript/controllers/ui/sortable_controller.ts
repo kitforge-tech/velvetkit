@@ -23,12 +23,15 @@ interface Drag {
 
 export default class extends Controller<HTMLElement> {
   static targets = ['item', 'status'];
-  static values = { moved: { type: String, default: '%{label}, %{position} of %{total}' } };
+  // `axis: "y"` keeps the item in hand from drifting sideways, as table rows
+  // and other full-width things shouldn't.
+  static values = { moved: { type: String, default: '%{label}, %{position} of %{total}' }, axis: String };
 
   declare readonly itemTargets: HTMLElement[];
   declare readonly hasStatusTarget: boolean;
   declare readonly statusTarget: HTMLElement;
   declare readonly movedValue: string;
+  declare readonly axisValue: string;
 
   private drag: Drag | null = null;
 
@@ -89,7 +92,8 @@ export default class extends Controller<HTMLElement> {
       if (item === drag.item) return false;
 
       const rect = layoutRect(item);
-      return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      const across = this.axisValue === 'y' || (event.clientX >= rect.left && event.clientX <= rect.right);
+      return across && event.clientY >= rect.top && event.clientY <= rect.bottom;
     });
     if (over) this.place(drag.item, items.indexOf(over));
     this.follow(event.clientX, event.clientY);
@@ -100,7 +104,8 @@ export default class extends Controller<HTMLElement> {
     const drag = this.drag!;
     drag.item.style.transform = '';
     const rect = drag.item.getBoundingClientRect();
-    drag.item.style.transform = `translate(${x - drag.grip.x - rect.left}px, ${y - drag.grip.y - rect.top}px)`;
+    const across = this.axisValue === 'y' ? 0 : x - drag.grip.x - rect.left;
+    drag.item.style.transform = `translate(${across}px, ${y - drag.grip.y - rect.top}px)`;
   }
 
   private up = () => {

@@ -22,6 +22,13 @@ class DemoTableController < ApplicationController
     render json: { errors: errors }, status: :unprocessable_entity
   end
 
+  # A row was moved. An app would write the positions; nothing is kept here.
+  def positions
+    sleep DELAY
+    known = params[:id].present? && Array(params[:ids]).include?(params[:id])
+    head(known ? :no_content : :unprocessable_entity)
+  end
+
   private
 
   def lines

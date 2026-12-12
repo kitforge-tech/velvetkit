@@ -11,8 +11,10 @@ class UI::Table::Row < UI::Base
   # `expandable: true`).
   renders_one :detail
 
-  def initialize(expandable: false, span: nil, selected: false, value: nil, label: nil, selection: nil, form: nil, editing: false, class: nil, **html_attrs)
+  def initialize(expandable: false, movable: false, position: nil, span: nil, selected: false, value: nil, label: nil, selection: nil, form: nil, editing: false, class: nil, **html_attrs)
     @expandable = expandable
+    @movable    = movable
+    @position   = position
     @span       = span
     @selected   = selected
     @value      = value
@@ -27,6 +29,9 @@ class UI::Table::Row < UI::Base
   def selectable? = @selection.present? && !@value.nil?
   def selection_column? = @selection.present?
   def expandable? = @expandable
+  def movable_column? = @movable
+  def movable? = @movable && !@value.nil?
+  def grip_label = [ t("ui.sortable.move", default: "Move"), @label || @value ].join(" ")
   def span = @span&.call
 
   def detail_id
@@ -49,6 +54,9 @@ class UI::Table::Row < UI::Base
   def html_options
     opts = @html_attrs.dup
     opts[:class] = classes
+    if movable?
+      opts[:data] = { "ui--sortable-target": "item", value: @value, label: @label || @value, position: @position }.compact.merge(opts[:data] || {})
+    end
     # Names the row's fields, when no cell is its header.
     opts[:data] = { row_label: @label }.merge(opts[:data] || {}) if @editing && @label
     # aria-selected rather than colour alone, so the state is not conveyed by

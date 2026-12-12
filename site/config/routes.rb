@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   get "demo/search", to: "demo_options#search", as: :demo_search, defaults: { format: :json }
   post "demo/scans", to: "demo_scans#create", as: :demo_scans
   patch "demo/table", to: "demo_table#update", as: :demo_table
+  patch "demo/positions", to: "demo_table#positions", as: :demo_positions
   # Where Active Storage's browser code sends direct uploads, so the File
   # Field demo works as in an app; DemoUploadsController keeps nothing.
   post "rails/active_storage/direct_uploads", to: "demo_uploads#create", as: :rails_direct_uploads

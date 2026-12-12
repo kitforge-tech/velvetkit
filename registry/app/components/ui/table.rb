@@ -81,10 +81,34 @@
 # arrow keys. A column under a cell that
 # spans several (a total's label) stays where it is.
 #
+# Rows in the user's order. `reorder_url:` gives each row with a `value:` a grip
+# to drag it by (or focus it and use the arrow keys). Each move is sent to the
+# URL as a PATCH: `id` (the row's value), `position` (where it now is) and
+# `ids[]` (every row shown, in order). Give rows their `position:` and the
+# position sent is the one of the place it took, so a list split into pages
+# keeps its numbering; a cell with `data: { row_position: "" }` is renumbered to
+# match. Answer 2xx when it's saved, or the rows go back.
+#
+#   <%= render(UI::Table.new(reorder_url: positions_tasks_path)) do |table| %>
+#     ...
+#     <% table.with_row(value: task.id, label: task.name, position: task.position) do |row| %>
+#
+#   def positions
+#     tasks = Current.account.tasks.where(id: params[:ids])
+#     slots = tasks.map(&:position).sort
+#     Task.transaction do
+#       params[:ids].zip(slots) { |id, position| tasks.find { _1.id.to_s == id }.update!(position: position) }
+#     end
+#     head :no_content
+#   end
+#
+# (With acts_as_list, `task.insert_at(params[:position].to_i)` does it.) Leave
+# `reorder_url:` off while the list is sorted or filtered some other way.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
-  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, sticky: @sticky_header, form: @form, resizable: @resizable, reorderable: @reorderable, **args) }
+  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, movable: moving_rows?, sticky: @sticky_header, form: @form, resizable: @resizable, reorderable: @reorderable, **args) }
   renders_many :rows, ->(**args) { build_row(**args) }
   renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
@@ -94,7 +118,7 @@ class UI::Table < UI::Base
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
                  save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false,
                  size: :default, striped: false, loading: false, loading_rows: 5, sticky_column: false,
-                 column_menu: false, expandable: false, stacked: false, reorderable: false,
+                 column_menu: false, expandable: false, stacked: false, reorderable: false, reorder_url: nil,
                  class: nil, **html_attrs)
     raise ArgumentError, "fit_button: needs resizable: true" if fit_button && !resizable
 
@@ -104,6 +128,9 @@ class UI::Table < UI::Base
     @loading_rows = loading_rows
     @sticky_column = sticky_column
     @column_menu = column_menu
+    raise ArgumentError, "reorder_url: can't be used with expandable: true" if reorder_url && expandable
+
+    @reorder_url = reorder_url
     @reorderable = reorderable
     @expandable = expandable
     @stacked    = stacked
@@ -162,7 +189,29 @@ class UI::Table < UI::Base
   attr_reader :loading_rows
 
   # How many narrow cells come before the first column.
-  def leading_columns = [ @selection, @expandable ].count(&:itself)
+  def leading_columns = [ moving_rows?, @selection, @expandable ].count(&:itself)
+
+  def moving_rows? = @reorder_url.present?
+
+  def body_data
+    return {} unless moving_rows?
+
+    { controller: "ui--sortable", "ui--sortable-axis-value": "y" }
+  end
+
+  def position_data
+    { controller: "ui--table-position", action: "ui--sortable:move->ui--table-position#save",
+      "ui--table-position-url-value": @reorder_url,
+      "ui--table-position-messages-value": {
+        moved: t("ui.sortable.moved", default: "%{label}, %{position} of %{total}"),
+        saving: t("ui.table.saving", default: "Saving…"),
+        saved: t("ui.table.saved", default: "Saved"),
+        failed: t("ui.table.save_failed", default: "Could not save")
+      }.to_json }
+  end
+
+  DRAGGED_ROW = "[&_tr[data-dragging]]:relative [&_tr[data-dragging]]:z-30 [&_tr[data-dragging]]:bg-muted " \
+                "[&_tr[data-dragging]]:shadow-lg"
 
   def expandable? = @expandable
   def column_menu? = @column_menu
@@ -210,7 +259,7 @@ class UI::Table < UI::Base
   def classes
     cn("w-full caption-bottom text-sm", SIZES.fetch(@size),
        { "#{HANDLE_ROOM} #{RESIZED}" => @resizable, STRIPES => @striped,
-         STICKY_COLUMN[leading_columns] => @sticky_column, STACKED => @stacked, DRAGGED => @reorderable },
+         STICKY_COLUMN[leading_columns] => @sticky_column, STACKED => @stacked, DRAGGED => @reorderable, DRAGGED_ROW => moving_rows? },
        @user_class)
   end
 
@@ -234,7 +283,7 @@ class UI::Table < UI::Base
 
   def build_row(**args)
     UI::Table::Row.new(selection: @selection, form: @form, editing: editing?,
-                       expandable: @expandable, span: -> { column_count }, **args)
+                       expandable: @expandable, movable: moving_rows?, span: -> { column_count }, **args)
   end
 
   def edit_messages

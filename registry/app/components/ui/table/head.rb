@@ -4,9 +4,10 @@
 class UI::Table::Head < UI::Base
   renders_many :columns, ->(**args) { UI::Table::Column.new(sticky: @sticky, resizable: @resizable, reorderable: @reorderable, **args) }
 
-  def initialize(selection: nil, expandable: false, sticky: false, form: nil, resizable: false, reorderable: false, class: nil, **html_attrs)
+  def initialize(selection: nil, expandable: false, movable: false, sticky: false, form: nil, resizable: false, reorderable: false, class: nil, **html_attrs)
     @selection  = selection
     @expandable = expandable
+    @movable    = movable
     @sticky     = sticky
     @form       = form
     @resizable  = resizable
@@ -17,6 +18,7 @@ class UI::Table::Head < UI::Base
 
   def selection? = @selection.present?
   def expandable? = @expandable
+  def movable? = @movable
 
   def select_all_box
     UI::SelectionBar.checkbox(:all, label: t("ui.table.select_all", default: "Select all rows"), form: nil)

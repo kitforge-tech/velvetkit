@@ -1,7 +1,7 @@
 <% scroller = capture do %>
   <%# The wrapper scrolls sideways so a wide table never breaks the page. %>
   <%= tag.div(**wrapper_attrs) do %>
-    <%= tag.table class: classes, **@html_attrs, "aria-busy": ("true" if loading?) do %><% if caption.present? %><caption class="mt-4 px-2 text-sm text-muted-foreground text-left"><%= caption %></caption><% end %><%= head %><tbody class="[&_tr:last-child]:border-0"><% if loading? %><% loading_rows.times do |index| %><tr class="border-b border-border"><% column_count.times do |column| %><td class="p-2"><%= render(UI::Skeleton.new(class: "h-4 w-full")) %><% if index.zero? && column.zero? %><span class="sr-only"><%= t("ui.table.loading", default: "Loading…") %></span><% end %></td><% end %></tr><% end %><% elsif show_empty_state? %><tr><td colspan="<%= column_count %>" class="p-8 text-center text-sm text-muted-foreground"><%= empty_state %></td></tr><% else %><%= rows.map(&:to_s).join.html_safe %><% end %></tbody><% if footer_rows? %><tfoot class="border-t border-border bg-muted/50 font-medium [&_tr:last-child]:border-0"><%= footer_rows.map(&:to_s).join.html_safe %></tfoot><% end %><% end %>
+    <%= tag.table class: classes, **@html_attrs, "aria-busy": ("true" if loading?) do %><% if caption.present? %><caption class="mt-4 px-2 text-sm text-muted-foreground text-left"><%= caption %></caption><% end %><%= head %><%= tag.tbody class: "[&_tr:last-child]:border-0", data: body_data do %><% if loading? %><% loading_rows.times do |index| %><tr class="border-b border-border"><% column_count.times do |column| %><td class="p-2"><%= render(UI::Skeleton.new(class: "h-4 w-full")) %><% if index.zero? && column.zero? %><span class="sr-only"><%= t("ui.table.loading", default: "Loading…") %></span><% end %></td><% end %></tr><% end %><% elsif show_empty_state? %><tr><td colspan="<%= column_count %>" class="p-8 text-center text-sm text-muted-foreground"><%= empty_state %></td></tr><% else %><%= rows.map(&:to_s).join.html_safe %><% end %><% end %><% if footer_rows? %><tfoot class="border-t border-border bg-muted/50 font-medium [&_tr:last-child]:border-0"><%= footer_rows.map(&:to_s).join.html_safe %></tfoot><% end %><% end %>
   <% end %>
 <% end %>
 <% table = capture do %>
@@ -35,17 +35,28 @@
     <%= scroller %>
   <% end %>
 <% end %>
-<% if editing? %>
-  <%= tag.div(class: "w-full space-y-2", data: edit_data) do %>
+<% body = capture do %>
+  <% if editing? %>
+    <%= tag.div(class: "w-full space-y-2", data: edit_data) do %>
     <%# Kept at one height, so the table doesn't move when the buttons show. %>
-    <div class="flex min-h-9 flex-wrap items-center justify-end gap-2">
-      <p class="mr-auto text-sm text-muted-foreground" aria-live="polite" data-ui--table-edit-target="status"></p>
-      <% if autosave_toggle? %><%= render(UI::Switch.new(label: t("ui.table.autosave", default: "Autosave"), size: :sm, checked: autosave, data: { action: "change->ui--table-edit#toggleAutosave" })) %><% end %>
-      <%= render(UI::Button.new(variant: :ghost, size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#discard", "ui--table-edit-target": "discard" })) { t("ui.table.discard", default: "Discard") } %>
-      <%= render(UI::Button.new(size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#saveAll", "ui--table-edit-target": "save" })) { t("ui.table.save", default: "Save changes") } %>
-    </div>
+      <div class="flex min-h-9 flex-wrap items-center justify-end gap-2">
+        <p class="mr-auto text-sm text-muted-foreground" aria-live="polite" data-ui--table-edit-target="status"></p>
+        <% if autosave_toggle? %><%= render(UI::Switch.new(label: t("ui.table.autosave", default: "Autosave"), size: :sm, checked: autosave, data: { action: "change->ui--table-edit#toggleAutosave" })) %><% end %>
+        <%= render(UI::Button.new(variant: :ghost, size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#discard", "ui--table-edit-target": "discard" })) { t("ui.table.discard", default: "Discard") } %>
+        <%= render(UI::Button.new(size: :sm, type: :button, hidden: true, class: "animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none", data: { action: "ui--table-edit#saveAll", "ui--table-edit-target": "save" })) { t("ui.table.save", default: "Save changes") } %>
+      </div>
+      <%= table %>
+    <% end %>
+  <% else %>
     <%= table %>
   <% end %>
+<% end %>
+<% if moving_rows? %>
+  <%= tag.div(class: "w-full space-y-1", data: position_data) do %>
+    <%# One line for what a move did, and whether it was saved. %>
+    <p class="min-h-5 text-sm text-muted-foreground" aria-live="polite" data-ui--table-position-target="status"></p>
+    <%= body %>
+  <% end %>
 <% else %>
-  <%= table %>
+  <%= body %>
 <% end %>

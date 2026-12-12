@@ -311,4 +311,23 @@ class UI::TableTest < ViewComponent::TestCase
     render_orders(reorderable: true, resizable: true, column_menu: true)
     assert_selector "[data-controller='ui--table-reorder ui--table-resize ui--table-columns']"
   end
+
+  def test_reorder_url_gives_each_row_a_grip_and_a_sortable_body
+    render_inline(UI::Table.new(reorder_url: "/positions")) do |table|
+      table.with_head { |head| head.with_column { "Task" } }
+      table.with_row(value: 7, label: "Design", position: 3) { |row| row.with_cell { "Design" } }
+      table.with_footer_row { |row| row.with_cell { "Total" } }
+    end
+    assert_selector "[data-controller='ui--table-position'][data-ui--table-position-url-value='/positions']"
+    assert_selector "tbody[data-controller='ui--sortable'][data-ui--sortable-axis-value='y']"
+    assert_selector "tbody tr[data-ui--sortable-target='item'][data-value='7'][data-position='3']"
+    assert_selector "tbody button[data-ui--sortable-handle][aria-label='Move Design']"
+    assert_selector "thead th", count: 2
+    assert_selector "tfoot td", count: 2
+    assert_no_selector "tfoot button"
+  end
+
+  def test_rows_cannot_be_both_reordered_and_expanded
+    assert_raises(ArgumentError) { UI::Table.new(reorder_url: "/p", expandable: true) }
+  end
 end

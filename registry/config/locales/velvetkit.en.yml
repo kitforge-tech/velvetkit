@@ -125,6 +125,7 @@ en:
       loading: 'Loading…'
       columns: 'Columns'
       move: 'Move column'
+      order: 'Order'
       details: 'Details'
       show_details: 'Details of %{label}'
       fit_columns: 'Fit columns'

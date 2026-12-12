@@ -36,6 +36,9 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Sticky First Column
   def sticky_column; render_with_template; end
 
+  # @label Reorder Rows
+  def reorder_rows; render_with_template; end
+
   # @label Reorder Columns
   def reorder; render_with_template; end
 

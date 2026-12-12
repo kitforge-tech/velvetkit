@@ -11,4 +11,9 @@ class TableDemoTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal({ "lines[2][quantity]" => "Only 100 in stock" }, response.parsed_body["errors"])
   end
+
+  test "takes a row's new place" do
+    patch demo_positions_path, params: { id: "2", position: "1", ids: %w[2 1] }
+    assert_response :no_content
+  end
 end
