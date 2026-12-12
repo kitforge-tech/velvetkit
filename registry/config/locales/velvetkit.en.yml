@@ -118,6 +118,17 @@ en:
     table:
       select_all: 'Select all rows'
       select_row: 'Select %{label}'
+      autosave: 'Autosave'
+      discard: 'Discard'
+      save: 'Save changes'
+      saving: 'Saving…'
+      saved: 'Saved'
+      save_failed: 'Could not save'
+      leave: 'You have unsaved changes. Leave anyway?'
+      row: 'Row %{number}'
+      unsaved:
+        one: '%{count} unsaved change'
+        other: '%{count} unsaved changes'
     table_of_contents:
       label: 'On this page'
     navigation_menu:

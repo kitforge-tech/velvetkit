@@ -141,3 +141,6 @@ application.register("ui--otp-input", UI__OtpInputController)
 
 import UI__ContextMenuController from "./ui/context_menu_controller"
 application.register("ui--context-menu", UI__ContextMenuController)
+
+import UI__TableEditController from "./ui/table_edit_controller"
+application.register("ui--table-edit", UI__TableEditController)

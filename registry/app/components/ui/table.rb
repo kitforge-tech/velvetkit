@@ -33,16 +33,41 @@
 # the table counts what's chosen, shows the actions for it and handles
 # select-all and Shift-click.
 #
+# `with_footer_row` adds a row under the body, for totals. `header: true` on a
+# cell makes it the row's header (<th scope="row">).
+#
+# Editing. Give the table `save_url:` and say which cells can be edited, with
+# `edit:` (:text, :number or :select), the parameter `name:` and the `value:`.
+# `options:` lists a select's choices, `input:` passes attributes to the field
+# (min, max, step, required). A cell without `edit:` is plain text, showing its
+# block or else its value, so a locked cell is `edit: (:number unless paid)`.
+#
+#   <%= render(UI::Table.new(save_url: lines_path)) do |table| %>
+#     ...
+#     <% row.with_cell(edit: :number, name: "lines[#{line.id}][quantity]", value: line.quantity) %>
+#
+# Changes wait for "Save changes", or save as each field is left with
+# `autosave: true`. `autosave_toggle: true` lets the user choose. Either way the
+# changed fields go to `save_url` as a PATCH, under the names you gave. Answer
+# 2xx when they're saved (a Turbo Stream in the answer is applied), or 422 with
+# {"errors": {"lines[12][quantity]": "must be positive"}} and save none of them.
+# Locking a cell only hides the field: check in the controller what may change.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
   renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, sticky: @sticky_header, form: @form, **args) }
-  renders_many :rows, ->(**args) { UI::Table::Row.new(selection: @selection, form: @form, **args) }
+  renders_many :rows, ->(**args) { build_row(**args) }
+  renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
   # rather than as a header with nothing under it.
   renders_one :empty_state
 
-  def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil, class: nil, **html_attrs)
+  def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
+                 save_url: nil, autosave: false, autosave_toggle: false, class: nil, **html_attrs)
+    @save_url   = save_url
+    @autosave   = autosave
+    @autosave_toggle = autosave_toggle
     @caption    = caption
     @selection  = selection
     @form       = form
@@ -52,7 +77,18 @@ class UI::Table < UI::Base
     @html_attrs = html_attrs
   end
 
-  attr_reader :caption
+  attr_reader :caption, :autosave
+
+  def editing? = @save_url.present?
+  def autosave_toggle? = @autosave_toggle
+
+  def edit_data
+    { controller: "ui--table-edit",
+      action: "input->ui--table-edit#track change->ui--table-edit#commit keydown->ui--table-edit#keydown",
+      "ui--table-edit-url-value": @save_url,
+      "ui--table-edit-autosave-value": @autosave,
+      "ui--table-edit-messages-value": edit_messages.to_json }
+  end
 
   def classes = cn("w-full caption-bottom text-sm", @user_class)
 
@@ -66,5 +102,21 @@ class UI::Table < UI::Base
   def wrapper_attrs
     { class: cn("relative w-full overflow-x-auto rounded-md border border-border", { "overflow-y-auto" => @max_height }),
       style: ("max-height: #{@max_height}" if @max_height), data: { slot: "table" } }
+  end
+
+  private
+
+  def build_row(**args)
+    UI::Table::Row.new(selection: @selection, form: @form, editing: editing?, **args)
+  end
+
+  def edit_messages
+    { one: t("ui.table.unsaved.one", default: "%{count} unsaved change"),
+      other: t("ui.table.unsaved.other", default: "%{count} unsaved changes"),
+      saving: t("ui.table.saving", default: "Saving…"),
+      saved: t("ui.table.saved", default: "Saved"),
+      failed: t("ui.table.save_failed", default: "Could not save"),
+      leave: t("ui.table.leave", default: "You have unsaved changes. Leave anyway?"),
+      row: t("ui.table.row", default: "Row %{number}") }
   end
 end

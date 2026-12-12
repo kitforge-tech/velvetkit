@@ -3,14 +3,15 @@
 # A body row. In a table with `selection:`, `value:` is what its checkbox
 # posts and `label:` names the row for it ("Select Acme").
 class UI::Table::Row < UI::Base
-  renders_many :cells, UI::Table::Cell
+  renders_many :cells, ->(**args) { UI::Table::Cell.new(editing: @editing, **args) }
 
-  def initialize(selected: false, value: nil, label: nil, selection: nil, form: nil, class: nil, **html_attrs)
+  def initialize(selected: false, value: nil, label: nil, selection: nil, form: nil, editing: false, class: nil, **html_attrs)
     @selected   = selected
     @value      = value
     @label      = label
     @selection  = selection
     @form       = form
+    @editing    = editing
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
   end
@@ -32,6 +33,8 @@ class UI::Table::Row < UI::Base
   def html_options
     opts = @html_attrs.dup
     opts[:class] = classes
+    # Names the row's fields, when no cell is its header.
+    opts[:data] = { row_label: @label }.merge(opts[:data] || {}) if @editing && @label
     # aria-selected rather than colour alone, so the state is not conveyed by
     # appearance only. A row with a checkbox has that to say it instead.
     opts[:"aria-selected"] = "true" if @selected && !selection_column?

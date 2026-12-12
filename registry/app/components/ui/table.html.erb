@@ -1,4 +1,20 @@
-<%# The wrapper scrolls sideways so a wide table never breaks the page. %>
-<%= tag.div(**wrapper_attrs) do %>
-  <%= tag.table class: classes, **@html_attrs do %><% if caption.present? %><caption class="mt-4 px-2 text-sm text-muted-foreground text-left"><%= caption %></caption><% end %><%= head %><tbody class="[&_tr:last-child]:border-0"><% if show_empty_state? %><tr><td colspan="<%= column_count %>" class="p-8 text-center text-sm text-muted-foreground"><%= empty_state %></td></tr><% else %><%= rows.map(&:to_s).join.html_safe %><% end %></tbody><% end %>
+<% table = capture do %>
+  <%# The wrapper scrolls sideways so a wide table never breaks the page. %>
+  <%= tag.div(**wrapper_attrs) do %>
+    <%= tag.table class: classes, **@html_attrs do %><% if caption.present? %><caption class="mt-4 px-2 text-sm text-muted-foreground text-left"><%= caption %></caption><% end %><%= head %><tbody class="[&_tr:last-child]:border-0"><% if show_empty_state? %><tr><td colspan="<%= column_count %>" class="p-8 text-center text-sm text-muted-foreground"><%= empty_state %></td></tr><% else %><%= rows.map(&:to_s).join.html_safe %><% end %></tbody><% if footer_rows? %><tfoot class="border-t border-border bg-muted/50 font-medium [&_tr:last-child]:border-0"><%= footer_rows.map(&:to_s).join.html_safe %></tfoot><% end %><% end %>
+  <% end %>
+<% end %>
+<% if editing? %>
+  <%= tag.div(class: "w-full space-y-2", data: edit_data) do %>
+    <%# Kept at one height, so the table doesn't move when the buttons show. %>
+    <div class="flex min-h-9 flex-wrap items-center justify-end gap-2">
+      <p class="mr-auto text-sm text-muted-foreground" aria-live="polite" data-ui--table-edit-target="status"></p>
+      <% if autosave_toggle? %><%= render(UI::Switch.new(label: t("ui.table.autosave", default: "Autosave"), size: :sm, checked: autosave, data: { action: "change->ui--table-edit#toggleAutosave" })) %><% end %>
+      <%= render(UI::Button.new(variant: :ghost, size: :sm, type: :button, hidden: true, data: { action: "ui--table-edit#discard", "ui--table-edit-target": "discard" })) { t("ui.table.discard", default: "Discard") } %>
+      <%= render(UI::Button.new(size: :sm, type: :button, hidden: true, data: { action: "ui--table-edit#saveAll", "ui--table-edit-target": "save" })) { t("ui.table.save", default: "Save changes") } %>
+    </div>
+    <%= table %>
+  <% end %>
+<% else %>
+  <%= table %>
 <% end %>

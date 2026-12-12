@@ -103,4 +103,77 @@ class UI::TableTest < ViewComponent::TestCase
     end
     assert_selector "table#invoices[data-test-id='t']"
   end
+
+  def render_editable(**options)
+    render_inline(UI::Table.new(save_url: "/lines", **options)) do |table|
+      table.with_head { |head| %w[Item Quantity Status Note].each { |name| head.with_column { name } } }
+      table.with_row(label: "Paper") do |row|
+        row.with_cell(header: true) { "Paper" }
+        row.with_cell(edit: :number, name: "lines[1][quantity]", value: 2, input: { min: 1 })
+        row.with_cell(edit: :select, name: "lines[1][status]", value: "paid", options: [ %w[Open open], %w[Paid paid] ])
+        row.with_cell(edit: nil, name: "lines[1][note]", value: "Locked")
+      end
+    end
+  end
+
+  def test_only_marked_cells_have_a_field
+    render_editable
+    assert_selector "tbody input[type='number'][name='lines[1][quantity]'][value='2'][min='1']"
+    assert_selector "tbody select[name='lines[1][status]'] option[selected]", text: "Paid"
+    assert_selector "tbody td", text: "Locked"
+    assert_no_selector "[name='lines[1][note]']"
+    assert_selector "[data-table-edit-field]", count: 2
+  end
+
+  def test_locked_select_shows_the_label_of_its_value
+    render_inline(UI::Table.new) do |table|
+      table.with_row { |row| row.with_cell(value: "paid", options: [ %w[Paid paid] ]) }
+    end
+    assert_selector "td", text: "Paid"
+  end
+
+  def test_an_editable_table_has_the_controller_and_hidden_buttons
+    render_editable(autosave: true)
+    assert_selector "[data-controller='ui--table-edit'][data-ui--table-edit-url-value='/lines']"
+    assert_selector "[data-ui--table-edit-autosave-value='true']"
+    assert_selector "button[hidden]", text: "Save changes", visible: false
+    assert_selector "button[hidden]", text: "Discard", visible: false
+    assert_no_selector "[role='switch']"
+  end
+
+  def test_the_autosave_switch_is_the_callers_choice
+    render_editable(autosave_toggle: true)
+    assert_selector "input[role='switch']", visible: :all
+    assert_text "Autosave"
+  end
+
+  def test_a_table_without_save_url_has_no_controller
+    render_table
+    assert_no_selector "[data-controller]"
+  end
+
+  def test_edit_needs_save_url_name_and_a_known_editor
+    assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :text, name: "a") }
+    assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :text, editing: true) }
+    assert_raises(ArgumentError) { UI::Table::Cell.new(edit: :date, name: "a", editing: true) }
+  end
+
+  def test_a_header_cell_names_its_row
+    render_editable
+    assert_selector "tbody th[scope='row']", text: "Paper"
+  end
+
+  def test_footer_rows_go_under_the_body
+    render_inline(UI::Table.new) do |table|
+      table.with_row { |row| row.with_cell { "Paper" } }
+      table.with_footer_row { |row| row.with_cell { "Total" } }
+    end
+    assert_selector "table tfoot tr td", text: "Total"
+    assert_selector "table tbody tr", count: 1
+  end
+
+  def test_no_footer_element_without_a_footer_row
+    render_table
+    assert_no_selector "tfoot"
+  end
 end
