@@ -9,18 +9,20 @@ class UI::Table::Column < UI::Base
   ALIGNMENTS = { start: "text-left", center: "text-center", end: "text-right" }.freeze
   SORT_ICONS = { asc: "arrow-up", desc: "arrow-down", none: "chevrons-up-down" }.freeze
 
-  def initialize(align: :start, sort_href: nil, sorted: nil, sticky: false, resizable: false, class: nil, **html_attrs)
+  def initialize(align: :start, sort_href: nil, sorted: nil, sticky: false, resizable: false, hideable: true, class: nil, **html_attrs)
     @align      = align
     @sort_href  = sort_href
     @sorted     = sorted&.to_sym
     @sticky     = sticky
     @resizable  = resizable
+    @hideable   = hideable
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
   end
 
   def sortable? = @sort_href.present?
   def resizable? = @resizable
+  def hideable? = @hideable
 
   # A line at the column's right edge, inside it so it isn't cut off.
   def handle_attrs

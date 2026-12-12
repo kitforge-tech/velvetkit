@@ -65,10 +65,16 @@
 # for a list still on its way (a lazy Turbo Frame's first content, say).
 # `sticky_column: true` holds the first column while the rest scroll sideways.
 #
+# `column_menu: true` adds a "Columns" button that shows and hides columns;
+# `with_column(hideable: false)` keeps one out of it. `expandable: true` lets a
+# row carry more under it: `row.with_detail { ... }`. `stacked: true` shows each
+# row as a list of labelled values on a narrow screen. Column widths, hidden
+# columns and open rows aren't saved across a reload.
+#
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
-  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, sticky: @sticky_header, form: @form, resizable: @resizable, **args) }
+  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, sticky: @sticky_header, form: @form, resizable: @resizable, **args) }
   renders_many :rows, ->(**args) { build_row(**args) }
   renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
@@ -78,6 +84,7 @@ class UI::Table < UI::Base
   def initialize(caption: nil, selection: nil, form: nil, sticky_header: false, max_height: nil,
                  save_url: nil, autosave: false, autosave_toggle: false, resizable: false, fit_button: false,
                  size: :default, striped: false, loading: false, loading_rows: 5, sticky_column: false,
+                 column_menu: false, expandable: false, stacked: false,
                  class: nil, **html_attrs)
     raise ArgumentError, "fit_button: needs resizable: true" if fit_button && !resizable
 
@@ -86,6 +93,9 @@ class UI::Table < UI::Base
     @loading    = loading
     @loading_rows = loading_rows
     @sticky_column = sticky_column
+    @column_menu = column_menu
+    @expandable = expandable
+    @stacked    = stacked
     @fit_button = fit_button
     @resizable  = resizable
     @save_url   = save_url
@@ -141,7 +151,38 @@ class UI::Table < UI::Base
   attr_reader :loading_rows
 
   # How many narrow cells come before the first column.
-  def leading_columns = @selection ? 1 : 0
+  def leading_columns = [ @selection, @expandable ].count(&:itself)
+
+  def expandable? = @expandable
+  def column_menu? = @column_menu
+  def toolbar? = fit_button? || column_menu?
+
+  # What the menu lists: [ position in the row, header text ].
+  def hideable_columns
+    return [] unless head?
+
+    head.columns.each_with_index.filter_map do |column, index|
+      label = strip_tags(column.to_s).strip
+      [ index + leading_columns, label ] if column.hideable? && label.present?
+    end
+  end
+
+  # The controllers that act on the whole table go on what holds it and the
+  # toolbar, or on the table's own box when there is no toolbar.
+  def controllers
+    [ ("ui--table-resize" if resizable?), ("ui--table-columns" if column_menu?),
+      ("ui--table-expand" if expandable?), ("ui--table-stack" if @stacked) ].compact.join(" ").presence
+  end
+
+  # Below `sm` each row is a block, and each cell a line with its header's text
+  # before it (the stack controller puts that in data-label).
+  STACKED = "max-sm:block max-sm:[&_thead]:sr-only max-sm:[&_tbody]:block max-sm:[&_tfoot]:block " \
+            "max-sm:[&_tr]:block max-sm:[&_tr]:py-2 max-sm:[&_tr[hidden]]:hidden " \
+            "max-sm:[&_td]:flex max-sm:[&_td]:items-center max-sm:[&_td]:justify-between max-sm:[&_td]:gap-4 " \
+            "max-sm:[&_tbody_th]:block max-sm:[&_tfoot_th]:block max-sm:[&_td]:py-1 max-sm:[&_td]:text-right " \
+            "max-sm:[&_td[data-label]]:before:content-[attr(data-label)] max-sm:[&_td[data-label]]:before:text-left " \
+            "max-sm:[&_td[data-label]]:before:font-medium max-sm:[&_td[data-label]]:before:text-muted-foreground " \
+            "max-sm:[&_td:empty]:hidden max-sm:[&_td[hidden]]:hidden"
 
   def resizable? = @resizable
   def fit_button? = @fit_button
@@ -149,7 +190,7 @@ class UI::Table < UI::Base
   def classes
     cn("w-full caption-bottom text-sm", SIZES.fetch(@size),
        { "#{HANDLE_ROOM} #{RESIZED}" => @resizable, STRIPES => @striped,
-         STICKY_COLUMN[leading_columns] => @sticky_column },
+         STICKY_COLUMN[leading_columns] => @sticky_column, STACKED => @stacked },
        @user_class)
   end
 
@@ -158,7 +199,7 @@ class UI::Table < UI::Base
   def show_empty_state? = empty? && empty_state?
 
   # Spans the full width so the message centres under the header.
-  def column_count = (head? ? head.columns.size : 1) + (@selection ? 1 : 0)
+  def column_count = (head? ? head.columns.size : 1) + leading_columns
 
   def wrapper_attrs
     { class: cn("relative w-full overflow-x-auto rounded-md border border-border bg-card text-card-foreground", { "overflow-y-auto" => @max_height }),
@@ -168,14 +209,12 @@ class UI::Table < UI::Base
   private
 
   def wrapper_data
-    # With the button, the controller is on what holds both.
-    return { slot: "table" } unless @resizable && !@fit_button
-
-    { slot: "table", controller: "ui--table-resize" }
+    { slot: "table", controller: (controllers unless toolbar?) }.compact
   end
 
   def build_row(**args)
-    UI::Table::Row.new(selection: @selection, form: @form, editing: editing?, **args)
+    UI::Table::Row.new(selection: @selection, form: @form, editing: editing?,
+                       expandable: @expandable, span: -> { column_count }, **args)
   end
 
   def edit_messages

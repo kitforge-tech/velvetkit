@@ -250,4 +250,37 @@ class UI::TableTest < ViewComponent::TestCase
     end
     assert_includes page.find("table")[:class], "[&_tr>*:nth-child(2)]:left-8"
   end
+
+  def render_orders(**options)
+    render_inline(UI::Table.new(**options)) do |table|
+      table.with_head do |head|
+        head.with_column(hideable: false) { "Order" }
+        head.with_column { "City" }
+      end
+      table.with_row(label: "A1") do |row|
+        row.with_cell { "A1" }
+        row.with_cell { "Kochi" }
+        row.with_detail { "Two items" } if options[:expandable]
+      end
+    end
+  end
+
+  def test_column_menu_lists_what_can_be_hidden
+    render_orders(column_menu: true)
+    assert_selector "[data-controller='ui--table-columns'] input[type='checkbox'][data-ui--table-columns-index-param='1']", visible: :all, count: 1
+    assert_selector "button", text: "Columns"
+  end
+
+  def test_an_expandable_row_has_a_button_and_a_hidden_row
+    render_orders(expandable: true)
+    button = page.find("tbody button[aria-expanded='false']")
+    assert_equal "Details of A1", button[:"aria-label"]
+    assert_selector "tr##{button[:'aria-controls']}[hidden] td[colspan='3']", text: "Two items", visible: :all
+    assert_selector "thead th", count: 3
+  end
+
+  def test_stacked_puts_its_controller_on_the_table_box
+    render_orders(stacked: true)
+    assert_selector "[data-slot='table'][data-controller='ui--table-stack'] table"
+  end
 end

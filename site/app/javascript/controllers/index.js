@@ -147,3 +147,12 @@ application.register("ui--table-edit", UI__TableEditController)
 
 import UI__TableResizeController from "./ui/table_resize_controller"
 application.register("ui--table-resize", UI__TableResizeController)
+
+import UI__TableColumnsController from "./ui/table_columns_controller"
+application.register("ui--table-columns", UI__TableColumnsController)
+
+import UI__TableExpandController from "./ui/table_expand_controller"
+application.register("ui--table-expand", UI__TableExpandController)
+
+import UI__TableStackController from "./ui/table_stack_controller"
+application.register("ui--table-stack", UI__TableStackController)

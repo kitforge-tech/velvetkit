@@ -36,6 +36,15 @@ class UI::TablePreview < ViewComponent::Preview
   # @label Sticky First Column
   def sticky_column; render_with_template; end
 
+  # @label Show and Hide Columns
+  def column_menu; render_with_template; end
+
+  # @label Expandable Rows
+  def expandable; render_with_template; end
+
+  # @label Stacked on a Phone
+  def stacked; render_with_template; end
+
   # @label Resizable Columns
   def resizable; render_with_template; end
 

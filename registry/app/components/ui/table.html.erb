@@ -5,13 +5,23 @@
   <% end %>
 <% end %>
 <% table = capture do %>
-  <% if fit_button? %>
-    <div class="w-full space-y-2" data-controller="ui--table-resize">
-      <div class="flex justify-end">
-        <%= render(UI::Button.new(variant: :outline, size: :sm, type: :button, data: { action: "ui--table-resize#fitColumns" })) { t("ui.table.fit_columns", default: "Fit columns") } %>
+  <% if toolbar? %>
+    <%= tag.div(class: "w-full space-y-2", data: { controller: controllers }) do %>
+      <div class="flex flex-wrap justify-end gap-2">
+        <% if column_menu? %>
+          <%= render(UI::Popover.new) do |popover| %>
+            <% popover.with_trigger(variant: :outline, size: :sm) { t("ui.table.columns", default: "Columns") } %>
+            <% popover.with_popover_content(side: :bottom, align: :end, class: "w-48 space-y-2 p-3", "aria-label": t("ui.table.columns", default: "Columns")) do %>
+              <% hideable_columns.each do |index, label| %>
+                <div><%= render(UI::Checkbox.new(label: label, checked: true, data: { action: "change->ui--table-columns#toggle", "ui--table-columns-index-param": index })) %></div>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if fit_button? %><%= render(UI::Button.new(variant: :outline, size: :sm, type: :button, data: { action: "ui--table-resize#fitColumns" })) { t("ui.table.fit_columns", default: "Fit columns") } %><% end %>
       </div>
       <%= scroller %>
-    </div>
+    <% end %>
   <% else %>
     <%= scroller %>
   <% end %>

@@ -1,11 +1,19 @@
 # frozen_string_literal: true
 
+require "securerandom"
+
 # A body row. In a table with `selection:`, `value:` is what its checkbox
 # posts and `label:` names the row for it ("Select Acme").
 class UI::Table::Row < UI::Base
   renders_many :cells, ->(**args) { UI::Table::Cell.new(editing: @editing, **args) }
 
-  def initialize(selected: false, value: nil, label: nil, selection: nil, form: nil, editing: false, class: nil, **html_attrs)
+  # More about the row, shown under it on demand (in a table with
+  # `expandable: true`).
+  renders_one :detail
+
+  def initialize(expandable: false, span: nil, selected: false, value: nil, label: nil, selection: nil, form: nil, editing: false, class: nil, **html_attrs)
+    @expandable = expandable
+    @span       = span
     @selected   = selected
     @value      = value
     @label      = label
@@ -18,6 +26,14 @@ class UI::Table::Row < UI::Base
 
   def selectable? = @selection.present? && !@value.nil?
   def selection_column? = @selection.present?
+  def expandable? = @expandable
+  def span = @span&.call
+
+  def detail_id
+    @detail_id ||= "ui-table-detail-#{SecureRandom.hex(4)}"
+  end
+
+  def toggle_label = t("ui.table.show_details", label: @label || @value, default: "Details of %{label}").strip
 
   def select_box
     UI::SelectionBar.checkbox(:item, name: @selection, value: @value, form: @form, checked: @selected,

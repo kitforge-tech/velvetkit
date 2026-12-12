@@ -19,6 +19,7 @@ export default class extends Controller<HTMLElement> {
   private drag: { handle: HTMLElement; cell: HTMLTableCellElement; x: number; width: number } | null = null;
 
   connect() {
+    this.element.addEventListener('ui--table-columns:change', this.onColumns);
     const table = this.table;
     const kept = table?.id ? remembered.get(table.id) : undefined;
     const cells = this.cells;
@@ -34,6 +35,7 @@ export default class extends Controller<HTMLElement> {
 
   disconnect() {
     this.stop();
+    this.element.removeEventListener('ui--table-columns:change', this.onColumns);
   }
 
   handleTargetConnected(handle: HTMLElement) {
@@ -77,7 +79,11 @@ export default class extends Controller<HTMLElement> {
     table.style.maxWidth = 'none';
     const widths = cells.map((cell) => Math.ceil(cell.getBoundingClientRect().width));
     table.dataset.resized = '';
-    cells.forEach((cell, index) => (cell.style.width = `${Math.max(MIN, widths[index]!)}px`));
+    cells.forEach((cell, index) => {
+      // A hidden column measures nothing: it keeps the width it had.
+      if (!cell.hidden) cell.style.width = `${Math.max(MIN, widths[index]!)}px`;
+      else cell.style.width = `${cell.dataset.initialWidth}px`;
+    });
     this.fit();
   }
 
@@ -90,6 +96,8 @@ export default class extends Controller<HTMLElement> {
     this.freeze();
     this.resize(cell, cell.offsetWidth + direction * (event.shiftKey ? BIG_STEP : STEP));
   }
+
+  private onColumns = () => this.refit();
 
   private move = (event: PointerEvent) => {
     if (this.drag) this.resize(this.drag.cell, this.drag.width + event.clientX - this.drag.x);
@@ -118,6 +126,11 @@ export default class extends Controller<HTMLElement> {
     this.fit();
   }
 
+  // A column shown or hidden changes what the table adds up to.
+  refit() {
+    if (this.table?.dataset.resized !== undefined) this.fit();
+  }
+
   private resize(cell: HTMLTableCellElement, width: number) {
     cell.style.width = `${Math.max(MIN, Math.round(width))}px`;
     this.fit();
@@ -129,7 +142,7 @@ export default class extends Controller<HTMLElement> {
     if (!table) return;
 
     const widths = this.cells.map((cell) => parseFloat(cell.style.width));
-    table.style.width = `${widths.reduce((sum, width) => sum + width, 0)}px`;
+    table.style.width = `${widths.reduce((sum, width, index) => sum + (this.cells[index]!.hidden ? 0 : width), 0)}px`;
     table.style.maxWidth = 'none';
     this.cells.forEach((cell, index) => {
       cell.querySelector('[role="separator"]')?.setAttribute('aria-valuenow', String(widths[index]));
