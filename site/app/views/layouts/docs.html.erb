@@ -1,8 +1,11 @@
+<%# Docs pages get more room on large screens, for the previews. The navbar and
+    footer read this too, so their edges stay in line. %>
+<% content_for :container, "max-w-6xl xl:max-w-7xl 2xl:max-w-[104rem]" %>
 <% content_for :main do %>
   <% page = yield %>
   <% outline = page_outline(page) %>
-  <%# Same width as the navbar on every page, outline or not. %>
-  <div class="mx-auto flex max-w-6xl gap-12 px-4 py-8 sm:px-6 md:py-12">
+  <%# Same width as the navbar, outline or not. %>
+  <div class="mx-auto flex <%= content_for(:container) %> gap-12 px-4 py-8 sm:px-6 md:py-12">
     <aside class="hidden w-52 shrink-0 md:block">
       <div class="sticky top-20 -mx-1.5 h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain px-1.5 pt-1 pb-8" data-controller="sidebar-scroll" data-focus-scope="sidebar">
         <%= render "layouts/nav" %>

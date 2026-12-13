@@ -23,7 +23,7 @@
 
   <body class="min-h-screen antialiased">
     <header class="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-lg">
-      <div class="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
+      <div class="mx-auto flex h-14 <%= content_for(:container) || "max-w-6xl" %> items-center gap-2 px-4 sm:px-6">
         <%= render(UI::Sheet.new(class: "md:hidden")) do |sheet| %>
           <% sheet.with_trigger(variant: :ghost, size: :icon, aria: { label: "Open the menu" }) do %>
             <%= render(UI::Icon.new(name: "menu")) %>

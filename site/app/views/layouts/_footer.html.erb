@@ -6,7 +6,7 @@
                       [ "llms.txt", llms_path ], [ "llms-full.txt", llms_full_path ] ]
    } %>
 <footer class="border-t bg-muted/30">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+  <div class="mx-auto <%= content_for(:container) || "max-w-6xl" %> px-4 sm:px-6">
     <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
       <div class="col-span-full space-y-4 lg:col-span-1">
         <%= render "layouts/logo" %>
