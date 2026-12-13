@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Upgrading an app: re-run `velvetkit:add table menu select date_picker` for
+Upgrading an app: re-run `velvetkit:add table menu select date_picker selection_bar` for
 the new `Table` features, and for `Menu`'s arrow keys and closing on a pick.
 
 ## 0.6.2 — 2026-12-01

@@ -30,6 +30,9 @@ export default class extends Controller<HTMLElement> {
   }
 
   save(event: CustomEvent<Move>) {
+    // Only the rows: a list in the "Columns" menu, or in a cell, reports moves too.
+    if ((event.target as HTMLElement).tagName !== 'TBODY') return;
+
     const { value, to, order } = event.detail;
     const label = this.row(value)?.dataset.label ?? value;
     const moved = this.messagesValue.moved

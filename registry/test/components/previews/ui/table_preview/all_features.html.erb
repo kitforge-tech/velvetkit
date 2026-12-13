@@ -1,0 +1,56 @@
+<%# Everything that works together: edit and save, select, drag rows and
+    columns, resize, fit and hide columns, sticky header and first column,
+    stripes, a footer, row actions, and stacked rows on a phone. (Expandable
+    rows can't be had with rows dragged into order, and loading rows stand in
+    for the table.) %>
+<% statuses = [ [ "Open", "open" ], [ "On hold", "held" ], [ "Shipped", "shipped" ] ] %>
+<% cities = %w[Bengaluru Chennai Delhi Hyderabad Kochi Mumbai Pune] %>
+<% names = [ "Aditi Rao", "Arjun Nair", "Chitra Menon", "Dev Patel", "Esha Iyer", "Farhan Ali", "Gita Das", "Harish Kumar" ] %>
+<% orders = names.each_with_index.map { |name, i| [ i + 1, "ORD-#{2201 + i}", name, (i * 7 % 11) + 1, %w[open held shipped][i % 3], cities[i % 7], "2026-12-#{15 + i}", ((i * 37 % 23) + 3) * 450 ] } %>
+<% money = ->(amount) { number_to_currency(amount, unit: "₹", precision: 0) } %>
+<% say = ->(text) { "window.dispatchEvent(new CustomEvent('toast:show', { detail: #{{ title: text, description: "It's a demo, so nothing changed." }.to_json} }))" } %>
+<div id="table-everything">
+  <%= render(UI::SelectionBar.new(for: "table-everything", label: "Selected orders", class: "hidden")) %>
+  <%= render(UI::Table.new(id: "every-feature", selection: "ids[]", save_url: "/demo/table", autosave_toggle: true,
+                           reorder_url: "/demo/positions", reorderable: true, resizable: true, fit_button: true,
+                           column_menu: true, sticky_header: true, max_height: "26rem", sticky_column: true,
+                           striped: true, stacked: true)) do |table| %>
+    <% table.with_head do |head| %>
+      <% head.with_column(hideable: false) { "Order" } %>
+      <% head.with_column { "Customer" } %>
+      <% head.with_column(align: :end) { "Quantity" } %>
+      <% head.with_column { "Status" } %>
+      <% head.with_column { "City" } %>
+      <% head.with_column { "Deliver on" } %>
+      <% head.with_column(align: :end) { "Amount" } %>
+      <% head.with_column(class: "w-px") { tag.span("Actions", class: "sr-only") } %>
+    <% end %>
+    <% orders.each do |id, order, name, quantity, status, city, date, amount| %>
+      <% table.with_row(value: id, label: order, position: id) do |row| %>
+        <% locked = status == "shipped" %>
+        <% row.with_cell(header: true) { order } %>
+        <% row.with_cell(edit: (:text unless locked), name: "lines[#{id}][customer]", value: name, input: { required: true }) %>
+        <% row.with_cell(align: :end, edit: (:number unless locked), name: "lines[#{id}][quantity]", value: quantity, input: { min: 1 }) %>
+        <% row.with_cell(edit: (:select unless locked), name: "lines[#{id}][status]", value: status, options: statuses) %>
+        <% row.with_cell(edit: (:select unless locked), name: "lines[#{id}][city]", value: city, options: cities, input: { searchable: true }) %>
+        <% row.with_cell(edit: (:date unless locked), name: "lines[#{id}][date]", value: date) %>
+        <% row.with_cell(align: :end, class: "tabular-nums") { money.(amount) } %>
+        <% row.with_cell(align: :end) do %>
+          <%= render(UI::Menu.new) do |menu| %>
+            <% menu.with_trigger(variant: :ghost, size: :icon_sm, aria: { label: "Actions for #{order}" }) do %><%= render(UI::Icon.new(name: "ellipsis")) %><% end %>
+            <% menu.with_content(align: :end) do |content| %>
+              <% content.with_item("View", onclick: say.("View #{order}")) %>
+              <% content.with_item("Delete", variant: :destructive, onclick: say.("Delete #{order}")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% table.with_footer_row do |row| %>
+      <% row.with_cell(header: true) { "Total" } %>
+      <% 5.times { row.with_cell } %>
+      <% row.with_cell(align: :end, class: "tabular-nums") { money.(orders.sum(&:last)) } %>
+      <% row.with_cell %>
+    <% end %>
+  <% end %>
+</div>

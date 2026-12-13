@@ -3,6 +3,9 @@
 # The editing examples save to /demo/table, which the docs site answers: a
 # quantity over 100 is refused there.
 class UI::TablePreview < ViewComponent::Preview
+  # @label All Features Together
+  def all_features; render_with_template; end
+
   # @label Customers
   def customers; render_with_template; end
 

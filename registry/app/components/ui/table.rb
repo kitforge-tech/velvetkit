@@ -251,7 +251,8 @@ class UI::Table < UI::Base
             "max-sm:[&_tbody_th]:block max-sm:[&_tfoot_th]:block max-sm:[&_td]:py-1 max-sm:[&_td]:text-right " \
             "max-sm:[&_td[data-label]]:before:content-[attr(data-label)] max-sm:[&_td[data-label]]:before:text-left " \
             "max-sm:[&_td[data-label]]:before:font-medium max-sm:[&_td[data-label]]:before:text-muted-foreground " \
-            "max-sm:[&_td:empty]:hidden max-sm:[&_td[hidden]]:hidden"
+            "max-sm:[&_td:empty]:hidden max-sm:[&_td[hidden]]:hidden " \
+            "max-sm:[&_td[data-lead]]:inline-flex"
 
   def resizable? = @resizable
   def fit_button? = @fit_button
