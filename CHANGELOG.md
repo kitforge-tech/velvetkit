@@ -2,8 +2,42 @@
 
 ## Unreleased
 
-Upgrading an app: re-run `velvetkit:add table menu select date_picker selection_bar` for
-the new `Table` features, and for `Menu`'s arrow keys and closing on a pick.
+## 0.6.3 — 2026-12-13
+
+New components:
+
+- `Calendar`: a month calendar shown in the page, to pick a date or a range,
+  on Vanilla Calendar Pro.
+- `ContextMenu`: a menu that opens at the pointer on right-click or a long
+  press, with the same items as the dropdown menu.
+- `HoverCard`: a card of extra detail that opens when you hover or focus a
+  link, and stays open while the pointer is on it.
+- `OtpInput`: a one-time code field, one box for each character, that takes a
+  paste or an SMS autofill and can submit when it is full.
+- `ScrollArea`: a scrollable box with a slim themed scrollbar, vertical,
+  horizontal or both, that keyboard users can reach.
+- `Sortable`: a list, row or grid of cards that can be put in order by
+  dragging, by touch or with the keys.
+
+Changes:
+
+- `Table`: cells to edit (text, number, select or date), saved together or one
+  by one with autosave. (#133)
+- `Table`: columns to resize, fit, hide and reorder, and a first column that
+  stays put. (#133)
+- `Table`: rows dragged into order and saved to a position, rows that expand,
+  stacked rows on a phone, and compact, striped and loading looks. (#133)
+- `Menu`: arrow keys, Home, End and Tab move through an open menu, and picking
+  an item closes it. (#133)
+- Fix: `SelectionBar`: Escape closes an open menu or popover in the list
+  before it clears the selection. (#133)
+- `Toast`: no border on any variant. (#131)
+- Docs: component pages are wider on large screens. (#133)
+
+Upgrading an app: re-run `velvetkit:add table menu select date_picker
+selection_bar toast` for these changes. `table` now also adds `Sortable`,
+`Select`, `DatePicker` (with its calendar package) and the other components its
+new features use.
 
 ## 0.6.2 — 2026-12-01
 
