@@ -80,6 +80,9 @@ export default class extends Controller<HTMLElement> {
     const target = event.target as Node;
     if (!this.element.contains(target) && !this.list?.contains(target)) return;
 
+    // With a menu, popover or list open in there, Escape is for closing that.
+    if (this.list?.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
+
     event.preventDefault();
     this.clear();
   };

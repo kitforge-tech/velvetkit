@@ -99,8 +99,19 @@ class UI::Menu::Content < UI::Base
     opts[:"data-side"] = @side
     opts[:"data-align"] = @align
     opts[:tabindex] = -1
-    opts
+    with_keydown_action(opts)
   end
 
   attr_reader :side, :align, :items
+
+  private
+
+  # Arrow keys, Home, End, Tab and picks are heard on the menu. Joined with the
+  # caller's own actions, which would otherwise be replaced or replace these.
+  def with_keydown_action(opts)
+    data = (opts[:data] || {}).dup
+    actions = [ "keydown->ui--menu#contentKeydown", "click->ui--menu#pick", data.delete(:action), opts.delete(:"data-action") ]
+    opts[:data] = data if opts.key?(:data)
+    opts.merge("data-action": actions.compact.join(" "))
+  end
 end

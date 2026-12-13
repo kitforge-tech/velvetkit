@@ -62,7 +62,18 @@ export default class extends Controller<HTMLElement> {
     this.isOpen = true;
   }
 
-  close() {
+  // Picking an item closes the menu. A checkbox or radio item leaves it open.
+  pick(event: Event) {
+    const item = (event.target as HTMLElement).closest('[role="menuitem"]');
+    if (!item || item.hasAttribute('data-disabled')) return;
+
+    // The item's own action may have put focus somewhere else, such as a
+    // field it opened: that is where focus stays.
+    const active = document.activeElement;
+    this.close(!active || active === document.body || this.contentTarget.contains(active));
+  }
+
+  close(refocus: boolean | Event = true) {
     if (!this.isOpen) return;
 
     this.cleanup();
@@ -71,8 +82,7 @@ export default class extends Controller<HTMLElement> {
     this.contentTarget.dataset.state = 'closed';
     this.triggerTarget.setAttribute('aria-expanded', 'false');
 
-    // Return focus to trigger
-    this.triggerTarget.focus();
+    if (refocus !== false) this.triggerTarget.focus();
 
     this.isOpen = false;
   }

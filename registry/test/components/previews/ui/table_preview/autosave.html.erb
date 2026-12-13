@@ -1,0 +1,22 @@
+<%# Each field saves as you leave it or press Enter. Escape, before that, puts
+    the old value back. %>
+<% lines = [ [ 1, "Printer paper", 12, "open", "" ], [ 2, "Ballpoint pens", 40, "open", "Blue ink" ],
+             [ 3, "Desk lamps", 4, "open", "" ], [ 4, "Whiteboard", 1, "shipped", "Delivered Monday" ] ] %>
+<% statuses = [ [ "Open", "open" ], [ "On hold", "held" ], [ "Shipped", "shipped" ] ] %>
+<%= render(UI::Table.new(save_url: "/demo/table", autosave: true)) do |table| %>
+  <% table.with_head do |head| %>
+    <% head.with_column { "Item" } %>
+    <% head.with_column(align: :end) { "Quantity" } %>
+    <% head.with_column { "Status" } %>
+    <% head.with_column { "Note" } %>
+  <% end %>
+  <% lines.each do |id, item, quantity, status, note| %>
+    <% table.with_row do |row| %>
+      <% locked = status == "shipped" %>
+      <% row.with_cell(header: true) { item } %>
+      <% row.with_cell(align: :end, edit: (:number unless locked), name: "lines[#{id}][quantity]", value: quantity, input: { min: 1, required: true }) %>
+      <% row.with_cell(edit: (:select unless locked), name: "lines[#{id}][status]", value: status, options: statuses) %>
+      <% row.with_cell(edit: (:text unless locked), name: "lines[#{id}][note]", value: note, input: { maxlength: 60 }) %>
+    <% end %>
+  <% end %>
+<% end %>

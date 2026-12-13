@@ -1,0 +1,45 @@
+<%# Totals in a footer row, a menu of actions on each row, and pages below. The
+    Turbo Frame swaps the list alone when you change page. %>
+<% names = [ "Aditi Rao", "Arjun Nair", "Chitra Menon", "Dev Patel", "Esha Iyer", "Farhan Ali" ] %>
+<% all = 12.times.map { |i| [ "INV-#{1040 + i}", names[i % 6], %w[Paid Open Open Overdue][i % 4], ((i * 37 % 23) + 3) * 650 ] } %>
+<% page = params[:page].to_i.clamp(1, 3) %>
+<% invoices = all.each_slice(4).to_a[page - 1] %>
+<% say = ->(text) { "window.dispatchEvent(new CustomEvent('toast:show', { detail: #{{ title: text, description: "It's a demo, so nothing changed." }.to_json} }))" } %>
+<turbo-frame id="table-pages-demo" class="block">
+<div class="max-w-2xl space-y-4">
+  <%= render(UI::Table.new) do |table| %>
+    <% table.with_head do |head| %>
+      <% head.with_column { "Invoice" } %>
+      <% head.with_column { "Customer" } %>
+      <% head.with_column { "Status" } %>
+      <% head.with_column(align: :end) { "Amount" } %>
+      <% head.with_column(class: "w-px") { tag.span("Actions", class: "sr-only") } %>
+    <% end %>
+    <% invoices.each do |number, customer, status, amount| %>
+      <% table.with_row do |row| %>
+        <% row.with_cell(header: true) { number } %>
+        <% row.with_cell { customer } %>
+        <% row.with_cell { status } %>
+        <% row.with_cell(align: :end, class: "tabular-nums") { number_to_currency(amount, unit: "₹", precision: 0) } %>
+        <% row.with_cell(align: :end) do %>
+          <%= render(UI::Menu.new) do |menu| %>
+            <% menu.with_trigger(variant: :ghost, size: :icon_sm, aria: { label: "Actions for #{number}" }) do %><%= render(UI::Icon.new(name: "ellipsis")) %><% end %>
+            <% menu.with_content(align: :end) do |content| %>
+              <% content.with_item("View", onclick: say.("View #{number}")) %>
+              <% content.with_item("Edit", onclick: say.("Edit #{number}")) %>
+              <% content.with_divider %>
+              <% content.with_item("Delete", variant: :destructive, onclick: say.("Delete #{number}")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% table.with_footer_row do |row| %>
+      <% row.with_cell(header: true, colspan: 3) { "Total on this page" } %>
+      <% row.with_cell(align: :end, class: "tabular-nums") { number_to_currency(invoices.sum(&:last), unit: "₹", precision: 0) } %>
+      <% row.with_cell %>
+    <% end %>
+  <% end %>
+  <%= render(UI::Pagination.new(pagy: Pagy::Offset.new(count: all.size, page: page, limit: 4)) { |number| "?page=#{number}" }) %>
+</div>
+</turbo-frame>
