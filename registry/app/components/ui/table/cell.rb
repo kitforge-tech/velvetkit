@@ -8,7 +8,13 @@ class UI::Table::Cell < UI::Base
 
   # The field looks like the cell's text until it's pointed at or focused.
   # The left padding puts its text in line with the cells that have no field.
-  FIELD = "h-8 border-transparent bg-transparent pl-1 hover:border-input focus:bg-background"
+  FIELD = "h-8 border-transparent bg-transparent pl-[3px] text-[length:inherit] hover:border-input focus:bg-background"
+
+  # Without the browser's arrows: they're hidden until hover, but keep their
+  # room, which pushes the number out of line with the cells around it. The
+  # arrow keys move between cells.
+  NUMBER = "min-w-20 pr-[3px] tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none " \
+           "[&::-webkit-outer-spin-button]:appearance-none"
 
   def initialize(align: :start, header: false, edit: nil, name: nil, value: nil, options: [],
                  label: nil, input: {}, editing: false, class: nil, **html_attrs)
@@ -40,6 +46,7 @@ class UI::Table::Cell < UI::Base
   def cell_attrs
     attrs = { class: classes, **@html_attrs }
     attrs[:scope] = "row" if @header
+    attrs[:data] = { editor: @edit }.merge(attrs[:data] || {}) if edit?
     attrs
   end
 
@@ -68,13 +75,13 @@ class UI::Table::Cell < UI::Base
       UI::DatePicker.new(name: @name, value: value, label: false, hint: false, presets: false,
                          min: @input[:min], max: @input[:max], required: @input[:required],
                          class: cn("min-w-36 [&>div:first-child]:h-8 [&>div:first-child]:border-transparent " \
-                                   "[&>div:first-child]:bg-transparent [&>div:first-child:hover]:border-input", @input[:class]))
+                                   "[&>div:first-child]:bg-transparent [&>div:first-child:hover]:border-input [&_input]:pl-[3px]", @input[:class]))
     elsif select?
       UI::Select.new(name: @name, options: options, selected: value, size: :sm,
                      class: field_classes("min-w-28 shadow-none"), **field_attrs)
     else
       UI::Input.new(type: @edit, name: @name, value: value, size: :sm,
-                    class: field_classes({ "min-w-20 pr-1 tabular-nums" => @edit == :number, "min-w-32 pr-1" => @edit == :text }),
+                    class: field_classes({ NUMBER => @edit == :number, "min-w-32 pr-[3px]" => @edit == :text }),
                     **field_attrs)
     end
   end

@@ -91,7 +91,7 @@ export default class extends Controller<HTMLElement> {
       cell.dataset.dragging = '';
       cell.style.transform = '';
     });
-    const x = event.clientX - drag.grab - drag.header.getBoundingClientRect().left;
+    const x = Math.max(event.clientX - drag.grab, this.fixedEdge) - drag.header.getBoundingClientRect().left;
     this.column(drag.header).forEach((cell) => (cell.style.transform = `translateX(${x}px)`));
   };
 
@@ -116,6 +116,17 @@ export default class extends Controller<HTMLElement> {
         flip(others, () => this.shift(from, to));
       }
     }
+  }
+
+  // Where the columns before any that moves end (the grips, the checkboxes, a
+  // sticky column): the one in hand stops there instead of covering them.
+  private get fixedEdge(): number {
+    let edge = -Infinity;
+    for (const header of this.headers) {
+      if (header.querySelector('[data-ui--table-reorder-target="grip"]')) break;
+      if (!header.hidden) edge = Math.max(edge, header.getBoundingClientRect().right);
+    }
+    return edge;
   }
 
   private up = () => {

@@ -108,7 +108,7 @@
 # `sticky_header: true` keeps the header in sight while the rows scroll under
 # it, inside `max_height:` ("32rem"); the table scrolls in its own box then.
 class UI::Table < UI::Base
-  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, movable: moving_rows?, sticky: @sticky_header, form: @form, resizable: @resizable, reorderable: @reorderable, **args) }
+  renders_one :head, ->(**args) { UI::Table::Head.new(selection: @selection, expandable: @expandable, movable: moving_rows?, sticky: @sticky_header, form: @form, resizable: @resizable, reorderable: @reorderable, sticky_column: @sticky_column, **args) }
   renders_many :rows, ->(**args) { build_row(**args) }
   renders_many :footer_rows, ->(**args) { build_row(**args) }
   # Shown only when there are no rows, so an empty table reads as empty
@@ -169,7 +169,9 @@ class UI::Table < UI::Base
 
   # Keeps a right-aligned header clear of its resize handle, and its cells in
   # line with it.
-  HANDLE_ROOM = "[&_th]:pe-3 [&_td]:pe-3"
+  # Not on the grip and checkbox cells, which the sticky column counts on being
+  # 2rem, and less on cells with a field, which has padding of its own.
+  HANDLE_ROOM = "[&_th]:pe-3 [&_td]:pe-3 [&_th[data-lead]]:pe-1 [&_td[data-lead]]:pe-1 [&_td[data-editor]]:pe-2"
 
   SIZES = { default: nil, sm: "[&_th]:h-8 [&_td]:py-1 text-xs" }.freeze
   # Rows that only show another row's detail aren't counted.
@@ -219,6 +221,8 @@ class UI::Table < UI::Base
 
   # What the menu lists: [ the column's first place, header text, can it hide ].
   # A column that can't be hidden is listed only when it can be moved.
+  def pinned?(index) = @sticky_column && index.zero?
+
   def menu_columns
     return [] unless head?
 
@@ -226,7 +230,7 @@ class UI::Table < UI::Base
       label = strip_tags(column.to_s).strip
       next if label.blank? || !(column.hideable? || @reorderable)
 
-      [ index + leading_columns, label, column.hideable? ]
+      [ index + leading_columns, label, column.hideable?, pinned?(index) ]
     end
   end
 

@@ -33,7 +33,7 @@
         <% row.with_cell(align: :end, edit: (:number unless locked), name: "lines[#{id}][quantity]", value: quantity, input: { min: 1 }) %>
         <% row.with_cell(edit: (:select unless locked), name: "lines[#{id}][status]", value: status, options: statuses) %>
         <% row.with_cell(edit: (:select unless locked), name: "lines[#{id}][city]", value: city, options: cities, input: { searchable: true }) %>
-        <% row.with_cell(edit: (:date unless locked), name: "lines[#{id}][date]", value: date) %>
+        <% row.with_cell(edit: (:date unless locked), name: "lines[#{id}][date]", value: date) do %><%= Date.parse(date).strftime("%d/%m/%Y") %><% end %>
         <% row.with_cell(align: :end, class: "tabular-nums") { money.(amount) } %>
         <% row.with_cell(align: :end) do %>
           <%= render(UI::Menu.new) do |menu| %>

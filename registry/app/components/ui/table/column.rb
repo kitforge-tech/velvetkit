@@ -24,6 +24,10 @@ class UI::Table::Column < UI::Base
   def sortable? = @sort_href.present?
   def resizable? = @resizable
   def hideable? = @hideable
+  # A column that stays put (the sticky one) has no grip, so nothing moves it
+  # and nothing moves past it.
+  def pin! = @reorderable = false
+
   def reorderable? = @reorderable
 
   def grip_attrs

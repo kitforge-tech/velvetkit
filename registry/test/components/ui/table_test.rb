@@ -330,4 +330,15 @@ class UI::TableTest < ViewComponent::TestCase
   def test_rows_cannot_be_both_reordered_and_expanded
     assert_raises(ArgumentError) { UI::Table.new(reorder_url: "/p", expandable: true) }
   end
+
+  def test_the_sticky_column_has_no_grip_and_stays_out_of_the_sortable_list
+    render_inline(UI::Table.new(reorderable: true, column_menu: true, sticky_column: true)) do |table|
+      table.with_head do |head|
+        head.with_column { "Order" }
+        head.with_column { "City" }
+      end
+    end
+    assert_selector "thead th button[aria-label='Move column']", count: 1
+    assert_selector "[data-table-column-list] li", count: 1, visible: :all
+  end
 end
