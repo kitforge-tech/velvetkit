@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class UI::Suggestion::ListTest < ViewComponent::TestCase
+  def setup_fixtures(*); end
+  def teardown_fixtures(*); end
+
+  def test_scrolls_sideways_by_default
+    render_inline(UI::Suggestion::List.new) { "x" }
+    list = page.find("[data-slot='suggestion-list']")
+    assert_includes list[:class].split, "overflow-x-auto"
+    assert_nil list[:tabindex]
+    assert_equal "x", page.find("[data-slot='suggestion-list'] > div").text
+  end
+
+  def test_wrap_puts_the_suggestions_on_more_lines
+    render_inline(UI::Suggestion::List.new(wrap: true, class: "mb-2")) { "x" }
+    list = page.find("[data-slot='suggestion-list']")
+    assert_includes list[:class].split, "flex-wrap"
+    assert_includes list[:class].split, "mb-2"
+    refute_includes list[:class].split, "overflow-x-auto"
+  end
+end

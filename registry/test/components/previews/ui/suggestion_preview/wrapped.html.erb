@@ -1,0 +1,7 @@
+<div class="max-w-md">
+  <%= render(UI::Suggestion::List.new(wrap: true)) do %>
+    <% ["Summarise this page", "List what is overdue", "Who signed up this week?", "Draft a thank-you note"].each do |text| %>
+      <%= render(UI::Suggestion.new(suggestion: text, type: :button)) %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,14 @@
+<%# Each suggestion posts the field "message", like typed text. It sits outside the form and points at it with form: "chat". Here the form is stopped and shows what it would send. %>
+<div class="flex max-w-xl flex-col gap-3">
+  <%= render(UI::Suggestion::List.new) do %>
+    <% ["Summarise this page", "List what is overdue", "Who signed up this week?"].each do |text| %>
+      <%= render(UI::Suggestion.new(suggestion: text, form: "chat")) %>
+    <% end %>
+  <% end %>
+  <%= render(UI::PromptInput.new(url: "#", id: "chat",
+        onsubmit: "event.preventDefault(); document.getElementById('sent').textContent = 'Sent: ' + (event.submitter && event.submitter.value ? event.submitter.value : this.querySelector('textarea').value);")) do |input| %>
+    <% input.with_submit %>
+    <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask the agent")) %>
+  <% end %>
+  <output id="sent" class="text-sm text-muted-foreground" aria-live="polite"></output>
+</div>

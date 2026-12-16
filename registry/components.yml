@@ -155,6 +155,8 @@ components:
     description: A loading indicator.
   stepper:
     description: The steps of a multi-step form, each one done, current or still to come.
+  suggestion:
+    description: A short prompt shown as a button, that a person sends in one click.
   switch:
     description: An on/off toggle.
   table:
