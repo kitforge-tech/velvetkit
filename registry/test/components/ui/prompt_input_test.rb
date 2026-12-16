@@ -89,4 +89,23 @@ class UI::PromptInputTest < ViewComponent::TestCase
     assert_includes form["data-action"], "ui--prompt-input#guard"
     assert_includes form["data-action"], "submit->x#y"
   end
+
+  def test_labels_come_from_the_locale_file
+    enforced = I18n.enforce_available_locales
+    I18n.enforce_available_locales = false
+    root = UI::PromptInput.name.split("::").first.downcase.to_sym
+    I18n.backend.store_translations(:fr, root => { prompt_input: { label: "Votre message", placeholder: "Écrivez", send: "Envoyer", stop: "Arrêter" } })
+    I18n.with_locale(:fr) do
+      render_inline(UI::PromptInput.new(url: "/m")) do |input|
+        input.with_submit
+        vc_test_controller.view_context.render(UI::PromptInput::Textarea.new)
+      end
+      box = page.find("textarea")
+      assert_equal "Votre message", box["aria-label"]
+      assert_equal "Écrivez", box[:placeholder]
+      assert_equal "Envoyer", page.find("[data-slot='prompt-input-submit']")["aria-label"]
+    end
+  ensure
+    I18n.enforce_available_locales = enforced
+  end
 end

@@ -6,7 +6,7 @@
 # reader waits for the whole reply. Name it with `label:`, "Messages" if left
 # out.
 class UI::MessageScroller::Content < UI::Base
-  def initialize(label: "Messages", class: nil, **html_attrs)
+  def initialize(label: nil, class: nil, **html_attrs)
     @label      = label
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
@@ -14,7 +14,7 @@ class UI::MessageScroller::Content < UI::Base
 
   def call
     tag.div(content, role: "log", **@html_attrs,
-                     aria: { live: "polite", relevant: "additions", label: @label, **(@html_attrs[:aria] || {}) },
+                     aria: { live: "polite", relevant: "additions", label: @label || t("ui.message_scroller.label", default: "Messages"), **(@html_attrs[:aria] || {}) },
                      class: cn("flex min-w-0 flex-col gap-4 p-4", @user_class),
                      data: { slot: "message-scroller-content", "ui--message-scroller-target": "content",
                              **(@html_attrs[:data] || {}) })
