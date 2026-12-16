@@ -1,0 +1,13 @@
+<div class="flex max-w-md flex-col gap-3">
+  <%= render(UI::Marker.new) do %>
+    <%= render(UI::Marker::Icon.new(name: "check")) %>
+    <%= render(UI::Marker::Content.new) { "Explored 4 files" } %>
+  <% end %>
+  <%= render(UI::Marker.new) do %>
+    <%= render(UI::Marker::Icon.new(name: "git-branch")) %>
+    <%= render(UI::Marker::Content.new) { "Switched to branch main" } %>
+  <% end %>
+  <%= render(UI::Marker.new) do %>
+    <%= render(UI::Marker::Content.new) { "Worked for 42s" } %>
+  <% end %>
+</div>

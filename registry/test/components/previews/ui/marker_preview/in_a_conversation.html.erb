@@ -1,0 +1,17 @@
+<div class="flex max-w-md flex-col gap-4">
+  <%= render(UI::Marker.new(variant: :separator)) { render(UI::Marker::Content.new) { "Today" } } %>
+  <%= render(UI::Message.new(align: :end)) do |message| %>
+    <% message.with_content do %>
+      <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Which files changed?" } } %>
+    <% end %>
+  <% end %>
+  <%= render(UI::Marker.new) do %>
+    <%= render(UI::Marker::Icon.new(name: "check")) %>
+    <%= render(UI::Marker::Content.new) { "Explored 4 files" } %>
+  <% end %>
+  <%= render(UI::Message.new) do |message| %>
+    <% message.with_content do %>
+      <p class="text-sm leading-relaxed">Four files changed: the model, its test and two views.</p>
+    <% end %>
+  <% end %>
+</div>

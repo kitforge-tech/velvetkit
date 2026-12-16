@@ -98,6 +98,8 @@ components:
     description: A form label with a required marker.
   link:
     description: A link styled as text or as a button.
+  marker:
+    description: One muted line for something the system did, such as a status, a note or a date between messages.
   menu:
     description: A dropdown menu with keyboard navigation.
   message:
