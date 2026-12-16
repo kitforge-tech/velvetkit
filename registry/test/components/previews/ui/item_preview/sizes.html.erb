@@ -1,0 +1,11 @@
+<div class="flex flex-col gap-4 max-w-md">
+  <% { default: "Default", sm: "Small", xs: "Extra small" }.each do |size, name| %>
+    <%= render(UI::Item.new(variant: :outline, size: size)) do %>
+      <%= render(UI::Item::Media.new(variant: :icon)) { render(UI::Icon.new(name: "file-text")) } %>
+      <%= render(UI::Item::Content.new) do %>
+        <%= render(UI::Item::Title.new) { "#{name} item" } %>
+        <%= render(UI::Item::Description.new) { "Padding and gaps shrink with the size." } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

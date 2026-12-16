@@ -1,0 +1,14 @@
+<div class="max-w-md">
+  <%= render(UI::Item::Group.new) do %>
+    <% [ [ "Spring Camp", "14 March, three days" ], [ "Volunteer training", "2 April, one evening" ], [ "Summer drive", "10 June, all day" ] ].each_with_index do |(title, description), index| %>
+      <%= render(UI::Item::Separator.new) if index.positive? %>
+      <%= render(UI::Item.new) do %>
+        <%= render(UI::Item::Content.new) do %>
+          <%= render(UI::Item::Title.new) { title } %>
+          <%= render(UI::Item::Description.new) { description } %>
+        <% end %>
+        <%= render(UI::Item::Actions.new) { render(UI::Button.new(size: :sm, variant: :ghost)) { "View" } } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

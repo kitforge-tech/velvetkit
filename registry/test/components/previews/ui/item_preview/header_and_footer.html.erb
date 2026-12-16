@@ -1,0 +1,16 @@
+<div class="max-w-md">
+  <%= render(UI::Item.new(variant: :outline)) do %>
+    <%= render(UI::Item::Header.new) do %>
+      <%= render(UI::Badge.new(variant: :secondary)) { "Draft" } %>
+      <span class="text-xs text-muted-foreground">Edited 2 minutes ago</span>
+    <% end %>
+    <%= render(UI::Item::Content.new) do %>
+      <%= render(UI::Item::Title.new) { "Event description" } %>
+      <%= render(UI::Item::Description.new) { "Three days of games, food and a trip to the lake." } %>
+    <% end %>
+    <%= render(UI::Item::Footer.new) do %>
+      <span class="text-xs text-muted-foreground">120 words</span>
+      <%= render(UI::Button.new(size: :sm, variant: :outline)) { "Publish" } %>
+    <% end %>
+  <% end %>
+</div>

@@ -50,11 +50,11 @@
             <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
               <div class="min-w-0 space-y-0.5">
                 <% if entry.available? %>
-                  <%= link_to entry.title, component_path(entry.name), class: "font-medium text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" %>
+                  <%= link_to entry.title, component_path(entry.component_name, anchor: entry.anchor), class: "font-medium text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" %>
                 <% else %>
                   <span class="font-medium"><%= entry.title %></span>
                 <% end %>
-                <p class="text-sm text-muted-foreground"><%= entry.job %></p>
+                <p class="text-sm text-muted-foreground"><%= entry.job %><% if entry.recipe? %> <span class="whitespace-nowrap">Built with <%= link_to entry.built_with.humanize, component_path(entry.built_with), class: "underline underline-offset-4 hover:text-foreground" %>.</span><% end %></p>
               </div>
               <% if entry.available? %>
                 <%= render(UI::Badge.new(variant: :success)) { "Available" } %>

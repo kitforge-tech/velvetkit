@@ -6,8 +6,8 @@ class AiComponentsTest < ActionDispatch::IntegrationTest
   test "every entry names a unique component, and the available ones have a page" do
     names = AiComponents.all.map(&:name)
     assert_equal names.uniq, names
-    assert_includes AiComponents.available_names, "bubble"
-    assert_includes AiComponents.available_names, "message"
+    assert_includes AiComponents.component_names, "bubble"
+    assert_includes AiComponents.component_names, "message"
     assert_equal AiComponents.all.size, AiComponents.grouped.values.sum(&:size)
   end
 
@@ -16,12 +16,23 @@ class AiComponentsTest < ActionDispatch::IntegrationTest
     assert_response :success
     AiComponents.all.each { |entry| assert_select "li", text: /#{Regexp.escape(entry.title)}/ }
     AiComponents.available.each do |entry|
-      assert_select "li a[href=?]", component_path(entry.name), text: entry.title
+      assert_select "li a[href=?]", component_path(entry.component_name, anchor: entry.anchor), text: entry.title
       assert_select "li", text: /#{Regexp.escape(entry.title)}.*Available/m
     end
     planned = AiComponents.all.reject(&:available?).first
     assert_select "li", text: /#{Regexp.escape(planned.title)}.*Planned/m
     assert_select "li a", text: planned.title, count: 0
+  end
+
+  test "a pattern built from another component links to that component's page, at its example" do
+    confirmation = AiComponents.all.find { _1.name == "confirmation" }
+    assert confirmation.recipe?
+    assert_equal "item", confirmation.component_name
+    get doc_path("ai_components")
+    assert_select "li a[href=?]", component_path("item", anchor: "confirmation"), text: "Confirmation"
+    assert_select "li a[href=?]", component_path("item"), text: "Item"
+    get component_path("item")
+    assert_select "##{confirmation.anchor}"
   end
 
   test "the guide shows a live conversation and its code" do

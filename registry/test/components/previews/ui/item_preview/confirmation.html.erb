@@ -1,0 +1,14 @@
+<%# Confirmation: the agent asks before it acts. An Item with two buttons. %>
+<div class="max-w-xl">
+  <%= render(UI::Item.new(variant: :outline, size: :sm, role: "group", aria: { label: "Approval needed" })) do %>
+    <%= render(UI::Item::Media.new(variant: :icon)) { render(UI::Icon.new(name: "circle-alert")) } %>
+    <%= render(UI::Item::Content.new) do %>
+      <%= render(UI::Item::Title.new) { "Approve the 3 volunteers for Spring Camp?" } %>
+      <%= render(UI::Item::Description.new) { "They get an email with the event details." } %>
+    <% end %>
+    <%= render(UI::Item::Actions.new) do %>
+      <%= render(UI::Button.new(size: :sm, variant: :outline)) { "Deny" } %>
+      <%= render(UI::Button.new(size: :sm)) { "Approve" } %>
+    <% end %>
+  <% end %>
+</div>

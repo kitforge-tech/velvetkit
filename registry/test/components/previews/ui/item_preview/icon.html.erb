@@ -1,0 +1,10 @@
+<div class="max-w-md">
+  <%= render(UI::Item.new(variant: :outline)) do %>
+    <%= render(UI::Item::Media.new(variant: :icon)) { render(UI::Icon.new(name: "circle-alert")) } %>
+    <%= render(UI::Item::Content.new) do %>
+      <%= render(UI::Item::Title.new) { "Security alert" } %>
+      <%= render(UI::Item::Description.new) { "New login detected from an unknown device." } %>
+    <% end %>
+    <%= render(UI::Item::Actions.new) { render(UI::Button.new(size: :sm, variant: :outline)) { "Review" } } %>
+  <% end %>
+</div>
