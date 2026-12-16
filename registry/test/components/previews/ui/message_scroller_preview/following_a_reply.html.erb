@@ -1,0 +1,31 @@
+<%# Press Stream a reply. While you stay at the end, the list follows. Scroll up and it stops. Press the arrow to follow again. %>
+<div class="flex max-w-xl flex-col gap-3">
+  <%= render(UI::MessageScroller.new(class: "h-64 rounded-xl border")) do |scroller| %>
+    <%= render(UI::MessageScroller::Content.new(id: "reply-log")) do %>
+      <%= render(UI::Message.new) do |message| %>
+        <% message.with_content do %>
+          <p class="text-sm leading-relaxed" id="reply-text">Ask for a reply, then scroll up while it arrives.</p>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% scroller.with_button %>
+  <% end %>
+  <div>
+    <%= render(UI::Button.new(variant: :outline, size: :sm, id: "stream-reply")) { "Stream a reply" } %>
+  </div>
+</div>
+<script>
+  document.getElementById("stream-reply").addEventListener("click", function () {
+    var log = document.getElementById("reply-log");
+    var p = document.createElement("p");
+    p.className = "text-sm leading-relaxed";
+    log.appendChild(p);
+    log.setAttribute("aria-busy", "true");
+    var words = "The registry holds every component and the tests for it. Each one is plain Ruby and a template that you own after you add it. ".repeat(6).split(" ");
+    var i = 0;
+    var timer = setInterval(function () {
+      p.textContent += words[i++] + " ";
+      if (i >= words.length) { clearInterval(timer); log.removeAttribute("aria-busy"); }
+    }, 60);
+  });
+</script>

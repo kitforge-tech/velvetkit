@@ -168,3 +168,6 @@ application.register("ui--table-position", UI__TablePositionController)
 
 import UI__PromptInputController from "./ui/prompt_input_controller"
 application.register("ui--prompt-input", UI__PromptInputController)
+
+import UI__MessageScrollerController from "./ui/message_scroller_controller"
+application.register("ui--message-scroller", UI__MessageScrollerController)

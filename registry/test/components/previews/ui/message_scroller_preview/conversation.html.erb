@@ -1,0 +1,21 @@
+<% count = local_assigns.fetch(:count, 12) %>
+<%= render(UI::MessageScroller.new(class: "h-80 max-w-xl rounded-xl border")) do |scroller| %>
+  <%= render(UI::MessageScroller::Content.new) do %>
+    <% count.times do |i| %>
+      <% if i.even? %>
+        <%= render(UI::Message.new(align: :end)) do |message| %>
+          <% message.with_content do %>
+            <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Question #{i / 2 + 1}: how many volunteers signed up?" } } %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render(UI::Message.new) do |message| %>
+          <% message.with_content do %>
+            <p class="text-sm leading-relaxed">Answer <%= i / 2 + 1 %>: 42 volunteers have signed up so far.</p>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% scroller.with_button %>
+<% end %>
