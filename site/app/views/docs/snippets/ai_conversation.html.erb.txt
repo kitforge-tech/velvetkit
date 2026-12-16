@@ -1,5 +1,5 @@
 <%= render(UI::Message.new(align: :end)) do |message| %>
-  <% message.with_avatar(fallback: "You", alt: "You") %>
+  <% message.with_avatar(fallback: "Me", alt: "You") %>
   <% message.with_content do %>
     <%= render(UI::Bubble.new(variant: :muted, align: :end)) do |bubble| %>
       <% bubble.with_content { "When does Spring Camp start?" } %>
@@ -13,7 +13,7 @@
     <p class="text-sm leading-relaxed">Spring Camp starts on 14 March and runs for three days. 42 volunteers have signed up so far.</p>
     <% content.with_footer do %>
       <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Copy" })) { render(UI::Icon.new(name: :copy, size: :sm)) } %>
-      <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Retry" })) { render(UI::Icon.new(name: :rotate_cw, size: :sm)) } %>
+      <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Retry" })) { render(UI::Icon.new(name: "rotate-cw", size: :sm)) } %>
     <% end %>
   <% end %>
 <% end %>

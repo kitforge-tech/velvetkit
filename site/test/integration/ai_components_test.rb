@@ -29,6 +29,7 @@ class AiComponentsTest < ActionDispatch::IntegrationTest
     assert_select "[data-slot=message]", minimum: 2
     assert_select "[data-slot=bubble]", minimum: 1
     assert_select "[data-slot=message-footer] button[aria-label=Copy]"
+    assert_select "[data-icon-missing]", count: 0
   end
 
   test "the sidebar has an AI components section, and the general list leaves those out" do
