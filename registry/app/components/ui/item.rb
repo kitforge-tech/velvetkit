@@ -12,14 +12,13 @@
 #     <%= render(UI::Item::Actions.new) { render(UI::Button.new(size: :sm)) { "Edit" } } %>
 #   <% end %>
 #
-# `variant:` is `:default` (no frame), `:outline` (a border) or `:muted` (a
-# tint); `size:` is `:default`, `:sm` or `:xs`. A row that goes somewhere takes
+# `variant:` is `:default` (no frame) or `:outline` (a border); `size:` is
+# `:default` or `:sm`. A row that goes somewhere takes
 # `href:` and becomes a link, with the hover and focus states of one; `tag:`
-# sets any other element. Group rows with UI::Item::Group, and put a header or
-# footer across the top or bottom of a row with UI::Item::Header and Footer.
+# sets any other element.
 class UI::Item < UI::Base
-  VARIANTS = %i[default outline muted].freeze
-  SIZES = %i[default sm xs].freeze
+  VARIANTS = %i[default outline].freeze
+  SIZES = %i[default sm].freeze
 
   variants(
     base: "group/item flex w-full min-w-0 flex-wrap items-center rounded-md border border-transparent " \
@@ -27,13 +26,11 @@ class UI::Item < UI::Base
     variants: {
       variant: {
         default: "",
-        outline: "border-border",
-        muted:   "bg-muted/50"
+        outline: "border-border"
       },
       size: {
         default: "gap-4 p-4",
-        sm:      "gap-2.5 px-4 py-3",
-        xs:      "gap-2 px-3 py-2"
+        sm:      "gap-2.5 px-4 py-3"
       }
     },
     defaults: { variant: :default, size: :default }

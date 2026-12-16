@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-4 max-w-md">
-  <% { default: "Default", outline: "Outline", muted: "Muted" }.each do |variant, name| %>
+  <% { default: "Default", outline: "Outline" }.each do |variant, name| %>
     <%= render(UI::Item.new(variant: variant)) do %>
       <%= render(UI::Item::Content.new) do %>
         <%= render(UI::Item::Title.new) { "#{name} item" } %>

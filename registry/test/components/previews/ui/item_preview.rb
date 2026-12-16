@@ -2,8 +2,8 @@
 
 class UI::ItemPreview < ViewComponent::Preview
   # @label Playground
-  # @param variant select { choices: [default, outline, muted] }
-  # @param size select { choices: [default, sm, xs] }
+  # @param variant select { choices: [default, outline] }
+  # @param size select { choices: [default, sm] }
   # @param title text
   # @param description text
   def playground(variant: :outline, size: :default, title: "Domain", description: "Where your site is served from.")
@@ -29,12 +29,6 @@ class UI::ItemPreview < ViewComponent::Preview
 
   # @label Avatar
   def avatar; render_with_template; end
-
-  # @label Group
-  def group; render_with_template; end
-
-  # @label Header and Footer
-  def header_and_footer; render_with_template; end
 
   # @label Link
   def link; render_with_template; end

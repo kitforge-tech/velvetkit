@@ -20,8 +20,6 @@ class UI::ItemTest < ViewComponent::TestCase
   def test_variants
     render_inline(UI::Item.new(variant: :outline)) { "x" }
     assert_includes page.find("[data-slot='item']")[:class].split, "border-border"
-    render_inline(UI::Item.new(variant: :muted)) { "x" }
-    assert_includes page.find("[data-slot='item']")[:class].split, "bg-muted/50"
   end
 
   def test_sizes
@@ -29,8 +27,6 @@ class UI::ItemTest < ViewComponent::TestCase
     classes = page.find("[data-slot='item']")[:class].split
     assert_includes classes, "py-3"
     assert_equal "sm", page.find("[data-slot='item']")["data-size"]
-    render_inline(UI::Item.new(size: :xs)) { "x" }
-    assert_includes page.find("[data-slot='item']")[:class].split, "py-2"
   end
 
   def test_unknown_variant_and_size_fall_back_to_the_defaults

@@ -1,18 +1,16 @@
 # frozen_string_literal: true
 
 # The icon or picture at the start of a row. `variant: :icon` puts an icon in a
-# small framed square, `:image` crops a picture, and `:default` leaves the
-# media as it is, for an avatar.
+# small framed square, and `:default` leaves the media as it is, for an avatar.
 class UI::Item::Media < UI::Base
-  VARIANTS = %i[default icon image].freeze
+  VARIANTS = %i[default icon].freeze
 
   variants(
     base: "flex shrink-0 items-center justify-center gap-2 [&_svg]:pointer-events-none",
     variants: {
       variant: {
         default: "",
-        icon:    "size-8 rounded-sm border bg-muted [&_svg:not([class*='size-'])]:size-4",
-        image:   "size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover"
+        icon:    "size-8 rounded-sm border bg-muted [&_svg:not([class*='size-'])]:size-4"
       }
     },
     defaults: { variant: :default }

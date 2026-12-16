@@ -22,13 +22,6 @@ class UI::Item::MediaTest < ViewComponent::TestCase
     assert_includes classes, "bg-muted"
   end
 
-  def test_image_variant_crops_a_picture
-    render_inline(UI::Item::Media.new(variant: :image)) { "x" }
-    classes = page.find("[data-slot='item-media']")[:class].split
-    assert_includes classes, "size-10"
-    assert_includes classes, "overflow-hidden"
-  end
-
   def test_unknown_variant_falls_back_to_default
     render_inline(UI::Item::Media.new(variant: :huge)) { "x" }
     assert_equal "default", page.find("[data-slot='item-media']")["data-variant"]
