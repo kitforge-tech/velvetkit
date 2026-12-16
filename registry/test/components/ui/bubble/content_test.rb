@@ -1,0 +1,53 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class UI::Bubble::ContentTest < ViewComponent::TestCase
+  def setup_fixtures(*); end
+  def teardown_fixtures(*); end
+
+  def test_renders_a_div_by_default
+    render_inline(UI::Bubble::Content.new) { "Hello" }
+    node = page.find("[data-slot='bubble-content']")
+    assert_equal "div", node.tag_name
+    assert_equal "Hello", node.text
+  end
+
+  def test_colours_come_from_the_bubble_variant
+    render_inline(UI::Bubble::Content.new) { "x" }
+    classes = page.find("[data-slot='bubble-content']")[:class].split
+    assert_includes classes, "group-data-[variant=muted]/bubble:bg-muted"
+    assert_includes classes, "group-data-[variant=destructive]/bubble:text-destructive"
+    assert_includes classes, "rounded-2xl"
+  end
+
+  def test_a_div_has_no_focus_ring
+    render_inline(UI::Bubble::Content.new) { "x" }
+    classes = page.find("[data-slot='bubble-content']")[:class].split
+    refute_includes classes, "focus:ring-2"
+    refute_includes classes, "cursor-pointer"
+  end
+
+  def test_button_tag_is_a_real_button_with_the_focus_ring
+    render_inline(UI::Bubble::Content.new(tag: :button)) { "Click here" }
+    node = page.find("button[data-slot='bubble-content']")
+    assert_equal "button", node[:type]
+    assert_includes node[:class].split, "focus:ring-2"
+    assert_includes node[:class].split, "cursor-pointer"
+  end
+
+  def test_href_makes_a_link
+    render_inline(UI::Bubble::Content.new(href: "/events/1")) { "Spring Camp" }
+    node = page.find("a[data-slot='bubble-content']")
+    assert_equal "/events/1", node[:href]
+    assert_includes node[:class].split, "focus:ring-2"
+  end
+
+  def test_class_and_attribute_passthrough
+    render_inline(UI::Bubble::Content.new(class: "px-6", aria: { label: "Reply" })) { "x" }
+    node = page.find("[data-slot='bubble-content']")
+    assert_includes node[:class].split, "px-6"
+    refute_includes node[:class].split, "px-3.5"
+    assert_equal "Reply", node["aria-label"]
+  end
+end

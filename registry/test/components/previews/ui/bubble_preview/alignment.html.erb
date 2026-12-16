@@ -1,0 +1,4 @@
+<div class="flex flex-col gap-3 max-w-lg">
+  <%= render(UI::Bubble.new(variant: :secondary)) { |bubble| bubble.with_content { "Start: the default, at the start of the row." } } %>
+  <%= render(UI::Bubble.new(variant: :default, align: :end)) { |bubble| bubble.with_content { "End: at the end of the row, and mirrored in right-to-left text." } } %>
+</div>

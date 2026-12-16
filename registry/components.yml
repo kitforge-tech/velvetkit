@@ -36,6 +36,8 @@ components:
     description: The base class every component inherits — variants and class merging.
   breadcrumb:
     description: The path to the current page, collapsing long trails.
+  bubble:
+    description: The surface of a chat message, in solid, quiet or bare styles, with reactions and grouping.
   button:
     description: Buttons in every variant and size, with icons and a loading state.
   button_to:

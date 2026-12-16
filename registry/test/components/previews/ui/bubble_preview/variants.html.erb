@@ -1,0 +1,8 @@
+<div class="flex flex-col gap-3 max-w-lg">
+  <% { default: "Default: solid, for the person typing.", secondary: "Secondary: a neutral conversation bubble.",
+       muted: "Muted: lower emphasis.", tinted: "Tinted: a subtle primary tint.", outline: "Outline: a bordered bubble.",
+       ghost: "Ghost: no frame, for the agent's text and rich content.",
+       destructive: "Destructive: this message failed to send." }.each do |variant, text| %>
+    <%= render(UI::Bubble.new(variant: variant)) { |bubble| bubble.with_content { text } } %>
+  <% end %>
+</div>
