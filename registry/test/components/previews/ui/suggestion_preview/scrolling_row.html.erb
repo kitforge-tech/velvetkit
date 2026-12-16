@@ -1,0 +1,8 @@
+<%# The row scrolls sideways when the suggestions do not fit. %>
+<div class="max-w-xs">
+  <%= render(UI::Suggestion::List.new) do %>
+    <% ["Summarise this page", "List what is overdue", "Who signed up this week?", "Draft a thank-you note"].each do |text| %>
+      <%= render(UI::Suggestion.new(suggestion: text, type: :button)) %>
+    <% end %>
+  <% end %>
+</div>
