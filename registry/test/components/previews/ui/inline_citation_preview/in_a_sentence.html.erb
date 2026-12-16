@@ -1,0 +1,9 @@
+<%# Write the sentence in a div: the card holds block markup, which a browser drops from a p. %>
+<div class="max-w-md text-sm leading-relaxed">
+  Spring Camp starts on 14 March and runs for three days
+  <%= render(UI::InlineCitation.new(url: "https://www.example.org/spring-camp", title: "Spring Camp 2027",
+                                    description: "Dates, places and how to sign up.")) %>.
+  Forty-two volunteers have signed up so far
+  <%= render(UI::InlineCitation.new(url: "https://volunteers.example.com/reports/march", title: "Volunteer report, March",
+                                    description: "Sign-ups by programme.")) %><%= render(UI::InlineCitation.new(url: "https://docs.example.net/handbook", title: "Volunteer handbook")) %>.
+</div>
