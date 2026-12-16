@@ -1,0 +1,19 @@
+<%= render(UI::Trace.new(class: "max-w-md")) do %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "search")) %>
+    <%= render(UI::Trace::Title.new) { "Searched for the settings form" } %>
+    <%= render(UI::Trace::Description.new) { "3 results" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "file-text")) %>
+    <%= render(UI::Trace::Title.new) { "Read app/views/settings/show.html.erb" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new(status: :running)) do %>
+    <%= render(UI::Trace::Icon.new) { render(UI::Spinner.new(size: :sm)) } %>
+    <%= render(UI::Trace::Title.new) { "Editing app/views/settings/show.html.erb" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new(status: :pending)) do %>
+    <%= render(UI::Trace::Icon.new(name: "circle-check")) %>
+    <%= render(UI::Trace::Title.new) { "Run the settings tests" } %>
+  <% end %>
+<% end %>

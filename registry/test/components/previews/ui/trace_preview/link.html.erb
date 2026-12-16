@@ -1,0 +1,8 @@
+<%= render(UI::Trace.new(class: "max-w-md")) do %>
+  <a href="#install-astro">
+    <%= render(UI::Trace::Line.new) do %>
+      <%= render(UI::Trace::Title.new) { "Install Astro" } %>
+      <%= render(UI::Trace::Icon.new(name: "chevron-right")) %>
+    <% end %>
+  </a>
+<% end %>

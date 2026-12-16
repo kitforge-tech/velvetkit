@@ -1,0 +1,18 @@
+<%= render(UI::Trace.new(class: "max-w-md")) do %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "circle-check")) %>
+    <%= render(UI::Trace::Title.new) { "Ran pnpm install" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new(status: :running)) do %>
+    <%= render(UI::Trace::Icon.new) { render(UI::Spinner.new(size: :sm)) } %>
+    <%= render(UI::Trace::Title.new) { "Running pnpm build" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new(status: :error)) do %>
+    <%= render(UI::Trace::Icon.new(name: "circle-alert")) %>
+    <%= render(UI::Trace::Title.new) { "Failed to run pnpm lint" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new(status: :pending)) do %>
+    <%= render(UI::Trace::Icon.new(name: "circle-check")) %>
+    <%= render(UI::Trace::Title.new) { "Run pnpm test" } %>
+  <% end %>
+<% end %>

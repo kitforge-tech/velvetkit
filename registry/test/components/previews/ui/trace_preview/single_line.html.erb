@@ -1,0 +1,6 @@
+<%= render(UI::Trace.new) do %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "search")) %>
+    <%= render(UI::Trace::Title.new) { "Searched for minimumReleaseAge" } %>
+  <% end %>
+<% end %>

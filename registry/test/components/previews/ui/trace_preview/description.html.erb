@@ -1,0 +1,12 @@
+<%= render(UI::Trace.new(class: "max-w-md")) do %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "pencil")) %>
+    <%= render(UI::Trace::Title.new) { "Edited components/settings/notification-preferences-form.tsx" } %>
+    <%= render(UI::Trace::Description.new) { "+48 -12" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "search")) %>
+    <%= render(UI::Trace::Title.new) { "Searched for useChat" } %>
+    <%= render(UI::Trace::Description.new) { "8 results" } %>
+  <% end %>
+<% end %>
