@@ -41,7 +41,11 @@
 
   <section class="space-y-6">
     <h2 id="components" class="text-2xl font-semibold tracking-tight">Components</h2>
-    <p class="text-muted-foreground"><%= AiComponents.available.size %> of <%= AiComponents.all.size %> are available. The rest are planned, in the order we expect to build them. Each one is built when a real feature in an app needs it.</p>
+    <% if AiComponents.available.size == AiComponents.all.size %>
+      <p class="text-muted-foreground">All <%= AiComponents.all.size %> are available. Where a name says "Built with", it is a recipe of parts the kit already has, with an example on that part's page. It becomes a component of its own when a real feature in an app needs more than the recipe.</p>
+    <% else %>
+      <p class="text-muted-foreground"><%= AiComponents.available.size %> of <%= AiComponents.all.size %> are available. The rest are planned, in the order we expect to build them. Each one is built when a real feature in an app needs it.</p>
+    <% end %>
     <% AiComponents.grouped.each do |group, entries| %>
       <div class="space-y-3">
         <h3 class="font-medium"><%= group %></h3>

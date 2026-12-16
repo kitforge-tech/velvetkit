@@ -1,0 +1,19 @@
+<%# Agent picker: choose an agent by its name and a line about it. A menu whose items have two lines. %>
+<div class="p-8">
+  <%= render(UI::Menu.new) do |menu| %>
+    <% menu.with_trigger(variant: :outline) do %>
+      Research agent <%= render(UI::Icon.new(name: "chevron-down", size: :sm)) %>
+    <% end %>
+    <% menu.with_content(class: "w-72") do |content| %>
+      <% content.with_label("Agent") %>
+      <% [["Research agent", "Finds and compares sources."], ["Writing agent", "Drafts and edits text."], ["Data agent", "Reads your tables and answers questions."]].each do |name, line| %>
+        <% content.with_item do %>
+          <span class="flex flex-col items-start">
+            <span class="font-medium"><%= name %></span>
+            <span class="text-xs text-muted-foreground"><%= line %></span>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -20,8 +20,12 @@ class AiComponentsTest < ActionDispatch::IntegrationTest
       assert_select "li", text: /#{Regexp.escape(entry.title)}.*Available/m
     end
     planned = AiComponents.all.reject(&:available?).first
-    assert_select "li", text: /#{Regexp.escape(planned.title)}.*Planned/m
-    assert_select "li a", text: planned.title, count: 0
+    if planned
+      assert_select "li", text: /#{Regexp.escape(planned.title)}.*Planned/m
+      assert_select "li a", text: planned.title, count: 0
+    else
+      assert_select "li", text: /Planned/, count: 0
+    end
   end
 
   test "a pattern built from another component links to that component's page, at its example" do
@@ -33,6 +37,15 @@ class AiComponentsTest < ActionDispatch::IntegrationTest
     assert_select "li a[href=?]", component_path("item"), text: "Item"
     get component_path("item")
     assert_select "##{confirmation.anchor}"
+  end
+
+  test "every pattern has an example on the page of the component it is built with" do
+    AiComponents.all.select(&:recipe?).each do |entry|
+      get component_path(entry.component_name)
+      assert_response :success
+      assert_select "##{entry.anchor}", 1, "#{entry.title} has no example on the #{entry.component_name} page"
+      assert_select "[data-icon-missing]", count: 0
+    end
   end
 
   test "the guide shows a live conversation and its code" do

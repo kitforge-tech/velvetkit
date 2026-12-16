@@ -62,4 +62,7 @@ class UI::ButtonPreview < ViewComponent::Preview
   def disabled
     render_with_template
   end
+
+  # @label Inline action
+  def inline_action; render_with_template; end
 end

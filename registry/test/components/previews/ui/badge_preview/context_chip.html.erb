@@ -1,0 +1,10 @@
+<%# Context chip: what the assistant can see on this page. A badge with an icon, a name and a button that takes it away. %>
+<div class="flex flex-wrap items-center gap-2" role="group" aria-label="What the assistant can see">
+  <% ["Spring Camp", "42 volunteers"].each do |name| %>
+    <%= render(UI::Badge.new(variant: :secondary, size: :lg, class: "gap-1.5 pe-1")) do |badge| %>
+      <% badge.with_leading_icon(name: "file-text") %>
+      <%= name %>
+      <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, class: "size-5 rounded-full", aria: { label: "Remove #{name} from what the assistant can see" })) { render(UI::Icon.new(name: "x", size: :xs)) } %>
+    <% end %>
+  <% end %>
+</div>
