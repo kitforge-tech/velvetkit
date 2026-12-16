@@ -1,12 +1,10 @@
 <div class="flex flex-col gap-5 max-w-xl">
   <%= render(UI::Message.new(align: :end)) do |message| %>
-    <% message.with_avatar(fallback: "Me", alt: "You") %>
     <% message.with_content do %>
       <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "When does Spring Camp start?" } } %>
     <% end %>
   <% end %>
   <%= render(UI::Message.new) do |message| %>
-    <% message.with_avatar(fallback: "AI", alt: "Assistant", color: :primary) %>
     <% message.with_content do %>
       <p class="text-sm leading-relaxed">Spring Camp starts on 14 March and runs for three days. 42 volunteers have signed up so far.</p>
     <% end %>
