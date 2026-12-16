@@ -98,6 +98,8 @@ components:
     description: A link styled as text or as a button.
   menu:
     description: A dropdown menu with keyboard navigation.
+  message:
+    description: One turn in a chat, the person's message or the agent's reply with its actions underneath.
   money_input:
     description: An amount of money, grouped as it's typed with its currency sign, posting the plain number.
   navigation_menu:

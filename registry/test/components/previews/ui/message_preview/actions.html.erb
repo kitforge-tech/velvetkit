@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-5 max-w-xl">
+  <%= render(UI::Message.new(align: :end)) do |message| %>
+    <% message.with_content do |content| %>
+      <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Show me the volunteers for Spring Camp." } } %>
+      <% content.with_footer do %>
+        <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Edit" })) { render(UI::Icon.new(name: :pencil, size: :sm)) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render(UI::Message.new) do |message| %>
+    <% message.with_content do |content| %>
+      <p class="text-sm leading-relaxed">There are 42 volunteers. 30 have returned their consent form.</p>
+      <% content.with_footer do %>
+        <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Copy" })) { render(UI::Icon.new(name: :copy, size: :sm)) } %>
+        <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Retry" })) { render(UI::Icon.new(name: :rotate_cw, size: :sm)) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,8 @@
+<div class="max-w-xl">
+  <%= render(UI::Message.new(align: :end)) do |message| %>
+    <% message.with_content do |content| %>
+      <%= render(UI::Bubble.new(variant: :destructive, align: :end)) { |bubble| bubble.with_content { "Not sent. Show me the volunteers for Spring Camp." } } %>
+      <% content.with_footer { "Check your connection and try again." } %>
+    <% end %>
+  <% end %>
+</div>
