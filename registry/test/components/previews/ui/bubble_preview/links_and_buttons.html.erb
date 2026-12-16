@@ -1,0 +1,8 @@
+<div class="flex flex-col gap-3 max-w-lg">
+  <%= render(UI::Bubble.new(variant: :muted)) do %>
+    <%= render(UI::Bubble::Content.new(tag: :button)) { "A button bubble: press it" } %>
+  <% end %>
+  <%= render(UI::Bubble.new(variant: :outline)) do %>
+    <%= render(UI::Bubble::Content.new(href: "#")) { "A link bubble: Spring Camp" } %>
+  <% end %>
+</div>

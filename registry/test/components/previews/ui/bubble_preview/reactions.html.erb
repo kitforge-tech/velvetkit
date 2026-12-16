@@ -1,0 +1,10 @@
+<div class="flex flex-col gap-8 max-w-lg py-4">
+  <%= render(UI::Bubble.new(variant: :secondary)) do |bubble| %>
+    <% bubble.with_content { "Reactions overlap the bottom edge, at the end." } %>
+    <% bubble.with_reactions(label: "2 thumbs up") { "👍 2" } %>
+  <% end %>
+  <%= render(UI::Bubble.new(variant: :muted)) do |bubble| %>
+    <% bubble.with_content { "Or the top edge, at the start." } %>
+    <% bubble.with_reactions(side: :top, align: :start, label: "1 heart") { "❤️" } %>
+  <% end %>
+</div>

@@ -1,0 +1,7 @@
+<div class="max-w-lg">
+  <%= render(UI::Bubble::Group.new) do %>
+    <%= render(UI::Bubble.new(variant: :secondary)) { |bubble| bubble.with_content { "I found three events this month." } } %>
+    <%= render(UI::Bubble.new(variant: :secondary)) { |bubble| bubble.with_content { "Spring Camp is the largest." } } %>
+    <%= render(UI::Bubble.new(variant: :secondary)) { |bubble| bubble.with_content { "Do you want the volunteer list?" } } %>
+  <% end %>
+</div>
