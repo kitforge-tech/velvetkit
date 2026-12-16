@@ -1,0 +1,4 @@
+<%= render(UI::PromptInput.new(url: "#", class: "max-w-xl", onsubmit: "event.preventDefault()")) do |input| %>
+  <% input.with_submit %>
+  <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask the agent")) %>
+<% end %>

@@ -24,7 +24,7 @@ class AiComponents
   ENTRIES = [
     Entry.new("bubble", "Bubble", "The surface of one message, with reactions and grouping.", "Chat"),
     Entry.new("message", "Message", "One turn: the person's message, or the agent's reply with its actions.", "Chat"),
-    Entry.new("prompt_input", "Prompt Input", "A message field that grows, with attachments and a send and stop button.", "Chat"),
+    Entry.new("prompt_input", "Prompt Input", "A message field that grows, with a send button that becomes Stop while the agent works.", "Chat"),
     Entry.new("message_scroller", "Message Scroller", "Follows the reply as it streams, and stops when the reader scrolls away.", "Chat"),
     Entry.new("suggestion", "Suggestion", "A short prompt to send in one click.", "Chat"),
     Entry.new("marker", "Marker", "A status line or a date between messages.", "Chat"),

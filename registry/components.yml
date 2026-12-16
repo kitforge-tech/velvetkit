@@ -117,6 +117,8 @@ components:
     description: A password field with a show/hide toggle.
   popover:
     description: Floating content anchored to a trigger.
+  prompt_input:
+    description: The box where a person types a message to an agent, with a text box that grows, a row of tools and a send button that becomes Stop.
   progress:
     description: A bar showing how far along a task is, or that it's still going.
   radio_group:

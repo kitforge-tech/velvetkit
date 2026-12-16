@@ -15,3 +15,8 @@
     <% end %>
   <% end %>
 <% end %>
+
+<%= render(UI::PromptInput.new(url: "#", onsubmit: "event.preventDefault()")) do |input| %>
+  <% input.with_submit %>
+  <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask about Spring Camp")) %>
+<% end %>

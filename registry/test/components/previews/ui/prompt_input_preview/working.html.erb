@@ -1,0 +1,5 @@
+<%# The agent is replying: the send button is Stop. Click it to see the stop event in the console. %>
+<%= render(UI::PromptInput.new(url: "#", status: "streaming", class: "max-w-xl", onsubmit: "event.preventDefault()")) do |input| %>
+  <% input.with_submit %>
+  <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask the agent", value: "Summarise the volunteer sign-ups")) %>
+<% end %>

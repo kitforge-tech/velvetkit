@@ -1,0 +1,1 @@
+<%= form_with(**form_options) do %><%= content %><div class="flex items-center justify-between gap-2 px-2 pb-2" data-slot="prompt-input-footer"><div class="flex min-w-0 items-center"><%= tools if tools? %></div><%= submit if submit? %></div><% end %>
