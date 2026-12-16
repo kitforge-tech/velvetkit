@@ -1,0 +1,8 @@
+<%# value: copies the command without its $ prompt. %>
+<%= render(UI::CodeBlock.new(class: "max-w-xl")) do %>
+  <%= render(UI::CodeBlock::Header.new) do %>
+    <%= render(UI::CodeBlock::Title.new) { "Terminal" } %>
+    <%= render(UI::CodeBlock::Actions.new) { render(UI::CodeBlock::CopyButton.new(value: "bin/rails server")) } %>
+  <% end %>
+  <%= render(UI::CodeBlock::Content.new(focusable: false)) { "$ bin/rails server" } %>
+<% end %>

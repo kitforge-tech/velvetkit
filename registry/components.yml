@@ -52,6 +52,8 @@ components:
     description: Line and bar charts, with a legend, tooltips and the numbers as a table, on Chart.js.
   checkbox:
     description: A checkbox with label, standalone or bound to a form builder.
+  code_block:
+    description: A block of code with a title and a copy button.
   collapsible:
     description: A section that opens and closes under its trigger, like a branch of a nav tree.
   command:

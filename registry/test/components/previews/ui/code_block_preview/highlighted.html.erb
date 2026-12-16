@@ -1,0 +1,10 @@
+<%# The kit has no highlighter. Pass the HTML your own one makes (Rouge, for example) as html_safe text. The colours below are classes written by hand to show it. %>
+<%= render(UI::CodeBlock.new(class: "max-w-xl")) do %>
+  <%= render(UI::CodeBlock::Header.new) do %>
+    <%= render(UI::CodeBlock::Title.new) { "volunteer.rb" } %>
+    <%= render(UI::CodeBlock::Actions.new) { render(UI::CodeBlock::CopyButton.new) } %>
+  <% end %>
+  <%= render(UI::CodeBlock::Content.new(language: "ruby")) do %><span class="text-fuchsia-600 dark:text-fuchsia-400">class</span> <span class="text-sky-700 dark:text-sky-300">Volunteer</span> &lt; <span class="text-sky-700 dark:text-sky-300">ApplicationRecord</span>
+  <span class="text-fuchsia-600 dark:text-fuchsia-400">validates</span> <span class="text-emerald-700 dark:text-emerald-300">:name</span>, <span class="text-emerald-700 dark:text-emerald-300">presence:</span> <span class="text-orange-600">true</span>
+<span class="text-fuchsia-600 dark:text-fuchsia-400">end</span><% end %>
+<% end %>
