@@ -1,0 +1,80 @@
+<% content_for :title, "AI components" %>
+
+<article class="max-w-4xl space-y-12">
+  <header class="space-y-3">
+    <%= render(UI::Breadcrumb.new(size: :sm)) do |bc| %>
+      <% bc.with_item(href: docs_path, text: "Docs") %>
+      <% bc.with_item(href: doc_path("ai_components"), text: "AI components", current: true) %>
+    <% end %>
+    <h1 class="text-4xl font-bold tracking-tight">AI components</h1>
+    <p class="text-lg text-muted-foreground">The parts of an assistant that lives inside your app, like a chat panel that knows the page you are on. They show a conversation. They do not talk to a model.</p>
+  </header>
+
+  <section class="space-y-4">
+    <h2 id="what-they-are" class="text-2xl font-semibold tracking-tight">What they are</h2>
+    <ul class="space-y-2 text-sm">
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Server-rendered ViewComponents, added with <code class="font-mono">velvetkit:add</code> like the rest of the kit.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>UI only. They bring no model client and no message storage, so you can use any model.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Built to stream with Turbo Streams. The component list follows <a class="text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" href="https://ui.shadcn.com/docs/ai-elements" target="_blank" rel="noopener">shadcn's AI elements</a>, with the parts an assistant inside a whole app also needs.</span></li>
+    </ul>
+  </section>
+
+  <section class="space-y-4">
+    <h2 id="example" class="text-2xl font-semibold tracking-tight">A conversation</h2>
+    <p class="text-muted-foreground">A <a class="text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" href="<%= component_path("message") %>">Message</a> is one turn. The person's turn sits at the end and holds a <a class="text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" href="<%= component_path("bubble") %>">Bubble</a>. The agent's reply fills the row, with its actions under it.</p>
+    <%= render(UI::Tabs.new(default_value: "preview", size: :sm)) do |tabs| %>
+      <% tabs.with_list do |list| %>
+        <% list.with_trigger(value: "preview") do |trigger| %><% trigger.with_leading_icon(name: "eye") %>Preview<% end %>
+        <% list.with_trigger(value: "code") do |trigger| %><% trigger.with_leading_icon(name: "code") %>Code<% end %>
+      <% end %>
+      <% tabs.with_panel(value: "preview", class: "pt-3") do %>
+        <div data-outline-skip class="flex flex-col gap-5 rounded-xl border bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-6 sm:p-10">
+          <%= render inline: snippet("ai_conversation.html.erb") %>
+        </div>
+      <% end %>
+      <% tabs.with_panel(value: "code", class: "pt-3") do %>
+        <%= code_block(snippet("ai_conversation.html.erb"), label: "conversation.html.erb") %>
+      <% end %>
+    <% end %>
+    <p class="text-sm text-muted-foreground">Every variant and state is a <a class="text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" href="/lookbook/inspect/ui/message/conversation">Lookbook preview</a>.</p>
+  </section>
+
+  <section class="space-y-6">
+    <h2 id="components" class="text-2xl font-semibold tracking-tight">Components</h2>
+    <p class="text-muted-foreground"><%= AiComponents.available.size %> of <%= AiComponents.all.size %> are available. The rest are planned, in the order we expect to build them. Each one is built when a real feature in an app needs it.</p>
+    <% AiComponents.grouped.each do |group, entries| %>
+      <div class="space-y-3">
+        <h3 class="font-medium"><%= group %></h3>
+        <ul class="divide-y rounded-xl border">
+          <% entries.each do |entry| %>
+            <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
+              <div class="min-w-0 space-y-0.5">
+                <% if entry.available? %>
+                  <%= link_to entry.title, component_path(entry.name), class: "font-medium text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" %>
+                <% else %>
+                  <span class="font-medium"><%= entry.title %></span>
+                <% end %>
+                <p class="text-sm text-muted-foreground"><%= entry.job %></p>
+              </div>
+              <% if entry.available? %>
+                <%= render(UI::Badge.new(variant: :success)) { "Available" } %>
+              <% else %>
+                <%= render(UI::Badge.new(variant: :outline)) { "Planned" } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="space-y-4">
+    <h2 id="your-app" class="text-2xl font-semibold tracking-tight">What your app adds</h2>
+    <p class="text-muted-foreground">The components show a conversation. Your app decides what is in it:</p>
+    <ul class="space-y-2 text-sm">
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>The model, and the code that sends each chunk of a reply to the page.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>The tools the agent can call, and the record it gets as context.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>The permission check on every action. An agent must never do more than the person can.</span></li>
+    </ul>
+  </section>
+</article>

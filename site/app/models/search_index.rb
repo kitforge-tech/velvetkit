@@ -6,6 +6,7 @@ class SearchIndex
   GUIDES = {
     "getting_started" => [ "Install the gem, set it up and add your first component.", "install gemfile bundle generator setup add render requirements" ],
     "ai" => [ "Give coding agents the kit's context: llms.txt, docs/velvetkit.md and a Claude Code skill.", "ai agent claude cursor codex copilot llms prompt skill agents.md markdown" ],
+    "ai_components" => [ "The parts of an assistant inside your app: chat messages, bubbles and more, which of them are available, and a live conversation.", "ai components chat assistant message bubble prompt agent llm streaming copilot rovo" ],
     "namespacing" => [ "Put the components under any module, like Kit:: or Admin::.", "namespace module ui kit rename acronym inflection zeitwerk" ],
     "theming" => [ "Colour tokens, corner radius and dark mode: retheme every component from one file.", "theme tokens colour color primary radius dark mode css tailwind velvet" ],
     "icons" => [ "Choose Lucide, Tabler or Phosphor icons, and add your own as SVG files.", "icon icons svg lucide tabler phosphor library heroicons glyph" ],
