@@ -54,6 +54,7 @@ class LlmsController < ApplicationController
       - [Full reference](#{llms_full_url}): setup, the rules for building UI with the kit, and every component with examples, in one file
       - [Getting started](#{docs_url(format: :md)}): install the gem and add components
       - [Build with AI](#{doc_url("ai", format: :md)}): how agents get the kit's context in an app
+      - [AI components](#{doc_url("ai_components", format: :md)}): the parts of an assistant inside an app, and which of them are available
       - [Namespacing](#{doc_url("namespacing", format: :md)}): put the components under a module of your own
       - [Theming](#{doc_url("theming", format: :md)}): colour tokens, corner radius and dark mode
       - [Icons](#{doc_url("icons", format: :md)}): choose an icon library, and add your own
