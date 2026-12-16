@@ -1,0 +1,10 @@
+<div class="max-w-md">
+  <%= render(UI::Item.new(variant: :outline)) do %>
+    <%= render(UI::Item::Media.new) { render(UI::Avatar.new(size: :lg)) { |avatar| avatar.with_fallback { "SC" } } } %>
+    <%= render(UI::Item::Content.new) do %>
+      <%= render(UI::Item::Title.new) { "Spring Camp" } %>
+      <%= render(UI::Item::Description.new) { "42 volunteers signed up." } %>
+    <% end %>
+    <%= render(UI::Item::Actions.new) { render(UI::Button.new(size: :sm, variant: :outline)) { "Open" } } %>
+  <% end %>
+</div>

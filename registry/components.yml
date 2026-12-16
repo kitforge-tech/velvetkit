@@ -90,6 +90,8 @@ components:
     description: A text field with label, hint and error message, standalone or with a form builder.
   input_group:
     description: A text field with addons before or after it.
+  item:
+    description: A row with an icon or picture, a title and description, and actions, for lists of things.
   kbd:
     description: A keyboard key or shortcut, shown as each reader's computer labels it.
   label:

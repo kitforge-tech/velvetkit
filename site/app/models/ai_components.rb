@@ -4,10 +4,19 @@
 # elements, plus the parts an assistant inside a whole app needs that they
 # don't cover, under "Beyond the chat". See issue #41.
 class AiComponents
-  Entry = Data.define(:name, :title, :job, :group) do
-    def available? = ComponentDoc.names.include?(name)
+  # `built_with` names the component a pattern is made of, when it has no
+  # component of its own: Confirmation is an Item with two buttons, as in
+  # shadcn, so it is available once Item is, and its page is Item's.
+  Entry = Data.define(:name, :title, :job, :group, :built_with) do
+    def initialize(name:, title:, job:, group:, built_with: nil) = super
 
-    def component = ComponentDoc.find(name)
+    def recipe? = built_with.present?
+
+    def component_name = built_with || name
+
+    def available? = ComponentDoc.names.include?(component_name)
+
+    def anchor = (name.dasherize if recipe?)
   end
 
   GROUPS = [ "Chat", "Agent steps", "Content", "Beyond the chat" ].freeze
@@ -20,7 +29,7 @@ class AiComponents
     Entry.new("suggestion", "Suggestion", "A short prompt to send in one click.", "Chat"),
     Entry.new("marker", "Marker", "A status line or a date between messages.", "Chat"),
     Entry.new("trace", "Trace", "The steps an agent takes in a turn, running, done or failed.", "Agent steps"),
-    Entry.new("confirmation", "Confirmation", "Approve or deny an action before the agent runs it.", "Agent steps"),
+    Entry.new("confirmation", "Confirmation", "Approve or deny an action before the agent runs it.", "Agent steps", "item"),
     Entry.new("inline_citation", "Inline Citation", "A source in the sentence that opens on hover.", "Agent steps"),
     Entry.new("questionnaire", "Questionnaire", "The agent asks the person a structured question.", "Agent steps"),
     Entry.new("code_block", "Code Block", "Highlighted code with a copy button.", "Content"),
@@ -34,7 +43,8 @@ class AiComponents
 
   def self.available = ENTRIES.select(&:available?)
 
-  def self.available_names = available.map(&:name)
+  # Components of their own, which the sidebar's general list leaves out.
+  def self.component_names = available.reject(&:recipe?).map(&:name)
 
   def self.grouped = ENTRIES.group_by(&:group).slice(*GROUPS)
 end

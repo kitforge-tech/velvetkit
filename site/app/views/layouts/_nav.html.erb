@@ -16,7 +16,7 @@
     <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">AI components</p>
     <%= nav_link DocsController::PAGES["ai_components"], doc_path("ai_components") %>
     <% AiComponents.available.each do |entry| %>
-      <%= nav_link entry.title, component_path(entry.name), label: (new_label if new_in(entry.name)) %>
+      <%= nav_link entry.title, component_path(entry.component_name, anchor: entry.anchor), label: (new_label if new_in(entry.component_name)) %>
     <% end %>
   </div>
   <div class="space-y-0.5">
@@ -35,7 +35,7 @@
       <% end %>
     <% end %>
     <%# Chart has a section of its own, above. %>
-    <% ComponentDoc.all.reject { _1.form? || _1.name == "chart" || AiComponents.available_names.include?(_1.name) }.each do |component| %>
+    <% ComponentDoc.all.reject { _1.form? || _1.name == "chart" || AiComponents.component_names.include?(_1.name) }.each do |component| %>
       <%= nav_link component.title, component_path(component), label: (new_label if new_in(component.name)) %>
     <% end %>
   </div>
