@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class UI::InlineCitationTest < ViewComponent::TestCase
+  def setup_fixtures(*); end
+  def teardown_fixtures(*); end
+
+  def cite(**opts)
+    render_inline(UI::InlineCitation.new(url: "https://www.example.org/camp?x=1", **opts))
+  end
+
+  def test_the_chip_is_a_link_that_shows_the_site_name
+    cite(title: "Spring Camp")
+    link = page.find("a[data-slot='inline-citation']", visible: :all)
+    assert_equal "https://www.example.org/camp?x=1", link[:href]
+    assert_equal "_blank", link[:target]
+    assert_includes link[:rel], "noopener"
+    assert_includes link[:rel], "noreferrer"
+    assert_includes link.text(:all), "example.org"
+    refute_includes link.text(:all).sub("(opens in a new tab)", ""), "www."
+  end
+
+  def test_a_screen_reader_hears_that_it_opens_a_new_tab
+    cite
+    assert_includes page.find("a[data-slot='inline-citation'] .sr-only", visible: :all).text(:all), "opens in a new tab"
+  end
+
+  def test_the_card_has_title_description_quote_and_address
+    cite(title: "Spring Camp", description: "Dates and places.", quote: "Runs for three days.")
+    card = page.find("[data-slot='inline-citation-card']", visible: :all)
+    assert_includes card.text(:all), "Spring Camp"
+    assert_includes card.text(:all), "Dates and places."
+    assert card.has_css?("blockquote", visible: :all)
+    assert_includes card.text(:all), "https://www.example.org/camp?x=1"
+  end
+
+  def test_the_card_title_falls_back_to_the_site_name
+    cite
+    assert_equal "example.org", page.find("[data-slot='inline-citation-card'] p.font-medium", visible: :all).text(:all)
+  end
+
+  def test_no_quote_or_description_means_no_empty_blocks
+    cite(title: "T")
+    card = page.find("[data-slot='inline-citation-card']", visible: :all)
+    assert_not card.has_css?("blockquote", visible: :all)
+  end
+
+  def test_an_address_that_is_not_http_is_not_a_link
+    [ "javascript:alert(1)", "data:text/html,x", "ftp://example.org/a", "not a url", "//example.org/x" ].each do |bad|
+      render_inline(UI::InlineCitation.new(url: bad, title: "T"))
+      assert_no_selector "a[href]", visible: :all
+      assert page.has_css?("span[data-slot='inline-citation']", visible: :all), bad
+    end
+  end
+
+  def test_text_from_a_model_is_escaped
+    cite(title: "<script>x</script>", description: "<b>d</b>")
+    assert_no_selector "script", visible: :all
+    assert_no_selector "[data-slot='inline-citation-card'] b", visible: :all
+  end
+
+  def test_class_passes_to_the_chip
+    cite(class: "ms-2")
+    assert_includes page.find("a[data-slot='inline-citation']", visible: :all)[:class].split, "ms-2"
+  end
+end

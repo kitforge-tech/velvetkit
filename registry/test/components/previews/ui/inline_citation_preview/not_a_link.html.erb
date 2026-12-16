@@ -1,0 +1,5 @@
+<%# An address that is not http or https is drawn as plain text, never as a link. %>
+<div class="max-w-md text-sm leading-relaxed">
+  This source has an address that is not safe to open
+  <%= render(UI::InlineCitation.new(url: "javascript:alert(1)", title: "Unsafe source")) %>.
+</div>
