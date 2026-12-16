@@ -1,0 +1,16 @@
+<div class="flex max-w-md flex-col gap-4">
+  <%= render(UI::CodeBlock.new) do %>
+    <%= render(UI::CodeBlock::Header.new) do %>
+      <%= render(UI::CodeBlock::Title.new) { "Scrolls sideways" } %>
+      <%= render(UI::CodeBlock::Actions.new) { render(UI::CodeBlock::CopyButton.new) } %>
+    <% end %>
+    <%= render(UI::CodeBlock::Content.new) { "curl --request POST https://api.example.org/v1/camps/spring-2027/volunteers --header 'Content-Type: application/json'" } %>
+  <% end %>
+  <%= render(UI::CodeBlock.new) do %>
+    <%= render(UI::CodeBlock::Header.new) do %>
+      <%= render(UI::CodeBlock::Title.new) { "Wraps" } %>
+      <%= render(UI::CodeBlock::Actions.new) { render(UI::CodeBlock::CopyButton.new) } %>
+    <% end %>
+    <%= render(UI::CodeBlock::Content.new(wrap: true)) { "curl --request POST https://api.example.org/v1/camps/spring-2027/volunteers --header 'Content-Type: application/json'" } %>
+  <% end %>
+</div>

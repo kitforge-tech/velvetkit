@@ -1,0 +1,12 @@
+<%= render(UI::CodeBlock.new(class: "max-w-xl")) do %>
+  <%= render(UI::CodeBlock::Header.new) do %>
+    <%= render(UI::CodeBlock::Title.new) do %>
+      <%= render(UI::Icon.new(name: "file-text", size: :xs)) %>app/models/volunteer.rb
+    <% end %>
+    <%= render(UI::CodeBlock::Actions.new) { render(UI::CodeBlock::CopyButton.new) } %>
+  <% end %>
+  <%= render(UI::CodeBlock::Content.new(language: "ruby")) do %>class Volunteer < ApplicationRecord
+  belongs_to :camp
+  validates :name, presence: true
+end<% end %>
+<% end %>

@@ -100,6 +100,10 @@ en:
       count:
         one: '%{count} rating'
         other: '%{count} ratings'
+    code_block:
+      copy: 'Copy'
+      copied: 'Copied'
+      failed: "Couldn't copy"
     inline_citation:
       new_tab: '(opens in a new tab)'
     scroll_area:

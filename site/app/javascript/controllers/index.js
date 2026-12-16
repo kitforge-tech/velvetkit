@@ -171,3 +171,6 @@ application.register("ui--prompt-input", UI__PromptInputController)
 
 import UI__MessageScrollerController from "./ui/message_scroller_controller"
 application.register("ui--message-scroller", UI__MessageScrollerController)
+
+import UI__CodeBlockController from "./ui/code_block_controller"
+application.register("ui--code-block", UI__CodeBlockController)
