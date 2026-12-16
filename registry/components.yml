@@ -24,6 +24,8 @@ components:
     description: Sections that expand and collapse, one at a time or several.
   alert:
     description: A highlighted message, optionally dismissible.
+  attachment:
+    description: A file attached to a message, with its icon or picture, name, upload state and buttons.
   avatar:
     description: A person's picture, with initials when there is none.
   avatar_group:

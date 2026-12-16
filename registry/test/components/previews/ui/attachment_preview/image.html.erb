@@ -1,0 +1,10 @@
+<%= render(UI::Attachment.new(class: "max-w-sm")) do %>
+  <%= render(UI::Attachment::Media.new(variant: :image)) do %>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><rect width='72' height='72' fill='%2399a'/><circle cx='36' cy='30' r='12' fill='%23fff'/></svg>" alt="">
+  <% end %>
+  <%= render(UI::Attachment::Content.new) do %>
+    <%= render(UI::Attachment::Title.new) { "camp-photo.png" } %>
+    <%= render(UI::Attachment::Description.new) { "PNG · 880 KB" } %>
+  <% end %>
+  <%= render(UI::Attachment::Actions.new) { render(UI::Attachment::Action.new(label: "Remove camp-photo.png")) } %>
+<% end %>
