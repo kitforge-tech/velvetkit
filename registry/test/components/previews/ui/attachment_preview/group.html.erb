@@ -1,0 +1,11 @@
+<div class="max-w-sm">
+  <%= render(UI::Attachment::Group.new(label: "Files to send")) do %>
+    <% ["sales-dashboard.pdf", "volunteer-report.xlsx", "camp-notes.docx"].each do |name| %>
+      <%= render(UI::Attachment.new(size: :sm, class: "w-56 shrink-0")) do %>
+        <%= render(UI::Attachment::Media.new) { render(UI::Icon.new(name: "file-text")) } %>
+        <%= render(UI::Attachment::Content.new) { render(UI::Attachment::Title.new) { name } } %>
+        <%= render(UI::Attachment::Actions.new) { render(UI::Attachment::Action.new(label: "Remove #{name}")) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+# A line under the title: the type and size ("PDF · 2.4 MB"), the progress
+# ("Uploading · 64%") or why it failed ("Too large. 10 MB at most."). Write the
+# state here in words: the colour of an error is not enough on its own, and
+# `state` adds no ARIA.
+class UI::Attachment::Description < UI::Base
+  def initialize(class: nil, **html_attrs)
+    @user_class = binding.local_variable_get(:class)
+    @html_attrs = html_attrs
+  end
+
+  def call
+    tag.span(content, **@html_attrs,
+             class: cn("truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-destructive", @user_class),
+             data: { slot: "attachment-description", **(@html_attrs[:data] || {}) })
+  end
+end

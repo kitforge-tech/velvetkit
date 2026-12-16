@@ -1,0 +1,6 @@
+<%# The state changes the look. The description says it in words too, so colour is not the only sign. %>
+<div class="flex max-w-sm flex-col gap-3">
+  <% %i[done uploading processing error].each do |state| %>
+    <%= render(template: "ui/attachment_preview/card", locals: { state: state, size: :default }) %>
+  <% end %>
+</div>

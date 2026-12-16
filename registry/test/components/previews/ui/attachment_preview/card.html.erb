@@ -1,0 +1,16 @@
+<% state = local_assigns.fetch(:state, :done) %>
+<% size = local_assigns.fetch(:size, :default) %>
+<% description = { done: "PDF · 2.4 MB", uploading: "Uploading · 64%", processing: "Processing", error: "Couldn't upload. 10 MB at most." }.fetch(state) %>
+<%= render(UI::Attachment.new(state: state, size: size, class: "max-w-sm")) do %>
+  <%= render(UI::Attachment::Media.new) do %>
+    <% if state.in?(%i[uploading processing]) %><%= render(UI::Spinner.new(size: :sm)) %><% else %><%= render(UI::Icon.new(name: state == :error ? "circle-alert" : "file-text")) %><% end %>
+  <% end %>
+  <%= render(UI::Attachment::Content.new) do %>
+    <%= render(UI::Attachment::Title.new) { "sales-dashboard.pdf" } %>
+    <%= render(UI::Attachment::Description.new) { description } %>
+  <% end %>
+  <%= render(UI::Attachment::Actions.new) do %>
+    <% if state == :error %><%= render(UI::Attachment::Action.new(label: "Retry sales-dashboard.pdf", icon: "rotate-cw")) %><% end %>
+    <%= render(UI::Attachment::Action.new(label: state == :uploading ? "Cancel uploading sales-dashboard.pdf" : "Remove sales-dashboard.pdf")) %>
+  <% end %>
+<% end %>
