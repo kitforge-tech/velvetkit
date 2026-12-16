@@ -17,4 +17,7 @@ class UI::BadgePreview < ViewComponent::Preview
 
   # @label With Icon
   def with_icon; render_with_template; end
+
+  # @label Context chip
+  def context_chip; render_with_template; end
 end

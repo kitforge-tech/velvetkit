@@ -22,4 +22,7 @@ class UI::RadioGroupPreview < ViewComponent::Preview
 
   # @label Disabled
   def disabled; render_with_template; end
+
+  # @label Questionnaire
+  def questionnaire; render_with_template; end
 end

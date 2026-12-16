@@ -23,4 +23,7 @@ class UI::MenuPreview < ViewComponent::Preview
 
   # @label Positions
   def positions; render_with_template; end
+
+  # @label Agent picker
+  def agent_picker; render_with_template; end
 end

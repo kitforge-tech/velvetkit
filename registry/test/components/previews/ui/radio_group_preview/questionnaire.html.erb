@@ -1,0 +1,13 @@
+<%# Questionnaire: the agent asks the person one question and waits. A radio group and two buttons, in a form your app posts. %>
+<form class="flex max-w-xl flex-col gap-4 rounded-xl border p-4" action="#" method="post" onsubmit="event.preventDefault()">
+  <%= render(UI::RadioGroup.new(name: "answer", value: "first", legend: "Which week should Spring Camp run?",
+                                hint: "The agent waits for your answer.")) do |group| %>
+    <% group.with_item(value: "first", label: "The first week of March") %>
+    <% group.with_item(value: "second", label: "The second week of March") %>
+    <% group.with_item(value: "later", label: "Later in the spring") %>
+  <% end %>
+  <div class="flex justify-end gap-2">
+    <%= render(UI::Button.new(variant: :outline, size: :sm)) { "Skip" } %>
+    <%= render(UI::Button.new(type: :submit, size: :sm)) { "Send answer" } %>
+  </div>
+</form>
