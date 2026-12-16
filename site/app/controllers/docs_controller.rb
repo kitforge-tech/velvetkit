@@ -3,6 +3,7 @@ class DocsController < ApplicationController
   PAGES = {
     "getting_started" => "Getting started",
     "ai" => "Build with AI",
+    "ai_components" => "AI components",
     "namespacing" => "Namespacing",
     "theming" => "Theming and dark mode",
     "icons" => "Icons",
@@ -21,6 +22,9 @@ class DocsController < ApplicationController
 
   # Listed under Forms in the sidebar rather than Guides.
   FORM_PAGES = %w[forms].freeze
+
+  # Listed under AI components in the sidebar, with the components themselves.
+  AI_PAGES = %w[ai_components].freeze
 
   layout "docs"
 

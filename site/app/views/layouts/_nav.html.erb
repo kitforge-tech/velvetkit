@@ -2,7 +2,7 @@
 <nav class="space-y-6" aria-label="Documentation">
   <div class="space-y-0.5">
     <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Guides</p>
-    <% DocsController::PAGES.except(*DocsController::FORM_PAGES).each do |page, title| %>
+    <% DocsController::PAGES.except(*DocsController::FORM_PAGES, *DocsController::AI_PAGES).each do |page, title| %>
       <%= nav_link title, page == "getting_started" ? docs_path : doc_path(page) %>
     <% end %>
   </div>
@@ -10,6 +10,13 @@
     <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Charts</p>
     <% ChartsController::PAGES.each do |page, (title, _)| %>
       <%= nav_link title, ChartsController.path_for(page) %>
+    <% end %>
+  </div>
+  <div class="space-y-0.5">
+    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">AI components</p>
+    <%= nav_link DocsController::PAGES["ai_components"], doc_path("ai_components") %>
+    <% AiComponents.available.each do |entry| %>
+      <%= nav_link entry.title, component_path(entry.name), label: (new_label if new_in(entry.name)) %>
     <% end %>
   </div>
   <div class="space-y-0.5">
@@ -28,7 +35,7 @@
       <% end %>
     <% end %>
     <%# Chart has a section of its own, above. %>
-    <% ComponentDoc.all.reject { _1.form? || _1.name == "chart" }.each do |component| %>
+    <% ComponentDoc.all.reject { _1.form? || _1.name == "chart" || AiComponents.available_names.include?(_1.name) }.each do |component| %>
       <%= nav_link component.title, component_path(component), label: (new_label if new_in(component.name)) %>
     <% end %>
   </div>

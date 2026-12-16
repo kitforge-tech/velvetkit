@@ -1,0 +1,44 @@
+require "test_helper"
+
+# The AI components guide: its list says which components exist in the
+# registry, and the sidebar groups them.
+class AiComponentsTest < ActionDispatch::IntegrationTest
+  test "every entry names a unique component, and the available ones have a page" do
+    names = AiComponents.all.map(&:name)
+    assert_equal names.uniq, names
+    assert_includes AiComponents.available_names, "bubble"
+    assert_includes AiComponents.available_names, "message"
+    assert_equal AiComponents.all.size, AiComponents.grouped.values.sum(&:size)
+  end
+
+  test "the guide lists every component with its status and links the available ones" do
+    get doc_path("ai_components")
+    assert_response :success
+    AiComponents.all.each { |entry| assert_select "li", text: /#{Regexp.escape(entry.title)}/ }
+    AiComponents.available.each do |entry|
+      assert_select "li a[href=?]", component_path(entry.name), text: entry.title
+      assert_select "li", text: /#{Regexp.escape(entry.title)}.*Available/m
+    end
+    planned = AiComponents.all.reject(&:available?).first
+    assert_select "li", text: /#{Regexp.escape(planned.title)}.*Planned/m
+    assert_select "li a", text: planned.title, count: 0
+  end
+
+  test "the guide shows a live conversation and its code" do
+    get doc_path("ai_components")
+    assert_select "[data-slot=message]", minimum: 2
+    assert_select "[data-slot=bubble]", minimum: 1
+    assert_select "[data-slot=message-footer] button[aria-label=Copy]"
+    assert_select "[data-icon-missing]", count: 0
+  end
+
+  test "the sidebar has an AI components section, and the general list leaves those out" do
+    get doc_path("ai_components")
+    assert_select "nav[aria-label=Documentation] p", text: "AI components"
+    assert_select "nav[aria-label=Documentation] a[href=?][aria-current=page]", doc_path("ai_components")
+    # The nav is rendered twice (sidebar and phone sheet): one link in each.
+    navs = css_select("nav[aria-label=Documentation]").size
+    assert_select "nav[aria-label=Documentation] a[href=?]", component_path("bubble"), count: navs
+    assert_select "nav[aria-label=Documentation] a[href=?]", doc_path("ai_components"), count: navs
+  end
+end

@@ -1,0 +1,40 @@
+# The AI components: what each one is for, and whether it is in the registry
+# yet. A component is available once its name is in the registry (so it has a
+# page of its own); everything else is planned. The list follows shadcn's AI
+# elements, plus the parts an assistant inside a whole app needs that they
+# don't cover, under "Beyond the chat". See issue #41.
+class AiComponents
+  Entry = Data.define(:name, :title, :job, :group) do
+    def available? = ComponentDoc.names.include?(name)
+
+    def component = ComponentDoc.find(name)
+  end
+
+  GROUPS = [ "Chat", "Agent steps", "Content", "Beyond the chat" ].freeze
+
+  ENTRIES = [
+    Entry.new("bubble", "Bubble", "The surface of one message, with reactions and grouping.", "Chat"),
+    Entry.new("message", "Message", "One turn: the person's message, or the agent's reply with its actions.", "Chat"),
+    Entry.new("prompt_input", "Prompt Input", "A message field that grows, with attachments and a send and stop button.", "Chat"),
+    Entry.new("message_scroller", "Message Scroller", "Follows the reply as it streams, and stops when the reader scrolls away.", "Chat"),
+    Entry.new("suggestion", "Suggestion", "A short prompt to send in one click.", "Chat"),
+    Entry.new("marker", "Marker", "A status line or a date between messages.", "Chat"),
+    Entry.new("trace", "Trace", "The steps an agent takes in a turn, running, done or failed.", "Agent steps"),
+    Entry.new("confirmation", "Confirmation", "Approve or deny an action before the agent runs it.", "Agent steps"),
+    Entry.new("inline_citation", "Inline Citation", "A source in the sentence that opens on hover.", "Agent steps"),
+    Entry.new("questionnaire", "Questionnaire", "The agent asks the person a structured question.", "Agent steps"),
+    Entry.new("code_block", "Code Block", "Highlighted code with a copy button.", "Content"),
+    Entry.new("attachment", "Attachment", "A file chip with its upload state.", "Content"),
+    Entry.new("context_chip", "Context Chip", "Shows what the assistant can see on this page, such as one record.", "Beyond the chat"),
+    Entry.new("agent_picker", "Agent Picker", "Choose an agent by its name, icon and description.", "Beyond the chat"),
+    Entry.new("inline_action", "Inline Action", "A button on content, such as Summarize, that opens the result beside it.", "Beyond the chat")
+  ].freeze
+
+  def self.all = ENTRIES
+
+  def self.available = ENTRIES.select(&:available?)
+
+  def self.available_names = available.map(&:name)
+
+  def self.grouped = ENTRIES.group_by(&:group).slice(*GROUPS)
+end
