@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Upgrading an app: `Trace` shimmers the title of a running line with the
+`velvetkit-shimmer` keyframes. A new app gets them with `velvetkit.css`; an app
+that already has its own copy of that file needs to copy them from the new one.
+
 ## 0.6.3 — 2026-12-13
 
 New components:

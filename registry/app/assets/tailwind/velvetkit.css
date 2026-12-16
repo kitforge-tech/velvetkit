@@ -275,3 +275,9 @@ select:-webkit-autofill {
   from { transform: translateX(-100%); }
   to { transform: translateX(250%); }
 }
+
+/* UI::Trace::Title while its line is running: a light band sweeping across. */
+@keyframes velvetkit-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}

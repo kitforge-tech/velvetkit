@@ -1,0 +1,4 @@
+<%= render(UI::Collapsible.new(open: @open, trigger_class: TRIGGER, content_class: CONTENT, **root_attrs)) do |collapsible| %>
+  <% collapsible.with_trigger do %><%= trigger %><% end %>
+  <%= content %>
+<% end %>
