@@ -1,0 +1,8 @@
+<%= render(UI::PromptInput.new(url: "#", class: "max-w-xl", onsubmit: "event.preventDefault()")) do |input| %>
+  <% input.with_tools do %>
+    <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Attach files" })) { render(UI::Icon.new(name: "file-plus", size: :xs)) } %>
+    <%= render(UI::Button.new(variant: :ghost, size: :sm, aria: { label: "Agent: Research" })) { "Research" } %>
+  <% end %>
+  <% input.with_submit %>
+  <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask the agent")) %>
+<% end %>

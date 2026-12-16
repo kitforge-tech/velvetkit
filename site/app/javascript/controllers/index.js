@@ -165,3 +165,6 @@ application.register("ui--sortable", UI__SortableController)
 
 import UI__TablePositionController from "./ui/table_position_controller"
 application.register("ui--table-position", UI__TablePositionController)
+
+import UI__PromptInputController from "./ui/prompt_input_controller"
+application.register("ui--prompt-input", UI__PromptInputController)
