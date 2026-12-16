@@ -1,3 +1,4 @@
+<% count = local_assigns.fetch(:count, 12) %>
 <%= render(UI::MessageScroller.new(class: "h-80 max-w-xl rounded-xl border")) do |scroller| %>
   <%= render(UI::MessageScroller::Content.new) do %>
     <% count.times do |i| %>
