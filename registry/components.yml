@@ -102,6 +102,8 @@ components:
     description: A dropdown menu with keyboard navigation.
   message:
     description: One turn in a chat, the person's message or the agent's reply with its actions underneath.
+  message_scroller:
+    description: A scrolling list of messages that follows the newest one while a reply streams and stops when the reader scrolls up.
   money_input:
     description: An amount of money, grouped as it's typed with its currency sign, posting the plain number.
   navigation_menu:
