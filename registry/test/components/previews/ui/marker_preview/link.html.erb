@@ -1,0 +1,6 @@
+<div class="max-w-md">
+  <%= render(UI::Marker.new(href: "#pull-request")) do %>
+    <%= render(UI::Marker::Icon.new(name: "git-branch")) %>
+    <%= render(UI::Marker::Content.new) { "View the pull request" } %>
+  <% end %>
+</div>

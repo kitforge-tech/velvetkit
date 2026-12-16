@@ -1,0 +1,7 @@
+<%# role="status" makes a screen reader announce the line politely. %>
+<div class="max-w-md">
+  <%= render(UI::Marker.new(role: "status")) do %>
+    <%= render(UI::Marker::Icon.new) { render(UI::Spinner.new(size: :sm)) } %>
+    <%= render(UI::Marker::Content.new(shimmer: true)) { "Compacting conversation" } %>
+  <% end %>
+</div>
