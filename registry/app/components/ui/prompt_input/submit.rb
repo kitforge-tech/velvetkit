@@ -7,7 +7,7 @@
 class UI::PromptInput::Submit < UI::Base
   ACTIVE = %w[submitted streaming].freeze
 
-  def initialize(status: "ready", send_label: "Send", stop_label: "Stop", class: nil, **html_attrs)
+  def initialize(status: "ready", send_label: nil, stop_label: nil, class: nil, **html_attrs)
     @status     = status.to_s
     @send_label = send_label
     @stop_label = stop_label
@@ -15,16 +15,20 @@ class UI::PromptInput::Submit < UI::Base
     @html_attrs = html_attrs
   end
 
+  def send_label = @send_label || t("ui.prompt_input.send", default: "Send")
+
+  def stop_label = @stop_label || t("ui.prompt_input.stop", default: "Stop")
+
   def active?
     ACTIVE.include?(@status)
   end
 
   def call
     render(UI::Button.new(type: active? ? :button : :submit, size: :icon_sm, class: cn("rounded-full", @user_class),
-                          aria: { label: active? ? @stop_label : @send_label },
+                          aria: { label: active? ? stop_label : send_label },
                           data: { slot: "prompt-input-submit", "ui--prompt-input-target": "submit",
                                   action: "click->ui--prompt-input#stop",
-                                  "send-label": @send_label, "stop-label": @stop_label,
+                                  "send-label": send_label, "stop-label": stop_label,
                                   **(@html_attrs[:data] || {}) },
                           **@html_attrs.except(:data))) do
       safe_join([
