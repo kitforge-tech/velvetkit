@@ -54,26 +54,8 @@ class UI::MessageTest < ViewComponent::TestCase
     assert_equal "Hello", page.find("[data-slot='message'] [data-slot='message-content']").text
   end
 
-  def test_avatar_with_initials
-    render_inline(UI::Message.new) do |message|
-      message.with_avatar(fallback: "AI", alt: "Assistant")
-      message.with_content { "x" }
-    end
-    avatar = page.find("[data-slot='message'] [data-slot='avatar']")
-    assert_equal "AI", avatar.text.strip
-    assert_equal "Assistant", avatar["aria-label"]
-  end
-
-  def test_avatar_with_image
-    render_inline(UI::Message.new) do |message|
-      message.with_avatar(src: "/me.png", alt: "Me")
-    end
-    assert_equal "Me", page.find("[data-slot='avatar'] img")[:alt]
-  end
-
-  def test_no_avatar_or_content_when_not_given
+  def test_no_content_when_not_given
     render_inline(UI::Message.new) { "x" }
-    assert page.has_no_css?("[data-slot='avatar']")
     assert page.has_no_css?("[data-slot='message-content']")
   end
 

@@ -22,9 +22,8 @@
 # alignment, so the actions on the person's turn sit at the end too.
 #
 # A Message draws no bubble: put a UI::Bubble in the content for a bubble, or
-# plain text and markup for the agent's reply. `with_avatar(src:, alt:,
-# fallback:)` adds an avatar beside the content, using UI::Avatar's picture
-# and initials.
+# plain text and markup for the agent's reply. It has no avatar or name, as in
+# most chat apps; a group chat can put its own beside the content.
 #
 # Actions go in the footer as ghost icon buttons, each with an `aria-label`
 # (and a tooltip). A toggle such as "Good response" sets `aria-pressed`.
@@ -40,12 +39,6 @@ class UI::Message < UI::Base
     defaults: { align: :start }
   )
 
-  renders_one :avatar, lambda { |src: nil, alt: nil, fallback: nil, size: :md, **opts|
-    render(UI::Avatar.new(size: size, alt: alt, **opts)) do |avatar|
-      avatar.with_image(src: src, alt: alt.to_s) if src.present?
-      avatar.with_fallback { fallback } if fallback.present?
-    end
-  }
   renders_one :message_content, UI::Message::Content
 
   alias_method :with_content, :with_message_content
