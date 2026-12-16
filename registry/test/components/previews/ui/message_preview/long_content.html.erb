@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-5 w-80">
   <%= render(UI::Message.new(align: :end)) do |message| %>
-    <% message.with_avatar(fallback: "You", alt: "You") %>
+    <% message.with_avatar(fallback: "Me", alt: "You") %>
     <% message.with_content do %>
       <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "A long question that wraps inside the bubble and stays at most 85% of the row, however many words it holds." } } %>
     <% end %>

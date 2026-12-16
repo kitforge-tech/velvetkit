@@ -7,7 +7,7 @@ class UI::MessagePreview < ViewComponent::Preview
   def playground(align: :start, text: "Install Dialog, then open it from the gear button.")
     end_side = align.to_s == "end"
     render(UI::Message.new(align: align.to_sym)) do |message|
-      message.with_avatar(fallback: end_side ? "You" : "AI", alt: end_side ? "You" : "Assistant")
+      message.with_avatar(fallback: end_side ? "Me" : "AI", alt: end_side ? "You" : "Assistant")
       message.with_content do
         if end_side
           render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { text } }
