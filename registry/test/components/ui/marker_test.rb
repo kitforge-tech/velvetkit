@@ -65,4 +65,9 @@ class UI::MarkerTest < ViewComponent::TestCase
       assert_equal href, page.find("a[data-slot='marker']")[:href]
     end
   end
+
+  def test_a_long_link_stays_in_its_column
+    render_inline(UI::Marker.new(href: "/a")) { "x" }
+    assert_includes page.find("a[data-slot='marker']")[:class].split, "max-w-full"
+  end
 end

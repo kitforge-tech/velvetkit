@@ -1,0 +1,7 @@
+<%# After Approve: the question goes away and a Marker says what happened. role="status" makes a screen reader announce it. %>
+<div class="max-w-xl">
+  <%= render(UI::Marker.new(role: "status")) do %>
+    <%= render(UI::Marker::Icon.new(name: "check")) %>
+    <%= render(UI::Marker::Content.new(class: "text-clip whitespace-normal")) { "You approved 3 volunteers. The emails are on their way." } %>
+  <% end %>
+</div>

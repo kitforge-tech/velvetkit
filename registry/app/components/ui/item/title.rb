@@ -8,7 +8,7 @@ class UI::Item::Title < UI::Base
   end
 
   def root_attrs
-    { **@html_attrs, class: cn("flex w-fit items-center gap-2 text-sm leading-snug font-medium", @user_class),
+    { **@html_attrs, class: cn("flex w-fit max-w-full items-center gap-2 text-sm leading-snug font-medium", @user_class),
       data: { slot: "item-title", **(@html_attrs[:data] || {}) } }
   end
 end

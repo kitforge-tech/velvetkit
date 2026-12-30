@@ -8,7 +8,7 @@ class UI::Item::Content < UI::Base
   end
 
   def root_attrs
-    { **@html_attrs, class: cn("flex min-w-0 flex-1 flex-col gap-1", @user_class),
+    { **@html_attrs, class: cn("flex min-w-0 flex-1 flex-col gap-1 [overflow-wrap:anywhere]", @user_class),
       data: { slot: "item-content", **(@html_attrs[:data] || {}) } }
   end
 end

@@ -1,0 +1,6 @@
+<%# After Deny: say that nothing happened. %>
+<div class="max-w-xl">
+  <%= render(UI::Marker.new(role: "status")) do %>
+    <%= render(UI::Marker::Content.new(class: "text-clip whitespace-normal")) { "You said no. Nothing was sent." } %>
+  <% end %>
+</div>

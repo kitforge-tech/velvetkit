@@ -4,7 +4,7 @@ class UI::MarkerPreview < ViewComponent::Preview
   # @label Playground
   # @param variant select { choices: [default, separator] }
   # @param text text
-  def playground(variant: :default, text: "Explored 4 files")
+  def playground(variant: :default, text: "Read 4 documents")
     render(UI::Marker.new(variant: variant.to_sym)) do
       safe_join([
         (render(UI::Marker::Icon.new(name: "check")) if variant.to_s == "default"),
