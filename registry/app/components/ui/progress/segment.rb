@@ -19,7 +19,10 @@ class UI::Progress::Segment < UI::Base
     @user_class = binding.local_variable_get(:class)
   end
 
-  def value = [ @value.to_f, 0 ].max
+  # An amount too large to show, or one that isn't a number, adds nothing.
+  def value = missing? ? 0.0 : [ @value.to_f, 0 ].max
+
+  def missing? = !(@value.to_f < 10**UI::Progress::MAX_DIGITS)
 
   def call = nil
 end

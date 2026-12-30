@@ -204,4 +204,33 @@ class UI::ChartTest < ViewComponent::TestCase
     assert_selector "#sales.max-w-xl[data-foo='bar'][data-controller='ui--chart']"
     assert_selector "div.relative[style='height: 200px'] canvas"
   end
+
+  TOO_LARGE = [ BigDecimal("1e31"), 10**31, 10**309, -10**31, 1e31, Float::INFINITY, Float::NAN ].freeze
+
+  def test_a_number_too_large_to_show_is_a_gap
+    TOO_LARGE.product(%i[line bar], %i[number currency percent]).each do |value, type, format|
+      render_chart(type: type, format: format, series: [ { name: "Sales", data: [ value, BigDecimal("12.5"), 3 ] } ])
+      assert_equal [ nil, "12.5", 3 ], config["series"].first["data"], "#{type} #{format}"
+      assert_equal "—", config["series"].first["text"].first
+      assert_equal "—", page.first("table td", visible: :all).text
+    end
+  end
+
+  def test_a_pie_leaves_out_a_number_too_large_to_show
+    TOO_LARGE.product(%i[pie donut]).each do |value, type|
+      render_chart(type: type, series: [ { name: "Sales", data: [ value, 1, 3 ] } ])
+      assert_equal "4", config["total"]
+      assert_equal %w[— 25% 75%], config["series"].first["shares"]
+    end
+  end
+
+  def test_thirty_digits_are_drawn
+    render_chart(series: [ { name: "Sales", data: [ 10**30 - 1, 2, 3 ] } ])
+    assert_equal ([ "999" ] * 10).join(","), config["series"].first["text"].first
+  end
+
+  def test_a_decimal_is_written_with_up_to_30_decimals
+    render_chart(series: [ { name: "Sales", data: [ BigDecimal("1e-32"), BigDecimal("0.#{'1' * 31}"), 3 ] } ])
+    assert_equal [ "0.0", "0.#{'1' * 30}", "3" ], config["series"].first["text"]
+  end
 end
