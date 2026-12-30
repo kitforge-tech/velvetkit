@@ -73,6 +73,9 @@ export default class extends Controller<HTMLElement> {
   }
 
   private sync() {
-    if (this.hasButtonTarget) this.buttonTarget.hidden = this.atEnd;
+    if (!this.hasButtonTarget) return;
+    // A button that hides loses the focus, so hand it to the box first.
+    if (this.atEnd && document.activeElement === this.buttonTarget) this.viewportTarget.focus({ preventScroll: true });
+    this.buttonTarget.hidden = this.atEnd;
   }
 }
