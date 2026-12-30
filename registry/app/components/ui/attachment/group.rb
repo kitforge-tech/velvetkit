@@ -11,11 +11,12 @@ class UI::Attachment::Group < UI::Base
   end
 
   def call
-    render(UI::ScrollArea.new(orientation: :horizontal, scrollbar: :hover, focusable: false, class: @user_class,
+    # The padding leaves room for the focus ring, which a scrolling box clips.
+    render(UI::ScrollArea.new(orientation: :horizontal, scrollbar: :hover, focusable: false, class: cn("-ms-1 -mt-1", @user_class),
                               role: "group", aria: { label: @label || t("ui.attachment.group", default: "Attachments") },
                               data: { slot: "attachment-group", **(@html_attrs[:data] || {}) },
                               **@html_attrs.except(:data))) do
-      tag.div(content, class: "flex w-max min-w-full gap-2 pb-2")
+      tag.div(content, class: "flex w-max min-w-full gap-2 p-1 pb-2")
     end
   end
 end

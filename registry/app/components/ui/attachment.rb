@@ -6,18 +6,18 @@
 #   <%= render(UI::Attachment.new) do %>
 #     <%= render(UI::Attachment::Media.new) { render(UI::Icon.new(name: "file-text")) } %>
 #     <%= render(UI::Attachment::Content.new) do %>
-#       <%= render(UI::Attachment::Title.new) { "sales-dashboard.pdf" } %>
-#       <%= render(UI::Attachment::Description.new) { "PDF · 2.4 MB" } %>
+#       <%= render(UI::Attachment::Title.new) { "volunteer-report.pdf" } %>
+#       <%= render(UI::Attachment::Description.new) { "PDF, 2.4 MB" } %>
 #     <% end %>
 #     <%= render(UI::Attachment::Actions.new) do %>
-#       <%= render(UI::Attachment::Action.new(label: "Remove sales-dashboard.pdf")) %>
+#       <%= render(UI::Attachment::Action.new(label: "Remove volunteer-report.pdf")) %>
 #     <% end %>
 #   <% end %>
 #
 # `state:` is where the upload is: `:done` (the default), `:uploading`,
 # `:processing` or `:error`. It changes the look and sets `data-state`; it adds
-# no ARIA. Say it in the description as well: "Uploading · 64%", "Couldn't
-# upload. 10 MB at most." To tell a screen reader when an upload ends, put a
+# no ARIA. Say it in the description as well: "Uploading, 64%", "Upload
+# stopped. Try again." To tell a screen reader when an upload ends, put a
 # polite live region (`role="status"`) in your page and write the file name in it.
 #
 # `size:` is `:default` or `:sm`. Put several in a UI::Attachment::Group.

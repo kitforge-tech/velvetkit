@@ -4,7 +4,7 @@
   <% end %>
   <%= render(UI::Attachment::Content.new) do %>
     <%= render(UI::Attachment::Title.new) { "camp-photo.png" } %>
-    <%= render(UI::Attachment::Description.new) { "PNG · 880 KB" } %>
+    <%= render(UI::Attachment::Description.new) { "PNG, 880 KB" } %>
   <% end %>
   <%= render(UI::Attachment::Actions.new) { render(UI::Attachment::Action.new(label: "Remove camp-photo.png")) } %>
 <% end %>

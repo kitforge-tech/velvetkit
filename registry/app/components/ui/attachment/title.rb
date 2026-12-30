@@ -3,13 +3,22 @@
 # The file name. It truncates, and shimmers while the attachment uploads or
 # processes; the shimmer stops for a reader who prefers reduced motion.
 class UI::Attachment::Title < UI::Base
-  SHIMMER = %w[uploading processing].map do |state|
-    p = "group-data-[state=#{state}]/attachment:"
-    "#{p}bg-clip-text #{p}text-transparent #{p}bg-[length:200%_100%] " \
-      "#{p}bg-[linear-gradient(110deg,var(--muted-foreground)_35%,var(--foreground)_50%,var(--muted-foreground)_65%)] " \
-      "#{p}animate-[velvetkit-shimmer_2s_linear_infinite] #{p}motion-reduce:animate-none " \
-      "#{p}motion-reduce:bg-none #{p}motion-reduce:text-muted-foreground"
-  end.join(" ").freeze
+  # Written out whole, since Tailwind finds classes by reading this file and
+  # can't see ones built from pieces.
+  SHIMMER = "group-data-[state=uploading]/attachment:bg-clip-text group-data-[state=uploading]/attachment:text-transparent " \
+            "group-data-[state=uploading]/attachment:bg-[length:200%_100%] " \
+            "group-data-[state=uploading]/attachment:bg-[linear-gradient(110deg,var(--muted-foreground)_35%,var(--foreground)_50%,var(--muted-foreground)_65%)] " \
+            "group-data-[state=uploading]/attachment:animate-[velvetkit-shimmer_2s_linear_infinite] " \
+            "group-data-[state=uploading]/attachment:motion-reduce:animate-none " \
+            "group-data-[state=uploading]/attachment:motion-reduce:bg-none " \
+            "group-data-[state=uploading]/attachment:motion-reduce:text-muted-foreground " \
+            "group-data-[state=processing]/attachment:bg-clip-text group-data-[state=processing]/attachment:text-transparent " \
+            "group-data-[state=processing]/attachment:bg-[length:200%_100%] " \
+            "group-data-[state=processing]/attachment:bg-[linear-gradient(110deg,var(--muted-foreground)_35%,var(--foreground)_50%,var(--muted-foreground)_65%)] " \
+            "group-data-[state=processing]/attachment:animate-[velvetkit-shimmer_2s_linear_infinite] " \
+            "group-data-[state=processing]/attachment:motion-reduce:animate-none " \
+            "group-data-[state=processing]/attachment:motion-reduce:bg-none " \
+            "group-data-[state=processing]/attachment:motion-reduce:text-muted-foreground"
 
   def initialize(class: nil, **html_attrs)
     @user_class = binding.local_variable_get(:class)
