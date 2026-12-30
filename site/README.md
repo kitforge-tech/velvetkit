@@ -21,6 +21,7 @@ bun install && bundle install
 bin/dev            # sync the kit, then run Rails, JS and CSS watchers
 bin/rails test     # every page renders, every live example, SEO and AI endpoints
 bin/ux-check       # real clicks, keys and clipboard in headless Chrome (site on :3000)
+bin/ux-check ai_check   # the same for the AI components
 ```
 
 ## Deploying
