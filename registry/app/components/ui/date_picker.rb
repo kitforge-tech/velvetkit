@@ -87,7 +87,7 @@ class UI::DatePicker < UI::Base
 
     date = value.respond_to?(:strftime) ? value : Date.parse(value.to_s)
     I18n.l(date, format: :typed)
-  rescue Date::Error
+  rescue Date::Error, ArgumentError
     value
   end
 

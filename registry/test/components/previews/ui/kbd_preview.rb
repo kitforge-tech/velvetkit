@@ -2,11 +2,11 @@
 
 class UI::KbdPreview < ViewComponent::Preview
   # @label Playground
-  # @param keys text "Keys joined by +, like mod+shift+k"
-  # @param then_keys text "A second step, for a sequence like G then I"
+  # @param keys text { maxlength: 60 } "Keys joined by +, like mod+shift+k"
+  # @param then_keys text { maxlength: 60 } "A second step, for a sequence like G then I"
   # @param size select { choices: [sm, default, lg] }
   def playground(keys: "mod+k", then_keys: "", size: :default)
-    render(UI::Kbd.new([ keys, then_keys.presence ].compact, size: size.to_sym))
+    render(UI::Kbd.new([ keys.to_s.first(60), then_keys.to_s.first(60).presence ].compact, size: size.to_sym))
   end
 
   # @label Keys and Shortcuts

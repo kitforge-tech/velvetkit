@@ -48,6 +48,72 @@ class UI::MoneyInputTest < ViewComponent::TestCase
     assert_equal "123456789012345.67", hidden.value
   end
 
+  def test_an_amount_with_too_many_digits_leaves_the_field_empty
+    [ "1e31", "-1e31", BigDecimal("1e31"), 10**31, "1e30", "9" * 31 ].each do |value|
+      [ 0, 2 ].each do |precision|
+        render_money(value: value, precision: precision, negative: true)
+        assert_equal "", field.value.to_s
+        assert_equal "", hidden.value.to_s
+      end
+    end
+  end
+
+  def test_thirty_digits_are_shown_in_full
+    render_money(value: "9" * 30, precision: 0)
+    assert_equal ([ "999" ] * 10).join(","), field.value
+    assert_equal "9" * 30, hidden.value
+    render_money(value: "1e29", unit: "₹")
+    assert_equal "1#{'0' * 29}.00", hidden.value
+  end
+
+  def test_an_amount_that_rounds_up_past_thirty_digits_leaves_the_field_empty
+    render_money(value: "#{'9' * 30}.999")
+    assert_equal "", field.value.to_s
+    assert_equal "", hidden.value.to_s
+    render_money(value: "#{'9' * 30}.99")
+    assert_equal "#{'9' * 30}.99", hidden.value
+  end
+
+  def test_the_controller_gets_its_limit_from_the_component
+    render_money
+    assert_equal UI::MoneyInput::MAX_DIGITS.to_s, root["data-ui--money-input-max-digits-value"]
+  end
+
+  def test_an_amount_too_small_to_see_is_zero
+    [ "1e-32", "-1e-32", BigDecimal("1e-32") ].each do |value|
+      render_money(value: value)
+      assert_equal "0.00", field.value
+      assert_equal "0.00", hidden.value
+    end
+  end
+
+  def test_a_value_that_is_not_a_number_leaves_the_field_empty
+    values = [ "NaN", "Infinity", "-Infinity" ].flat_map { |text| [ text, BigDecimal(text) ] }
+    [ *values, Float::NAN, Float::INFINITY, "abc" ].each do |value|
+      [ 0, 2 ].each do |precision|
+        render_money(value: value, precision: precision)
+        assert_equal "", field.value.to_s
+        assert_equal "", hidden.value.to_s
+      end
+    end
+  end
+
+  def test_groups_every_length_of_amount
+    { "1" => %w[1 1], "12" => %w[12 12], "123" => %w[123 123], "1234" => %w[1,234 1,234],
+      "12345" => %w[12,345 12,345], "123456" => %w[123,456 1,23,456], "1234567" => %w[1,234,567 12,34,567],
+      "12345678" => %w[12,345,678 1,23,45,678] }.each do |value, (thousands, indian)|
+      render_money(value: value, precision: 0, grouping: :thousands)
+      assert_equal thousands, field.value
+      render_money(value: value, precision: 0, grouping: :indian)
+      assert_equal indian, field.value
+    end
+  end
+
+  def test_a_delimiter_of_more_than_one_character
+    render_money(value: 1_234_567, delimiter: "&nbsp;", precision: 0)
+    assert_equal "1&nbsp;234&nbsp;567", field.value
+  end
+
   def test_no_value_is_empty_with_a_zero_placeholder
     render_money(unit: "₹")
     assert_equal "", field.value.to_s
@@ -108,6 +174,13 @@ class UI::MoneyInputTest < ViewComponent::TestCase
     assert_equal "100", root["data-ui--money-input-step-value"]
   end
 
+  def test_a_step_out_of_range_is_one_whole_unit
+    [ "1e31", "1e-32", BigDecimal("1e31"), Float::NAN, Float::INFINITY ].each do |step|
+      render_money(step: step)
+      assert_equal "1", root["data-ui--money-input-step-value"]
+    end
+  end
+
   def test_label_hint_and_error
     render_money(id: "amt", label: "Amount", hint: "Including GST", error: "Can't be blank", required: true)
     assert_selector "label[for='amt']", text: "Amount"
@@ -136,6 +209,70 @@ class UI::MoneyInputTest < ViewComponent::TestCase
     def to_model = self
     def model_name = ActiveModel::Name.new(self.class, nil, "Invoice")
     def persisted? = false
+  end
+
+  # A form object that keeps what was posted, as text or as a decimal.
+  class Payment
+    include ActiveModel::Model
+    include ActiveModel::Attributes
+    attribute :text, :string
+    attribute :price, :decimal
+    validates :text, :price, inclusion: { in: [] }
+  end
+
+  LOCALES = { point: { separator: ".", delimiter: "," }, comma: { separator: ",", delimiter: "." } }.freeze
+
+  def test_a_failed_form_shows_the_amount_that_was_posted_each_time
+    amounts = { 0 => %w[0 5 1234 -1234 1234567], 2 => %w[0.00 0.05 1.23 1234.56 -1234.56 1234567.80],
+                3 => %w[0.000 1.234 -1.234 1234.567 1234567.890] }
+    LOCALES.each_value do |locale|
+      amounts.each do |precision, posts|
+        posts.product(%i[text price]) do |posted, field|
+          sent = posted
+          2.times do
+            payment = Payment.new(field => sent)
+            refute payment.valid?
+            form = ActionView::Helpers::FormBuilder.new(:payment, payment, vc_test_controller.view_context, {})
+            render_inline(UI::MoneyInput.new(form: form, field: field, precision: precision, negative: true, **locale))
+            sent = hidden.value
+            assert_equal posted, sent, "#{field}, precision #{precision}, #{locale}"
+          end
+        end
+      end
+    end
+  end
+
+  def test_a_posted_amount_is_shown_the_way_the_locale_writes_it
+    render_money(value: "1234.56", **LOCALES[:comma])
+    assert_equal "1.234,56", self.field.value
+    render_money(value: "-1234.56", negative: true, **LOCALES[:comma])
+    assert_equal "-1.234,56", self.field.value
+  end
+
+  def test_every_amount_posts_all_its_decimals
+    { 0 => %w[0 1234 -1235], 2 => %w[0.00 1234.00 -1234.50], 3 => %w[0.000 1234.000 -1234.500] }.each do |precision, posts|
+      LOCALES.each_value do |locale|
+        posted = [ 0, 1234, BigDecimal("-1234.5") ].map { |value| render_money(value: value, precision: precision, negative: true, **locale); hidden.value }
+        assert_equal posts, posted, "precision #{precision}, #{locale}"
+      end
+    end
+  end
+
+  def test_other_text_is_read_the_way_the_locale_writes_it
+    { "1.234,56" => "1234.56", "-1.234,56" => "-1234.56", "1.234" => "1234.00", "1.234.567" => "1234567.00",
+      "1234,5" => "1234.50", "1234.56\n" => "123456.00" }.each do |text, posted|
+      render_money(value: text, negative: true, **LOCALES[:comma])
+      assert_equal posted, hidden.value, text.inspect
+    end
+    render_money(value: "1,234.56", **LOCALES[:point])
+    assert_equal "1234.56", hidden.value
+  end
+
+  def test_the_number_of_decimals_decides_how_a_point_is_read
+    { 0 => "1234", 2 => "1234.00", 3 => "1.234" }.each do |precision, posted|
+      render_money(value: "1.234", precision: precision, **LOCALES[:comma])
+      assert_equal posted, hidden.value, "precision #{precision}"
+    end
   end
 
   def test_form_binding_names_the_hidden_field_reads_the_value_and_derives_the_label

@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+Changes:
+
+- Fix: `MoneyInput`: an amount too large to show, with more than 30 digits
+  before its decimal point, is now ignored and leaves the field empty. So is a
+  value that isn't a number. The field takes up to 30 digits as well, where it
+  kept the first 15: typing or pasting more leaves the amount as it was.
+- Fix: `MoneyInput`: where the comma is the decimal mark, a posted amount given
+  back as text, "1234.56", is read as 1.234,56. Before, it was read as
+  123.456,00. Text in the locale's format, "1.234,56", is read as before.
+- Fix: `MoneyInput`: always posts all its decimals. Before, "1234.5" and Enter
+  posted "1234.5"; now it posts "1234.50", as leaving the field first does.
+- Fix: `Chart`: a value that large, or one that isn't a finite number, is a
+  gap, as `nil` is. In a pie, the other slices share the whole.
+- Fix: `Progress`: against a `max:` that large, the bar shows no amount, and a
+  `value:` that large fills it. A segment that large, or one that isn't a
+  number, shows "—" and adds nothing. None of them is an error.
+- Fix: `Rating`: a `count:` that large isn't shown, and a score that isn't a
+  number is no score.
+- Fix: `DatePicker`: long text that isn't a date is shown as given, as short
+  text is.
+- `Kbd`: looks for a modifier once in each shortcut. It looks the same.
+
+Upgrading an app: the generator copies these files into the app, so updating
+the gem alone doesn't change them. Update the gem, then run `bin/rails generate
+velvetkit:add money_input chart progress rating date_picker kbd --force` to get
+the fixes. Name only the components the app has: the command adds any it
+doesn't, with what they use, such as `chart.js` for `chart`.
+
+`--force` replaces the app's copies, and those of the components they use,
+without asking. Without it, the generator asks about each file that differs
+from the new version, whether or not you changed it. Either way, if the app has
+`docs/velvetkit.md`, it writes that and `.claude/skills/velvetkit/SKILL.md`
+again without asking.
+
+A stored amount of more than 30 digits shows as an empty `MoneyInput`, and
+saving that form clears it. If an app with a decimal comma changes a posted
+amount to the locale's format before giving it back as text, it no longer needs
+to.
+
 New components:
 
 - `Attachment`: a file attached to a message, with its icon or picture, name,

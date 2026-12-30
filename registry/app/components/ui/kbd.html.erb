@@ -6,9 +6,10 @@
     <% steps.each_with_index do |combo, step| %>
       <% if step.positive? %><span class="text-[0.85em] opacity-70"><%= t("ui.kbd.then", default: "then") %></span><% end %>
       <span class="inline-flex items-center gap-0.5">
+        <% modified = modified?(combo) %>
         <% combo.each_with_index do |key, index| %>
           <% if index.positive? %><span class="opacity-60 group-data-[platform=mac]/kbd:hidden" aria-hidden="true">+</span><% end %>
-          <% mac, mac_name, other, other_name = key_labels(key, combo) %>
+          <% mac, mac_name, other, other_name = key_labels(key, modified: modified) %>
           <% linux, linux_name = linux_labels(key) %>
           <% if linux %>
             <%= key_tag(mac, mac_name, "hidden group-data-[platform=mac]/kbd:inline-flex") %>
