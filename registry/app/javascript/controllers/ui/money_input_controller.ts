@@ -4,10 +4,13 @@ import { Controller } from '@hotwired/stimulus';
 //
 // Regroups the amount as it's typed and keeps the caret where it was among
 // the digits, so typing in the middle of "1,23,456" doesn't throw it to the
-// end. The hidden field gets the plain number, built from the digits as a
-// string: no floats, so nothing is rounded on the way to the server.
-const MAX_DIGITS = 15;
-
+// end. The hidden field gets the plain number with all its decimals, built from
+// the digits as a string: no floats, so nothing is rounded on the way to the
+// server. It has them while the amount is typed too, for Enter in the field.
+//
+// A change that would give the amount more digits than the component's limit
+// is refused whole, never cut to fit: the field keeps the amount it had.
+type Snapshot = { text: string; start: number; end: number };
 type Amount = { negative: boolean; whole: string; fraction: string; point: boolean };
 
 export default class extends Controller<HTMLElement> {
@@ -16,6 +19,8 @@ export default class extends Controller<HTMLElement> {
     separator: { type: String, default: '.' },
     delimiter: { type: String, default: ',' },
     precision: { type: Number, default: 2 },
+    // The component's MAX_DIGITS, the only place the limit is written.
+    maxDigits: { type: Number, default: Infinity },
     grouping: { type: String, default: 'thousands' },
     negative: Boolean,
     step: { type: String, default: '1' },
@@ -26,9 +31,14 @@ export default class extends Controller<HTMLElement> {
   declare readonly separatorValue: string;
   declare readonly delimiterValue: string;
   declare readonly precisionValue: number;
+  declare readonly maxDigitsValue: number;
   declare readonly groupingValue: string;
   declare readonly negativeValue: boolean;
   declare readonly stepValue: string;
+
+  // The field as it was last shown, to go back to: before a change where the
+  // browser says one is coming, or else after the last one.
+  private before?: Snapshot;
 
   connect() {
     this.element.closest('form')?.addEventListener('reset', this.afterReset);
@@ -42,12 +52,15 @@ export default class extends Controller<HTMLElement> {
     const field = this.fieldTarget;
     const caret = field.selectionStart ?? field.value.length;
     const { amount, kept } = this.read(field.value, caret);
+    if (this.tooLong(amount)) return this.restore();
+
     const text = this.write(amount);
 
     field.value = text;
     const at = this.caretAt(text, kept);
     if (document.activeElement === field) field.setSelectionRange(at, at);
     this.valueTarget.value = this.plain(amount);
+    this.before = { text, start: at, end: at };
   }
 
   // Before a keystroke lands. Backspace just after a delimiter, or Delete
@@ -63,7 +76,19 @@ export default class extends Controller<HTMLElement> {
     }
 
     const { selectionStart: start, selectionEnd: end } = field;
-    if (start === null || start !== end) return;
+    if (start === null || end === null) return;
+
+    // Typed or pasted. Where a drop lands isn't known yet, so that and
+    // anything else that gets past here (autofill) is put back in type().
+    if (event.data && event.inputType !== 'insertFromDrop') {
+      const next = field.value.slice(0, start) + event.data + field.value.slice(end);
+      if (this.tooLong(this.read(next, 0).amount)) {
+        event.preventDefault();
+        return;
+      }
+    }
+    this.before = { text: field.value, start, end };
+    if (start !== end) return;
 
     if (event.inputType === 'deleteContentBackward' && field.value[start - 1] === this.delimiterValue) {
       field.setSelectionRange(start - 1, start - 1);
@@ -80,6 +105,8 @@ export default class extends Controller<HTMLElement> {
 
     event.preventDefault();
     const { amount } = this.read(this.fieldTarget.value, 0);
+    if (this.tooLong(amount)) return;
+
     const scale = 10n ** BigInt(this.precisionValue);
     let minor = this.minor(amount, scale);
     const step = this.minor(this.read(this.stepValue.replace('.', this.separatorValue), 0).amount, scale) || scale;
@@ -94,6 +121,8 @@ export default class extends Controller<HTMLElement> {
       fraction: digits.slice(cut),
       point: this.precisionValue > 0,
     };
+    if (this.tooLong(next)) return;
+
     const text = this.write(next);
     if (text === this.fieldTarget.value) return;
 
@@ -104,9 +133,12 @@ export default class extends Controller<HTMLElement> {
     this.fieldTarget.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  // Leaving the field fills in the decimals: "1,200" becomes "1,200.00".
+  // Leaving the field shows the decimals: "1,200" becomes "1,200.00".
   finish() {
     const { amount } = this.read(this.fieldTarget.value, 0);
+    if (this.tooLong(amount)) return;
+
+    this.before = undefined;
     if (!amount.whole && !amount.fraction) {
       this.fieldTarget.value = '';
       this.valueTarget.value = '';
@@ -149,7 +181,6 @@ export default class extends Controller<HTMLElement> {
           if (amount.fraction.length >= this.precisionValue) return;
           amount.fraction += char;
         } else {
-          if (amount.whole.length >= MAX_DIGITS) return;
           // Leading zeros go, unless the 0 is all there is.
           if (amount.whole === '0') {
             amount.whole = char;
@@ -168,6 +199,23 @@ export default class extends Controller<HTMLElement> {
     return { amount, kept: kept - zeros };
   }
 
+  private tooLong(amount: Amount): boolean {
+    return amount.whole.length > this.maxDigitsValue;
+  }
+
+  // Puts back the amount from before a change that was too long. The hidden
+  // field still has it; the snapshot adds how it was written and the caret.
+  private restore() {
+    const field = this.fieldTarget;
+    const amount = this.valueTarget.value;
+    const { before } = this;
+    const same = before && this.plain(this.read(before.text, 0).amount) === amount ? before : undefined;
+    const text = same?.text ?? this.write(this.read(amount.replace('.', this.separatorValue), 0).amount);
+
+    field.value = text;
+    if (document.activeElement === field) field.setSelectionRange(same?.start ?? text.length, same?.end ?? text.length);
+  }
+
   // An amount in paise or cents, as a whole number.
   private minor(amount: Amount, scale: bigint): bigint {
     const whole = BigInt(amount.whole || '0') * scale;
@@ -182,10 +230,11 @@ export default class extends Controller<HTMLElement> {
     return `${amount.negative ? '-' : ''}${whole}${point}`;
   }
 
+  // What the form posts, in the format the component writes and reads back.
   private plain(amount: Amount): string {
     if (!amount.whole && !amount.fraction) return '';
 
-    const fraction = amount.fraction ? `.${amount.fraction}` : '';
+    const fraction = this.precisionValue > 0 ? `.${amount.fraction.padEnd(this.precisionValue, '0')}` : '';
     return `${amount.negative ? '-' : ''}${amount.whole || '0'}${fraction}`;
   }
 
@@ -220,9 +269,11 @@ export default class extends Controller<HTMLElement> {
     return char === this.separatorValue || (char === '.' && this.delimiterValue !== '.');
   }
 
-  private afterReset = () =>
+  private afterReset = () => {
+    this.before = undefined;
     requestAnimationFrame(() => {
       this.type();
       this.finish();
     });
+  };
 }

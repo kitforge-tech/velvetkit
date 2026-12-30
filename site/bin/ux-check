@@ -13,7 +13,7 @@ done
 [ -n "$chrome" ] || { echo "No Chrome found; set CHROME=/path/to/chrome" >&2; exit 1; }
 
 profile="$(mktemp -d)"
-port=9333
+port="${UX_CHROME_PORT:-9333}"
 "$chrome" --headless=new --disable-gpu --remote-debugging-port=$port --user-data-dir="$profile" about:blank >/dev/null 2>&1 &
 chrome_pid=$!
 trap 'kill $chrome_pid 2>/dev/null; rm -rf "$profile"' EXIT
@@ -24,4 +24,4 @@ for _ in $(seq 1 50); do
 done
 ws="$(curl -s "http://localhost:$port/json/list" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).find(t=>t.type==="page").webSocketDebuggerUrl))')"
 
-node test/ux/ux_check.mjs "$ws"
+node "test/ux/${1:-ux_check}.mjs" "$ws"
