@@ -39,6 +39,14 @@ class UI::DatePickerTest < ViewComponent::TestCase
     assert_equal "numeric", typed.first[:inputmode]
   end
 
+  def test_text_that_is_not_a_date_is_shown_as_given
+    [ "soon", "2026-08-15#{' ' * 120}" ].each do |value|
+      render_picker(name: "d", value: value)
+      assert_equal value, typed.first.value
+      assert_equal value, hidden("d").value
+    end
+  end
+
   def test_both_fields_are_empty_without_a_value
     render_picker(name: "d")
     assert_equal "", typed.first.value.to_s
