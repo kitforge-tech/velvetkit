@@ -3,6 +3,9 @@
 # One turn in a chat: the person's message, or the agent's reply with its
 # actions. A thread of turns is the chat's job.
 #
+# Treat a reply like text from a visitor. Before you show formatted text, read
+# "Text from a model" in the guide: https://velvetkit.com/docs/ai_components
+#
 #   <%= render(UI::Message.new(align: :end)) do |message| %>
 #     <% message.with_content do %>
 #       <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |b| b.with_content { "When does Spring Camp start?" } } %>

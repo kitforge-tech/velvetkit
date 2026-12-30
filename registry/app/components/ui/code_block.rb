@@ -13,6 +13,9 @@
 # The parts are all optional: a block can be only a UI::CodeBlock::Content.
 # The kit has no highlighter. For colours, pass the HTML of your own
 # highlighter (Rouge, for example) to UI::CodeBlock::Content as html_safe markup.
+# Do that only when the highlighter escapes the code. For code that a model
+# wrote, read "Text from a model" in the guide:
+# https://velvetkit.com/docs/ai_components
 class UI::CodeBlock < UI::Base
   # The ring is on the root, because the root clips what is inside it.
   CLASSES = "group/code-block w-full min-w-0 overflow-hidden rounded-lg border bg-muted/50 text-foreground " \

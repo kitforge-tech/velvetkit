@@ -83,13 +83,20 @@
   </section>
 
   <section class="space-y-4">
+    <h2 id="keep-the-form" class="text-2xl font-semibold tracking-tight">Keep the text in the box</h2>
+    <p class="text-muted-foreground">Prompt Input keeps what a person types only while the same form stays on the page. A stream that replaces or updates the form, a frame around it, a redirect, a morph refresh or a page with status 422 starts with an empty box. Add the messages with Turbo Streams, keep the form, and change only its status attribute. <%= link_to "The notes of Prompt Input", component_path("prompt_input", anchor: "notes"), class: "text-primary underline-offset-4 hover:underline dark:text-fuchsia-300" %> have the code, and show how to give the text back on a 422 page.</p>
+  </section>
+
+  <section class="space-y-4">
     <h2 id="model-text" class="text-2xl font-semibold tracking-tight">Text from a model</h2>
     <p class="text-muted-foreground">Treat the text of a model like text from a visitor. It can repeat words from a page or a file that you do not control. The components escape plain text. When you show formatted text, your app does the rest:</p>
     <ul class="space-y-2 text-sm">
       <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Turn the Markdown into HTML first, and sanitize that HTML after. Text that is clean before this step may not be clean after it.</span></li>
-      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Remove images from other sites, or load them through your own server. A browser fetches an image without a click.</span></li>
-      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Permit only <code class="font-mono">http</code> and <code class="font-mono">https</code> links in the text. Item, Marker, Bubble and Inline Citation check the address that you give them.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Name the tags that you permit, and permit only the <code class="font-mono">href</code> attribute, as in the code below. A class or a style from the text could cover other parts of your page.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Remove images from other sites, or permit only named hosts. A browser fetches an image without a click.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Permit only <code class="font-mono">http</code> and <code class="font-mono">https</code> links in the text. Item, Marker, Bubble and Inline Citation check the address that you give them. The <code class="font-mono">sanitize</code> helper keeps some other links, such as <code class="font-mono">mailto:</code> and <code class="font-mono">tel:</code>, so remove those yourself.</span></li>
       <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Use <code class="font-mono">html_safe</code> only for the output of a highlighter that escapes the code, such as Rouge. Never use it on the text of a model.</span></li>
     </ul>
+    <%= code_block(snippet("model_text.html.erb"), label: "app/views/messages/_message.html.erb") %>
   </section>
 </article>

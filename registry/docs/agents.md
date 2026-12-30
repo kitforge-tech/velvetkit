@@ -66,11 +66,20 @@ page or a file the app doesn't control. Components escape plain text. When you
 show formatted text:
 
 - Turn Markdown into HTML first, then sanitize the HTML. Never the other way round.
-- Remove images from other sites, or load them through the app's own server.
+- Name the tags to permit, and permit only the `href` attribute, as in the code
+  below. A class or a style from the text could cover other parts of the page.
+- Remove images from other sites, or permit only named hosts.
 - Permit only `http` and `https` links. `UI::Item`, `UI::Marker`,
   `UI::Bubble::Content` and `UI::InlineCitation` check the address they get.
+  `sanitize` keeps some other links, such as `mailto:` and `tel:`, so remove
+  those yourself.
 - Use `html_safe` only for the output of a highlighter that escapes the code,
   such as Rouge in a `UI::CodeBlock::Content`.
+
+```erb
+<%# html is what your Markdown library made from the text of the model. %>
+<%= sanitize html, tags: %w[p br strong em ul ol li blockquote pre code a], attributes: %w[href] %>
+```
 
 ## Components installed here
 
