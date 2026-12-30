@@ -14,7 +14,7 @@ class UI::Trace::Line < UI::Base
         none:    "",
         running: "",
         error:   "text-destructive",
-        pending: "text-muted-foreground/60"
+        pending: "text-muted-foreground"
       }
     },
     defaults: { status: :none }

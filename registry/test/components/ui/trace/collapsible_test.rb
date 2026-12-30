@@ -53,4 +53,8 @@ class UI::Trace::CollapsibleTest < ViewComponent::TestCase
     assert_includes details[:class].split, "mt-2"
     assert_equal "trace-collapsible", details["data-slot"]
   end
+
+  def test_a_long_word_in_the_detail_wraps
+    assert_includes UI::Trace::Collapsible::CONTENT.split, "[overflow-wrap:anywhere]"
+  end
 end

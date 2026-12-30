@@ -276,7 +276,8 @@ select:-webkit-autofill {
   to { transform: translateX(250%); }
 }
 
-/* UI::Trace::Title while its line is running: a light band sweeping across. */
+/* UI::Trace, UI::Marker and UI::Attachment while something is in progress: a
+   light band sweeping across the text. */
 @keyframes velvetkit-shimmer {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }

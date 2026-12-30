@@ -26,11 +26,12 @@ class UI::Trace::LineTest < ViewComponent::TestCase
     end
   end
 
-  def test_error_is_destructive_and_pending_is_dimmed
+  def test_error_is_destructive_and_pending_keeps_the_readable_muted_colour
     render_inline(UI::Trace::Line.new(status: :error)) { "x" }
     assert_includes page.find("[data-slot='trace-line']")[:class].split, "text-destructive"
     render_inline(UI::Trace::Line.new(status: :pending)) { "x" }
-    assert_includes page.find("[data-slot='trace-line']")[:class].split, "text-muted-foreground/60"
+    assert_includes page.find("[data-slot='trace-line']")[:class].split, "text-muted-foreground"
+    assert_no_selector "[class*='text-muted-foreground/']"
   end
 
   def test_unknown_status_is_done_work

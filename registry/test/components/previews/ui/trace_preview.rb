@@ -5,7 +5,7 @@ class UI::TracePreview < ViewComponent::Preview
   # @param status select { choices: [none, running, error, pending] }
   # @param title text
   # @param description text
-  def playground(status: :running, title: "Running pnpm build", description: "")
+  def playground(status: :running, title: "Checking consent forms", description: "")
     status = status.to_s == "none" ? nil : status.to_sym
     render(UI::Trace.new) do
       render(UI::Trace::Line.new(status: status)) do

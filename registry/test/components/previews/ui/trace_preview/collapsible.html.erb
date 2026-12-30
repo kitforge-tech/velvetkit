@@ -3,18 +3,18 @@
     <% row.with_trigger do %>
       <%= render(UI::Trace::Line.new) do %>
         <%= render(UI::Trace::Icon.new(name: "file-text")) %>
-        <%= render(UI::Trace::Title.new) { "Ran node --version" } %>
+        <%= render(UI::Trace::Title.new) { "Checked the camp dates" } %>
       <% end %>
     <% end %>
-    v24.18.0
+    Spring Camp starts on 14 March and runs for three days.
   <% end %>
   <%= render(UI::Trace::Collapsible.new(open: true)) do |row| %>
     <% row.with_trigger do %>
       <%= render(UI::Trace::Line.new(status: :running)) do %>
         <%= render(UI::Trace::Icon.new) { render(UI::Spinner.new(size: :sm)) } %>
-        <%= render(UI::Trace::Title.new) { "Thinking about the settings dialog" } %>
+        <%= render(UI::Trace::Title.new) { "Comparing the two sign-up lists" } %>
       <% end %>
     <% end %>
-    The dialog needs a trigger in the gear button, and the form should save on submit.
+    The March list has three names that are not in the February list.
   <% end %>
 <% end %>

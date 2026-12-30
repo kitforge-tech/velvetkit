@@ -26,6 +26,7 @@ chevron-down: { tabler: chevron-down, phosphor: caret-down }
 chevron-left: { tabler: chevron-left, phosphor: caret-left }
 chevron-right: { tabler: chevron-right, phosphor: caret-right }
 chevrons-up-down: { tabler: selector, phosphor: caret-up-down }
+circle: { tabler: circle, phosphor: circle }
 circle-alert: { tabler: alert-circle, phosphor: warning-circle }
 circle-check: { tabler: circle-check, phosphor: check-circle }
 clipboard-paste: { tabler: clipboard, phosphor: clipboard }
