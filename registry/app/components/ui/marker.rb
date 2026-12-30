@@ -22,8 +22,11 @@
 # announces it politely. A separator with text needs no role: do not add
 # `role="separator"`, which would hide its text. A marker that goes somewhere
 # takes `href:` and becomes a link, with the focus ring; `tag: :button` makes a
-# button.
+# button. An address that is not http, https, mailto, a path or an anchor makes
+# no link.
 class UI::Marker < UI::Base
+  include UI::Base::SafeHref
+
   VARIANTS = %i[default separator].freeze
 
   variants(
@@ -39,8 +42,8 @@ class UI::Marker < UI::Base
 
   def initialize(variant: :default, tag: :div, href: nil, class: nil, **html_attrs)
     @variant    = VARIANTS.include?(variant&.to_sym) ? variant.to_sym : :default
-    @tag        = href ? :a : (tag || :div).to_sym
-    @href       = href
+    @href       = safe_href(href)
+    @tag        = @href ? :a : (tag || :div).to_sym
     @user_class = binding.local_variable_get(:class)
     @html_attrs = html_attrs
   end

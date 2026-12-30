@@ -23,11 +23,14 @@ require "uri"
 # the sentence in a <div>, as above. For several sources on one claim, put one
 # chip after another.
 class UI::InlineCitation < UI::Base
+  include UI::Base::SafeHref
+
   CHIP = "mx-0.5 inline-flex h-5 items-center rounded-md bg-secondary px-1.5 align-baseline text-xs font-medium " \
          "text-secondary-foreground transition-colors hover:bg-secondary/80 #{UI::Base::FOCUS_RING}"
 
   def initialize(url:, title: nil, description: nil, quote: nil, class: nil, **html_attrs)
     @url         = url.to_s
+    @href        = safe_href(url)
     @title       = title
     @description = description
     @quote       = quote
@@ -37,8 +40,9 @@ class UI::InlineCitation < UI::Base
 
   def uri
     @uri ||= begin
-      parsed = URI.parse(@url)
-      parsed if %w[http https].include?(parsed.scheme&.downcase) && parsed.host.present?
+      parsed = URI.parse(@href.to_s)
+      # A source is a page on the web, so a path or a mailto address is not one.
+      parsed if parsed.is_a?(URI::HTTP) && parsed.host.present?
     rescue URI::InvalidURIError
       nil
     end

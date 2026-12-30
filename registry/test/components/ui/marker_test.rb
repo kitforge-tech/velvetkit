@@ -54,4 +54,15 @@ class UI::MarkerTest < ViewComponent::TestCase
     render_inline(UI::Marker.new) { "x" }
     refute_includes page.find("[data-slot='marker']")[:class].split, "focus:ring-2"
   end
+
+  def test_only_a_safe_address_makes_a_link
+    render_inline(UI::Marker.new(href: "javascript:void(0)")) { "x" }
+    assert_no_selector "a"
+    assert_equal "div", page.find("[data-slot='marker']").tag_name
+    refute_includes page.find("[data-slot='marker']")[:class].split, "focus:ring-2"
+    [ "https://example.org", "mailto:camp@example.org", "/events", "#dates" ].each do |href|
+      render_inline(UI::Marker.new(href: href)) { "x" }
+      assert_equal href, page.find("a[data-slot='marker']")[:href]
+    end
+  end
 end

@@ -50,4 +50,15 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
     refute_includes node[:class].split, "px-3.5"
     assert_equal "Reply", node["aria-label"]
   end
+
+  def test_only_a_safe_address_makes_a_link
+    render_inline(UI::Bubble::Content.new(href: "javascript:void(0)")) { "x" }
+    assert_no_selector "a"
+    assert_equal "div", page.find("[data-slot='bubble-content']").tag_name
+    refute_includes page.find("[data-slot='bubble-content']")[:class].split, "focus:ring-2"
+    [ "https://example.org", "mailto:camp@example.org", "/events", "#dates" ].each do |href|
+      render_inline(UI::Bubble::Content.new(href: href)) { "x" }
+      assert_equal href, page.find("a[data-slot='bubble-content']")[:href]
+    end
+  end
 end

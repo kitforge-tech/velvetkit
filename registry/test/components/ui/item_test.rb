@@ -66,4 +66,15 @@ class UI::ItemTest < ViewComponent::TestCase
     assert_equal "7", node["data-id"]
     assert_equal "item", node["data-slot"]
   end
+
+  def test_only_a_safe_address_makes_a_link
+    render_inline(UI::Item.new(href: "javascript:void(0)")) { "x" }
+    assert_no_selector "a"
+    assert_equal "div", page.find("[data-slot='item']").tag_name
+    refute_includes page.find("[data-slot='item']")[:class].split, "focus:ring-2"
+    [ "https://example.org", "mailto:camp@example.org", "/events", "#dates" ].each do |href|
+      render_inline(UI::Item.new(href: href)) { "x" }
+      assert_equal href, page.find("a[data-slot='item']")[:href]
+    end
+  end
 end

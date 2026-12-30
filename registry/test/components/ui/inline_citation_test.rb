@@ -64,4 +64,11 @@ class UI::InlineCitationTest < ViewComponent::TestCase
     cite(class: "ms-2")
     assert_includes page.find("a[data-slot='inline-citation']", visible: :all)[:class].split, "ms-2"
   end
+
+  def test_a_source_is_a_web_page
+    [ "mailto:camp@example.org", "/events/1", "#dates" ].each do |other|
+      render_inline(UI::InlineCitation.new(url: other, title: "T"))
+      assert_no_selector "a[href]", visible: :all
+    end
+  end
 end
