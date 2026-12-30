@@ -1,4 +1,5 @@
 require "test_helper"
+require "action_view/testing/resolvers"
 
 # The examples of the AI components, as the docs and Lookbook show them.
 class AiExamplesTest < ActionDispatch::IntegrationTest
@@ -70,5 +71,57 @@ class AiExamplesTest < ActionDispatch::IntegrationTest
     assert_select "h2#model-text", text: "Text from a model"
     get llms_full_path
     assert_includes response.body, "## Text from a model"
+  end
+
+  test "the questionnaire needs an answer to send, and skip does not send" do
+    get component_path("radio_group")
+    assert_select "form:has(input[name=answer])" do
+      assert_select "input[type=radio][name=answer][required]", 3
+      assert_select "button[type=button]", text: "Skip"
+      assert_select "button[type=submit]", text: "Send answer"
+    end
+  end
+
+  test "the working example has an empty box" do
+    get "/lookbook/preview/ui/prompt_input/working"
+    assert_equal "", css_select("textarea").text.strip
+  end
+
+  test "the code for a model's text keeps named tags and only the address of a link" do
+    code = Rails.root.join("app/views/docs/snippets/model_text.html.erb.txt").read
+    html = %(<p id="a">Hi</p><a class="fixed" style="top:0" title="b" href="https://example.org/camp">camp</a><img src="https://example.org/a.png">)
+    shown = ApplicationController.render(inline: code.gsub("html,", "local_assigns[:html],"), locals: { html: html }, layout: false)
+    assert_equal %(<p>Hi</p><a href="https://example.org/camp">camp</a>), shown.strip
+
+    get doc_path("ai_components")
+    assert_select "code", text: /sanitize html, tags:/
+    assert_select "a[href='#{component_path("prompt_input", anchor: "notes")}']"
+    get llms_full_path
+    assert_includes response.body, code
+  end
+
+  # The code in the notes of Prompt Input. test/ux/ai_check.mjs runs its
+  # JavaScript in a browser with the same stream.
+  test "the stream in the prompt input notes adds a message and sets the status" do
+    code = Velvetkit::Reference.new("prompt_input").notes.lines.grep(/<%= turbo_stream/).map(&:strip).join("\n")
+    message = Class.new { def to_partial_path = "messages/message" }.new
+    paths = ActionView::FixtureResolver.new("messages/_message.html.erb" => "<p>first</p>")
+    view = ApplicationController.new.tap { |controller| controller.request = ActionDispatch::TestRequest.create }.view_context
+    view.lookup_context.prepend_view_paths([ paths ])
+    view.instance_variable_set(:@message, message)
+    streams = Nokogiri::HTML5.fragment(view.render(inline: code)).css("turbo-stream")
+
+    assert_equal %w[append prompt_status], streams.pluck("action")
+    assert_equal %w[messages chat-form], streams.pluck("target")
+    assert_equal "submitted", streams.last["status"]
+  end
+
+  test "the text box in the prompt input notes gives the sent text back" do
+    code = Velvetkit::Reference.new("prompt_input").notes[/<%= render\(UI::PromptInput::Textarea\.new\(value: .*?%>/]
+    { { message: "first <b>" } => "first <b>", {} => "" }.each do |params, text|
+      view = ApplicationController.new.tap { |controller| controller.request = ActionDispatch::TestRequest.create }.view_context
+      view.controller.params = ActionController::Parameters.new(params)
+      assert_equal text, Nokogiri::HTML5.fragment(view.render(inline: code)).at_css("textarea").text.strip
+    end
   end
 end

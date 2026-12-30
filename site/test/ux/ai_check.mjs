@@ -35,11 +35,11 @@ const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { wid
 const ring = (expr) => run(`(() => { const m = [...getComputedStyle(${expr}).boxShadow.matchAll(/0px 0px 0px ([\\d.]+)px/g)].map(x => +x[1]); return m.length ? Math.max(...m) : 0; })()`);
 
 // Answers the posts to /ux-chat in the page, in place of a server: the reply
-// waits until the check calls __reply(status).
+// waits until the check calls __reply(status, body, type).
 const CHAT = `(() => { const real = window.fetch; window.__posts = [];
   window.fetch = (url, options) => String(url.url || url).includes("/ux-chat")
     ? new Promise((resolve) => { window.__posts.push([...options.body.entries()].filter(([k]) => k === "message").map(([, v]) => v));
-        window.__reply = (status) => resolve(new Response("", { status, headers: { "Content-Type": "text/vnd.turbo-stream.html" } })); })
+        window.__reply = (status, body = "", type = "text/vnd.turbo-stream.html") => { const r = new Response(body, { status, headers: { "Content-Type": type } }); Object.defineProperty(r, "url", { value: location.href }); resolve(r); }; })
     : real(url, options); })()`;
 const useChat = () => run(`(() => { const f = document.getElementById("chat"); f.action = "/ux-chat"; f.removeAttribute("onsubmit"); window.__posts.length = 0; const b = f.querySelector("textarea"); b.value = ""; b.focus(); return true; })()`);
 const box = () => run(`document.querySelector("#chat textarea").value`);
@@ -100,8 +100,69 @@ ws.onopen = async () => {
     const above = await run(`(() => { const s = document.querySelector("[data-slot=suggestion][form=chat]").getBoundingClientRect(); return s.bottom <= document.getElementById("chat").getBoundingClientRect().top; })()`);
     check("the suggestions still show above the box", above);
 
+    // 4b. The pattern in the notes: its own code sets the status, and the form
+    //     and the text in it stay.
+    await visit("/docs/components/prompt_input");
+    const js = await run(`document.querySelector("#notes ~ * .whitespace-pre-wrap, section:has(#notes) .whitespace-pre-wrap").textContent.match(/Turbo\\.StreamActions[\\s\\S]*?\\n  }\\n/)[0]`);
+    await visit("/docs/components/suggestion");
+    await useChat();
+    await run(`(() => { ${js}\n const f = document.getElementById("chat"); f.__same = true; f.insertAdjacentHTML("beforebegin", '<div id="messages"></div>'); })()`);
+    const stream = (status, text) => `<turbo-stream action="append" target="messages"><template><p>${text}</p></template></turbo-stream><turbo-stream action="prompt_status" target="chat" status="${status}"><template></template></turbo-stream>`;
+    const state = () => run(`(() => { const f = document.getElementById("chat"); return [f.__same === true, f.dataset.status, document.getElementById("messages").textContent, f.querySelector("textarea").value].join("|"); })()`);
+    const before = await run("window.__posts.length");
+    await type("first");
+    await key("Enter", "Enter", 13);
+    await until(`window.__posts.length === ${before + 1}`);
+    await type("second");
+    await run(`window.__reply(200, ${JSON.stringify(stream("submitted", "first"))})`);
+    await until(`document.getElementById("chat").dataset.status === "submitted"`);
+    await sleep(100);
+    const waiting = await state();
+    check("the code in the notes: the message is added, the form and a draft stay", waiting === "true|submitted|first|second" && (await sendButton()).label === "Stop", waiting);
+    await run(`Turbo.renderStreamMessage(${JSON.stringify(stream("ready", " reply"))})`);
+    await until(`document.getElementById("chat").dataset.status === "ready"`);
+    const done = await state();
+    check("the code in the notes: ready again, and the draft can be sent", done === "true|ready|first reply|second" && !(await sendButton()).off && (await sendButton()).label === "Send", done);
+
+    // 4c. A page with status 422 gives the sent text back with a value.
+    const page422 = (value) => run(`(() => { const d = new DOMParser().parseFromString(document.documentElement.outerHTML, "text/html"); const f = d.getElementById("chat"); f.__same = undefined; f.querySelector("textarea").textContent = ${JSON.stringify(value)}; window.__reply(422, "<!DOCTYPE html>" + d.documentElement.outerHTML, "text/html; charset=utf-8"); })()`);
+    await key("Enter", "Enter", 13);
+    await until(`window.__posts.length === ${before + 2}`);
+    await page422("second");
+    await until(`document.getElementById("chat").__same !== true`);
+    await until(`!document.querySelector("#chat [data-slot=prompt-input-submit]").disabled`);
+    const given = await state();
+    check("a 422 page gives the text back with value:", given.startsWith("false|ready|") && given.endsWith("|second") && !(await sendButton()).off, given);
+
+    // 4d. A morph copies the server's attributes, and the button stays off
+    //     while the box is empty.
+    const morphed = await run(`(async () => { const f = document.getElementById("chat"); const b = f.querySelector("textarea"); b.value = ""; b.dispatchEvent(new Event("input", { bubbles: true }));
+      const off = f.querySelector("[data-slot=prompt-input-submit]").disabled; const copy = f.cloneNode(true); copy.querySelector("[data-slot=prompt-input-submit]").removeAttribute("disabled"); copy.querySelector("textarea").textContent = "";
+      window.__morphs = 0; f.addEventListener("turbo:morph-element", () => window.__morphs++); f.__kept = true;
+      Turbo.renderStreamMessage('<turbo-stream action="replace" method="morph" target="chat"><template>' + copy.outerHTML + '</template></turbo-stream>');
+      await new Promise((r) => setTimeout(r, 300)); const now = document.getElementById("chat"); return [off, now.__kept === true, window.__morphs > 0, now.querySelector("[data-slot=prompt-input-submit]").disabled].join(); })()`);
+    check("the send button stays off after a morph with an empty box", morphed === "true,true,true,true", morphed);
+
+    // 4e. The questionnaire: Send needs an answer, Skip does not.
+    await visit("/docs/components/radio_group");
+    const asked = await run(`(() => { const f = document.querySelector("form:has(input[name=answer])"); const by = (t) => [...f.querySelectorAll("button")].find((b) => b.textContent.trim() === t); const log = { submits: 0, invalid: 0, skips: 0 };
+      f.addEventListener("submit", (e) => { e.preventDefault(); log.submits++; }); f.addEventListener("invalid", () => log.invalid++, true); by("Skip").addEventListener("click", () => log.skips++);
+      by("Skip").click(); const skip = { ...log }; by("Send answer").click(); const empty = { ...log }; f.querySelector("input[name=answer]").click(); by("Send answer").click(); return JSON.stringify([skip, empty, log].map((l) => [l.skips, l.invalid > 0, l.submits])); })()`);
+    check("skip works with no answer, and send needs one", asked === "[[1,false,0],[1,true,0],[1,true,1]]", asked);
+
+    // 5a. Text that is cut with "…" keeps the bottom of its letters: the line is
+    //     at least as high as the font.
+    for (const [name, page, sel] of [["Context Chip", "badge", "[aria-labelledby=context-label] span.truncate"], ["Inline Citation", "inline_citation", "a[data-slot=inline-citation] > span.truncate"], ["Code Block title", "code_block", "[data-slot=code-block-title]"],
+      ["Attachment", "attachment", "[data-slot=attachment-title], [data-slot=attachment-description]"], ["Trace title", "trace", "[data-slot=trace-title]"], ["Marker link", "marker", "a[data-slot=marker] [data-slot=marker-content]"]]) {
+      await visit("/docs/components/" + page);
+      const short = await run(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e) => e.clientHeight).map((e) => { const s = getComputedStyle(e); const c = document.createElement("canvas").getContext("2d"); c.font = [s.fontWeight, s.fontSize, s.fontFamily].join(" "); const m = c.measureText("pg"); const line = parseFloat(s.lineHeight), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+        return Math.round(((line - a - d) / 2 + d - m.actualBoundingBoxDescent) * 10) / 10; })`);
+      check(`${name}: the letters are not cut at the bottom`, short.length > 0 && Math.min(...short) >= 0, `${short.length} texts, ${Math.min(...short)}px to spare`);
+    }
+
     // 5. A focus ring has room: nothing that clips cuts its first item.
     const room = (list, item) => run(`(() => { const l = document.querySelector(${JSON.stringify(list)}); const a = l.getBoundingClientRect(), b = l.querySelector(${JSON.stringify(item)}).getBoundingClientRect(); return Math.min(b.left - a.left, b.top - a.top); })()`);
+    await visit("/docs/components/suggestion");
     const row = await room("[data-slot=suggestion-list][data-orientation=horizontal]", "[data-slot=suggestion]");
     check("the scrolling row of suggestions has room for the ring", row >= 3, `${row}px`);
     await visit("/docs/components/attachment");
