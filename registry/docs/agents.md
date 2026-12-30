@@ -78,7 +78,9 @@ show formatted text:
 
 ```erb
 <%# html is what your Markdown library made from the text of the model. %>
-<%= sanitize html, tags: %w[p br strong em ul ol li blockquote pre code a], attributes: %w[href] %>
+<%= sanitize html,
+      tags: %w[p br strong em ul ol li blockquote pre code a],
+      attributes: %w[href] %>
 ```
 
 ## Components installed here

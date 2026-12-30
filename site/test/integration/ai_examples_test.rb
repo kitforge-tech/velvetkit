@@ -94,7 +94,7 @@ class AiExamplesTest < ActionDispatch::IntegrationTest
     assert_equal %(<p>Hi</p><a href="https://example.org/camp">camp</a>), shown.strip
 
     get doc_path("ai_components")
-    assert_select "code", text: /sanitize html, tags:/
+    assert_select "code", text: /sanitize html,\s+tags:/
     assert_select "a[href='#{component_path("prompt_input", anchor: "notes")}']"
     get llms_full_path
     assert_includes response.body, code
