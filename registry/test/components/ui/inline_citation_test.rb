@@ -71,4 +71,16 @@ class UI::InlineCitationTest < ViewComponent::TestCase
       assert_no_selector "a[href]", visible: :all
     end
   end
+
+  def test_nothing_follows_the_chip_so_a_full_stop_can
+    html = vc_test_controller.view_context.render(UI::InlineCitation.new(url: "https://example.org", title: "T"))
+    assert_equal html.rstrip, html
+  end
+
+  def test_a_long_site_name_ends_with_an_ellipsis
+    cite
+    link = page.find("a[data-slot='inline-citation']", visible: :all)
+    assert_includes link[:class].split, "max-w-full"
+    assert_equal "example.org", link.find("span.truncate", visible: :all).text(:all)
+  end
 end
