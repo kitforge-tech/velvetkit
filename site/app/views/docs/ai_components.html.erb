@@ -81,4 +81,15 @@
       <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>The permission check on every action. An agent must never do more than the person can.</span></li>
     </ul>
   </section>
+
+  <section class="space-y-4">
+    <h2 id="model-text" class="text-2xl font-semibold tracking-tight">Text from a model</h2>
+    <p class="text-muted-foreground">Treat the text of a model like text from a visitor. It can repeat words from a page or a file that you do not control. The components escape plain text. When you show formatted text, your app does the rest:</p>
+    <ul class="space-y-2 text-sm">
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Turn the Markdown into HTML first, and sanitize that HTML after. Text that is clean before this step may not be clean after it.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Remove images from other sites, or load them through your own server. A browser fetches an image without a click.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Permit only <code class="font-mono">http</code> and <code class="font-mono">https</code> links in the text. Item, Marker, Bubble and Inline Citation check the address that you give them.</span></li>
+      <li class="flex gap-3"><%= render(UI::Icon.new(name: "check", size: :sm, class: "mt-0.5 text-primary dark:text-fuchsia-300")) %><span>Use <code class="font-mono">html_safe</code> only for the output of a highlighter that escapes the code, such as Rouge. Never use it on the text of a model.</span></li>
+    </ul>
+  </section>
 </article>

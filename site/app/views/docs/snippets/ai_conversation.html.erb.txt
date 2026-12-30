@@ -1,18 +1,47 @@
 <%= render(UI::Message.new(align: :end)) do |message| %>
   <% message.with_content do %>
     <%= render(UI::Bubble.new(variant: :muted, align: :end)) do |bubble| %>
-      <% bubble.with_content { "When does Spring Camp start?" } %>
+      <% bubble.with_content { "When does Spring Camp start, and who is still waiting for approval?" } %>
     <% end %>
+  <% end %>
+<% end %>
+
+<%= render(UI::Trace.new) do %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "search")) %>
+    <%= render(UI::Trace::Title.new) { "Searched the camp notes" } %>
+    <%= render(UI::Trace::Description.new) { "3 results" } %>
+  <% end %>
+  <%= render(UI::Trace::Line.new) do %>
+    <%= render(UI::Trace::Icon.new(name: "file-text")) %>
+    <%= render(UI::Trace::Title.new) { "Read the volunteer list" } %>
   <% end %>
 <% end %>
 
 <%= render(UI::Message.new) do |message| %>
   <% message.with_content do |content| %>
-    <p class="text-sm leading-relaxed">Spring Camp starts on 14 March and runs for three days. 42 volunteers have signed up so far.</p>
+    <div class="text-sm leading-relaxed">
+      Spring Camp starts on 14 March and runs for three days
+      <%= render(UI::InlineCitation.new(url: "https://www.example.org/spring-camp", title: "Spring Camp 2027",
+                                        description: "Dates, places and how to sign up.")) %>.
+      42 volunteers have signed up so far, and 3 are waiting for your approval.
+    </div>
     <% content.with_footer do %>
       <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Copy" })) { render(UI::Icon.new(name: :copy, size: :sm)) } %>
       <%= render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Retry" })) { render(UI::Icon.new(name: "rotate-cw", size: :sm)) } %>
     <% end %>
+  <% end %>
+<% end %>
+
+<%= render(UI::Item.new(variant: :outline, size: :sm, role: "group", aria: { label: "Approval needed" })) do %>
+  <%= render(UI::Item::Media.new(variant: :icon)) { render(UI::Icon.new(name: "circle-alert")) } %>
+  <%= render(UI::Item::Content.new(class: "basis-48")) do %>
+    <%= render(UI::Item::Title.new) { "Approve 3 volunteers for Spring Camp?" } %>
+    <%= render(UI::Item::Description.new(class: "line-clamp-none")) { "Asha Rao, Daniel Kim and Meera Shah will get an email with the event details." } %>
+  <% end %>
+  <%= render(UI::Item::Actions.new(class: "ms-auto")) do %>
+    <%= render(UI::Button.new(size: :sm, variant: :outline)) { "Deny" } %>
+    <%= render(UI::Button.new(size: :sm)) { "Approve" } %>
   <% end %>
 <% end %>
 

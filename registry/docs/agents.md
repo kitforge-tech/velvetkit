@@ -59,6 +59,19 @@ component fits, and never build a second version of a component that exists.
 8. **Links that look like buttons** use `UI::Link.new(href:, variant:, button_variant: true)`.
    Without `button_variant: true` a link is styled as text.
 
+## Text from a model
+
+Treat text from a model like text from a visitor: it can repeat words from a
+page or a file the app doesn't control. Components escape plain text. When you
+show formatted text:
+
+- Turn Markdown into HTML first, then sanitize the HTML. Never the other way round.
+- Remove images from other sites, or load them through the app's own server.
+- Permit only `http` and `https` links. `UI::Item`, `UI::Marker`,
+  `UI::Bubble::Content` and `UI::InlineCitation` check the address they get.
+- Use `html_safe` only for the output of a highlighter that escapes the code,
+  such as Rouge in a `UI::CodeBlock::Content`.
+
 ## Components installed here
 
 Each section below lists a component's arguments, slots and working
