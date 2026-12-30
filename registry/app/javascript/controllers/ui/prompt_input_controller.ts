@@ -6,6 +6,10 @@ import { Controller } from '@hotwired/stimulus';
 // an input method composition does not send. While the agent works, Enter does
 // nothing and the send button is Stop: a click dispatches `stop` for the app
 // to act on. The button is off while the box is empty.
+//
+// With Turbo, the box empties when a message is sent, so what the person types
+// next is a new draft and stays. A send that fails puts the message back, and
+// until the send ends a second one waits.
 export default class extends Controller<HTMLFormElement> {
   static targets = ['textarea', 'submit'];
   static values = { status: { type: String, default: 'ready' } };
@@ -16,7 +20,11 @@ export default class extends Controller<HTMLFormElement> {
   declare readonly submitTarget: HTMLButtonElement;
   declare statusValue: string;
 
+  private sending = false;
+  private sent = '';
+
   connect() {
+    this.sending = false;
     this.statusValueChanged();
   }
 
@@ -31,7 +39,7 @@ export default class extends Controller<HTMLFormElement> {
     if (event.isComposing || event.keyCode === 229) return;
 
     event.preventDefault();
-    if (this.active || !this.hasText) return;
+    if (this.active || this.sending || !this.hasText) return;
     this.element.requestSubmit();
   }
 
@@ -41,14 +49,34 @@ export default class extends Controller<HTMLFormElement> {
     this.dispatch('stop');
   }
 
-  // Block a second send while the agent still works.
+  // Block a second send while the first is on its way or the agent still works.
   guard(event: Event) {
-    if (this.active) event.preventDefault();
+    if (this.active || this.sending) event.preventDefault();
+  }
+
+  // Turbo has read the fields by now. A UI::Suggestion sends its own text in
+  // place of the box's, so a draft in the box was not sent and is left alone.
+  started(event: Event) {
+    this.sending = true;
+    this.sent = '';
+    const submitter = (event as CustomEvent).detail?.formSubmission?.submitter as HTMLButtonElement | undefined;
+    if (this.hasTextareaTarget && submitter?.name !== this.textareaTarget.name) {
+      this.sent = this.textareaTarget.value;
+      this.textareaTarget.value = '';
+    }
+    this.sync();
   }
 
   reset(event: Event) {
-    if (!(event as CustomEvent).detail?.success) return;
-    this.element.reset();
+    this.sending = false;
+    const draft = this.hasTextareaTarget ? this.textareaTarget.value : '';
+    if ((event as CustomEvent).detail?.success) {
+      this.element.reset();
+      this.write(draft);
+    } else {
+      this.write([this.sent, draft].filter((text) => text.trim()).join('\n'));
+    }
+    this.sent = '';
     this.sync();
   }
 
@@ -61,7 +89,11 @@ export default class extends Controller<HTMLFormElement> {
 
     button.type = active ? 'button' : 'submit';
     button.setAttribute('aria-label', active ? stop : send);
-    button.disabled = !active && !this.hasText;
+    button.disabled = !active && (this.sending || !this.hasText);
+  }
+
+  private write(text: string) {
+    if (this.hasTextareaTarget && this.textareaTarget.value !== text) this.textareaTarget.value = text;
   }
 
   private get active() {

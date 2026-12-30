@@ -108,4 +108,18 @@ class UI::PromptInputTest < ViewComponent::TestCase
   ensure
     I18n.enforce_available_locales = enforced
   end
+
+  def test_an_error_has_a_destructive_border
+    render_input(status: "error")
+    form = page.find("form")
+    assert_equal "error", form["data-status"]
+    assert_includes form[:class].split, "data-[status=error]:border-destructive/50"
+  end
+
+  def test_the_controller_hears_the_start_and_the_end_of_a_send
+    render_input
+    actions = page.find("form")["data-action"].split
+    assert_includes actions, "turbo:submit-start->ui--prompt-input#started"
+    assert_includes actions, "turbo:submit-end->ui--prompt-input#reset"
+  end
 end

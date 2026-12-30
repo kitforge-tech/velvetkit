@@ -10,14 +10,17 @@
 #
 # Enter sends and Shift+Enter starts a new line. A key that ends an input
 # method composition (Japanese, Chinese, Korean) does not send. The form is a
-# normal form: your app handles the post, and it works with Turbo. After a
-# successful Turbo submit the box is emptied.
+# normal form: your app handles the post, and it works with Turbo. With Turbo
+# the box empties when the message is sent, and what the person types next
+# stays. If the send fails, the message goes back in the box.
 #
 # `status:` is the state of the chat, with the names the AI SDK uses: `ready`,
 # `submitted` (waiting for the first token), `streaming` or `error`. While it
 # is `submitted` or `streaming`, Enter does nothing and the send button is
-# Stop (see UI::PromptInput::Submit). Set the status again by rendering the
-# form again, or by changing `data-ui--prompt-input-status-value` on it.
+# Stop (see UI::PromptInput::Submit). `error` gives the box a red border: say
+# what went wrong in words above it. Set the status again by changing
+# `data-ui--prompt-input-status-value` on the form. You can also render the form
+# again, but a new form starts without the text typed in the old one.
 #
 # Put buttons for files, agents or models in the `tools` slot. Each needs an
 # `aria-label`.
@@ -26,7 +29,7 @@ class UI::PromptInput < UI::Base
 
   CLASSES = "group/prompt-input flex w-full min-w-0 flex-col rounded-xl border border-input bg-background " \
             "ring-offset-background transition-all has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-primary " \
-            "has-[textarea:focus]:ring-offset-1"
+            "has-[textarea:focus]:ring-offset-1 data-[status=error]:border-destructive/50"
 
   renders_one :tools, UI::PromptInput::Tools
   renders_one :submit, ->(**opts) { UI::PromptInput::Submit.new(status: @status, **opts) }
@@ -39,7 +42,7 @@ class UI::PromptInput < UI::Base
     @html_attrs = html_attrs
   end
 
-  ACTIONS = "turbo:submit-end->ui--prompt-input#reset submit->ui--prompt-input#guard"
+  ACTIONS = "turbo:submit-start->ui--prompt-input#started turbo:submit-end->ui--prompt-input#reset submit->ui--prompt-input#guard"
 
   def root_attrs
     data = @html_attrs[:data] || {}
