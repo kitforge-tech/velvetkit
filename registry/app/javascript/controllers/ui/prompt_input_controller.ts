@@ -9,7 +9,8 @@ import { Controller } from '@hotwired/stimulus';
 //
 // With Turbo, the box empties when a message is sent, so what the person types
 // next is a new draft and stays. A send that fails puts the message back, and
-// until the send ends a second one waits.
+// until the send ends a second one waits. This holds while the same form stays
+// on the page: a new form, or a morph, starts with the text the server gives.
 export default class extends Controller<HTMLFormElement> {
   static targets = ['textarea', 'submit'];
   static values = { status: { type: String, default: 'ready' } };
@@ -80,6 +81,7 @@ export default class extends Controller<HTMLFormElement> {
     this.sync();
   }
 
+  // Also runs after a morph, which copies the server's attributes to the button.
   sync() {
     if (!this.hasSubmitTarget) return;
     const button = this.submitTarget;

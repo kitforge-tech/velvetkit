@@ -122,4 +122,14 @@ class UI::PromptInputTest < ViewComponent::TestCase
     assert_includes actions, "turbo:submit-start->ui--prompt-input#started"
     assert_includes actions, "turbo:submit-end->ui--prompt-input#reset"
   end
+
+  def test_the_controller_sets_the_button_again_after_a_morph
+    render_input
+    assert_includes page.find("form")["data-action"].split, "turbo:morph-element->ui--prompt-input#sync"
+  end
+
+  def test_value_gives_the_text_back
+    render_inline(UI::PromptInput::Textarea.new(value: "first <b>"))
+    assert_equal "first <b>", page.find("textarea").value
+  end
 end
