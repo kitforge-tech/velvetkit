@@ -12,11 +12,19 @@ module UI::Base::SafeHref
 
   # The address, or nil when it should not be a link.
   def safe_href(url)
+    return unless url
+
     # A browser ignores these characters, so read the address without them.
     href = url.to_s.scrub("").delete("\t\r\n").gsub(/\A[\u0000-\u0020]+|[\u0000-\u0020]+\z/, "")
     return if href.empty? || href.match?(%r{\A[/\\]{2}})
 
     scheme = href[/\A([a-z][a-z0-9+.-]*):/i, 1]
     href if scheme.nil? || SCHEMES.include?(scheme.downcase)
+  end
+
+  # Other attributes without an address of their own, so the only `href` on the
+  # element is the one that safe_href returned.
+  def without_href(attrs)
+    attrs.reject { |name, _| name.to_s.casecmp?("href") }
   end
 end

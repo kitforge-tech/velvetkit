@@ -45,7 +45,7 @@ class UI::Marker < UI::Base
     @href       = safe_href(href)
     @tag        = @href ? :a : (tag || :div).to_sym
     @user_class = binding.local_variable_get(:class)
-    @html_attrs = html_attrs
+    @html_attrs = without_href(html_attrs)
   end
 
   def interactive?

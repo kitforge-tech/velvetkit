@@ -69,4 +69,17 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
     # It sets the same property, and would win.
     refute_includes classes, "break-words"
   end
+
+  def test_false_is_not_an_address
+    render_inline(UI::Bubble::Content.new(href: false)) { "x" }
+    assert_selector "div[data-slot='bubble-content']:not([href])"
+  end
+
+  def test_only_the_href_argument_gives_the_address
+    render_inline(UI::Bubble::Content.new(href: "/events", "href" => "/other")) { "x" }
+    assert_equal 1, rendered_content.scan("href=").size
+    assert_equal "/events", page.find("a[data-slot='bubble-content']")[:href]
+    render_inline(UI::Bubble::Content.new(tag: :a, "href" => "/other")) { "x" }
+    assert_selector "a[data-slot='bubble-content']:not([href])"
+  end
 end

@@ -70,4 +70,17 @@ class UI::MarkerTest < ViewComponent::TestCase
     render_inline(UI::Marker.new(href: "/a")) { "x" }
     assert_includes page.find("a[data-slot='marker']")[:class].split, "max-w-full"
   end
+
+  def test_false_is_not_an_address
+    render_inline(UI::Marker.new(href: false)) { "x" }
+    assert_selector "div[data-slot='marker']:not([href])"
+  end
+
+  def test_only_the_href_argument_gives_the_address
+    render_inline(UI::Marker.new(href: "/events", "href" => "/other")) { "x" }
+    assert_equal 1, rendered_content.scan("href=").size
+    assert_equal "/events", page.find("a[data-slot='marker']")[:href]
+    render_inline(UI::Marker.new(tag: :a, "href" => "/other")) { "x" }
+    assert_selector "a[data-slot='marker']:not([href])"
+  end
 end

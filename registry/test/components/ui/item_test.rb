@@ -77,4 +77,17 @@ class UI::ItemTest < ViewComponent::TestCase
       assert_equal href, page.find("a[data-slot='item']")[:href]
     end
   end
+
+  def test_false_is_not_an_address
+    render_inline(UI::Item.new(href: false)) { "x" }
+    assert_selector "div[data-slot='item']:not([href])"
+  end
+
+  def test_only_the_href_argument_gives_the_address
+    render_inline(UI::Item.new(href: "/events", "href" => "/other")) { "x" }
+    assert_equal 1, rendered_content.scan("href=").size
+    assert_equal "/events", page.find("a[data-slot='item']")[:href]
+    render_inline(UI::Item.new(tag: :a, "href" => "/other")) { "x" }
+    assert_selector "a[data-slot='item']:not([href])"
+  end
 end

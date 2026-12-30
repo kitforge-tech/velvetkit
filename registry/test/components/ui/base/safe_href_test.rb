@@ -32,6 +32,11 @@ class UI::Base::SafeHrefTest < ActiveSupport::TestCase
 
   test "no address is not a link" do
     assert_nil safe_href(nil)
+    assert_nil safe_href(false)
     assert_nil safe_href("  ")
+  end
+
+  test "an address among the other attributes is left out" do
+    assert_equal({ id: "a", "title" => "b" }, without_href({ id: "a", "title" => "b", href: "/x", "href" => "/y", "HREF" => "/z" }))
   end
 end

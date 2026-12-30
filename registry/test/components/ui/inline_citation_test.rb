@@ -83,4 +83,14 @@ class UI::InlineCitationTest < ViewComponent::TestCase
     assert_includes link[:class].split, "max-w-full"
     assert_equal "example.org", link.find("span.truncate", visible: :all).text(:all)
   end
+
+  def test_only_the_url_gives_the_address
+    [ { href: "/other" }, { "href" => "/other" } ].each do |attrs|
+      render_inline(UI::InlineCitation.new(url: "https://example.org/camp", **attrs))
+      assert_equal "https://example.org/camp", page.find("a[data-slot='inline-citation']", visible: :all)[:href]
+      assert_not_includes rendered_content, "/other"
+      render_inline(UI::InlineCitation.new(url: "not a web address", **attrs))
+      assert_no_selector "[href]", visible: :all
+    end
+  end
 end

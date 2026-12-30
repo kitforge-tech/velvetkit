@@ -38,7 +38,7 @@ class UI::InlineCitation < UI::Base
     @description = description
     @quote       = quote
     @user_class  = binding.local_variable_get(:class)
-    @html_attrs  = html_attrs
+    @html_attrs  = without_href(html_attrs)
   end
 
   def uri
