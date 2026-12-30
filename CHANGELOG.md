@@ -20,7 +20,8 @@ New components:
 - `MessageScroller`: a scrolling list of messages that follows the newest one
   while a reply streams and stops when the reader scrolls up.
 - `PromptInput`: the box where a person types a message to an agent, with a
-  text box that grows, a row of tools and a send button that becomes Stop.
+  text box that grows, a row of tools and a send button that becomes Stop. The
+  text stays while the same form stays on the page; the notes show how to keep it.
 - `Suggestion`: a short prompt shown as a button, that a person sends in one
   click.
 - `Trace`: the steps an agent takes in a turn, each a line that is running,
@@ -38,7 +39,8 @@ Changes:
   does.
 - Recipe: Inline Action, a `Button` on content that shows the result under it.
 - `HoverCard`: no space after it, so a full stop can follow.
-- Docs: a guide to the AI components, with how to treat text from a model.
+- Docs: a guide to the AI components, with how to treat text from a model and how
+  to keep the text in a `PromptInput`.
 
 To add the AI components, run `bin/rails generate velvetkit:add attachment
 bubble code_block inline_citation item marker message message_scroller
