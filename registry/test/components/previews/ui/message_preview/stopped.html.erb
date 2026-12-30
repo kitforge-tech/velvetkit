@@ -1,0 +1,14 @@
+<%# The person pressed Stop: the words that arrived stay, a Marker says what happened, and a button asks again. %>
+<div class="flex max-w-xl flex-col gap-3">
+  <%= render(UI::Message.new) do |message| %>
+    <% message.with_content do %>
+      <p class="text-sm leading-relaxed">There are 42 volunteers. 30 have returned</p>
+    <% end %>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <%= render(UI::Marker.new(role: "status")) do %>
+      <%= render(UI::Marker::Content.new(class: "text-clip whitespace-normal")) { "You stopped this reply." } %>
+    <% end %>
+    <%= render(UI::Button.new(variant: :outline, size: :sm)) { "Try again" } %>
+  </div>
+</div>

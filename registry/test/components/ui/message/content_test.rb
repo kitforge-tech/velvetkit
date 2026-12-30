@@ -42,4 +42,12 @@ class UI::Message::ContentTest < ViewComponent::TestCase
     assert_includes classes, "gap-2"
     refute_includes classes, "gap-1"
   end
+
+  def test_long_words_wrap_and_wide_content_stays_in_the_column
+    render_inline(UI::Message::Content.new) { "x" }
+    classes = page.find("[data-slot='message-content']")[:class].split
+    assert_includes classes, "[overflow-wrap:anywhere]"
+    # :where, so a child's own max-w-* class still counts.
+    assert_includes classes, "[:where(&>*)]:max-w-full"
+  end
 end

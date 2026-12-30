@@ -5,13 +5,13 @@
 #
 #   <%= render(UI::Message.new(align: :end)) do |message| %>
 #     <% message.with_content do %>
-#       <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |b| b.with_content { "How do I add a settings dialog?" } } %>
+#       <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |b| b.with_content { "When does Spring Camp start?" } } %>
 #     <% end %>
 #   <% end %>
 #
 #   <%= render(UI::Message.new) do |message| %>
 #     <% message.with_content do |content| %>
-#       <p>Install Dialog, then open it from the gear button.</p>
+#       <p>Spring Camp starts on 14 March.</p>
 #       <% content.with_footer { render(UI::Button.new(variant: :ghost, size: :icon_sm, aria: { label: "Copy" })) { "…" } } %>
 #     <% end %>
 #   <% end %>

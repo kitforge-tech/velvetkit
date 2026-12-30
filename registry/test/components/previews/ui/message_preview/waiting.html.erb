@@ -1,0 +1,12 @@
+<%# Between the question and the first words of the reply. role="status" makes a screen reader announce it. %>
+<div class="flex max-w-xl flex-col gap-5">
+  <%= render(UI::Message.new(align: :end)) do |message| %>
+    <% message.with_content do %>
+      <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Who still needs a consent form?" } } %>
+    <% end %>
+  <% end %>
+  <%= render(UI::Marker.new(role: "status")) do %>
+    <%= render(UI::Marker::Icon.new) { render(UI::Spinner.new(size: :sm)) } %>
+    <%= render(UI::Marker::Content.new(shimmer: true)) { "Looking at the volunteer list" } %>
+  <% end %>
+</div>
