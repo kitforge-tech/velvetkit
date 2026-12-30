@@ -5,7 +5,7 @@ class UI::BubblePreview < ViewComponent::Preview
   # @param variant select { choices: [default, secondary, muted, tinted, outline, ghost, destructive] }
   # @param align select { choices: [start, end] }
   # @param text text
-  def playground(variant: :muted, align: :start, text: "I checked the registry output and removed the stale route.")
+  def playground(variant: :muted, align: :start, text: "I checked the volunteer list and removed two old names.")
     render(UI::Bubble.new(variant: variant.to_sym, align: align.to_sym)) { |bubble| bubble.with_content { text } }
   end
 

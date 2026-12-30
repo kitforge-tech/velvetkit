@@ -17,7 +17,7 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
     render_inline(UI::Bubble::Content.new) { "x" }
     classes = page.find("[data-slot='bubble-content']")[:class].split
     assert_includes classes, "group-data-[variant=muted]/bubble:bg-muted"
-    assert_includes classes, "group-data-[variant=destructive]/bubble:text-destructive"
+    assert_includes classes, "group-data-[variant=destructive]/bubble:text-foreground"
     assert_includes classes, "rounded-2xl"
   end
 
@@ -60,5 +60,13 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
       render_inline(UI::Bubble::Content.new(href: href)) { "x" }
       assert_equal href, page.find("a[data-slot='bubble-content']")[:href]
     end
+  end
+
+  def test_a_long_word_wraps
+    render_inline(UI::Bubble::Content.new) { "x" }
+    classes = page.find("[data-slot='bubble-content']")[:class].split
+    assert_includes classes, "[overflow-wrap:anywhere]"
+    # It sets the same property, and would win.
+    refute_includes classes, "break-words"
   end
 end
