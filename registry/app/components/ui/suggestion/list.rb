@@ -14,11 +14,12 @@ class UI::Suggestion::List < UI::Base
   def call
     data = { **(@html_attrs[:data] || {}), slot: "suggestion-list" }
     if @wrap
-      tag.div(content, **@html_attrs, class: cn("flex flex-wrap gap-2", @user_class), data: data)
+      tag.div(content, **@html_attrs, class: cn("group/suggestion-list flex flex-wrap gap-2", @user_class), data: { **data, wrap: true })
     else
+      # The padding leaves room for the focus ring, which a scrolling box clips.
       render(UI::ScrollArea.new(orientation: :horizontal, scrollbar: :hover, focusable: false,
-                                class: @user_class, data: data, **@html_attrs.except(:data))) do
-        tag.div(content, class: "flex w-max min-w-full gap-2 pb-2")
+                                class: cn("-ms-1 -mt-1", @user_class), data: data, **@html_attrs.except(:data))) do
+        tag.div(content, class: "flex w-max min-w-full gap-2 p-1 pb-2")
       end
     end
   end
