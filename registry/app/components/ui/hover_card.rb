@@ -22,6 +22,9 @@
 # The card holds block markup, which a browser won't keep inside a <p>: it
 # closes the paragraph and drops the card. Put the card in a <div> instead.
 class UI::HoverCard < UI::Base
+  # It sits in a sentence, so its template must not add a space after it.
+  strip_trailing_whitespace
+
   renders_one :trigger, ->(**opts) {
     UI::HoverCard::Trigger.new(**opts).tap { |t| t.set_hover_card_context(self) }
   }

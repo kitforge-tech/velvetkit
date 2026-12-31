@@ -15,7 +15,7 @@ class UI::MessageScroller::Content < UI::Base
   def call
     tag.div(content, role: "log", **@html_attrs,
                      aria: { live: "polite", relevant: "additions", label: @label || t("ui.message_scroller.label", default: "Messages"), **(@html_attrs[:aria] || {}) },
-                     class: cn("flex min-w-0 flex-col gap-4 p-4", @user_class),
+                     class: cn("flex min-w-0 flex-col gap-4 p-4 [overflow-wrap:anywhere]", @user_class),
                      data: { slot: "message-scroller-content", "ui--message-scroller-target": "content",
                              **(@html_attrs[:data] || {}) })
   end

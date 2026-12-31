@@ -15,9 +15,16 @@
 # reader gets back to the end or presses the button. It opens at the end.
 #
 # Give it a height, with a class such as `h-96` or `flex-1` in a column that
-# has one. The box takes the keyboard focus so the arrow keys scroll it. Mark
-# a streaming reply with `aria-busy` on UI::MessageScroller::Content.
+# has one. The box takes the keyboard focus so the arrow keys scroll it, and gets
+# the focus back from the jump button when that hides. Mark a streaming reply
+# with `aria-busy` on UI::MessageScroller::Content.
 class UI::MessageScroller < UI::Base
+  # The ring is on the root, so it follows the corners of the frame.
+  CLASSES = "relative flex min-h-0 flex-col transition-all ring-offset-background " \
+            "has-[[data-slot=message-scroller-viewport]:focus]:ring-2 " \
+            "has-[[data-slot=message-scroller-viewport]:focus]:ring-primary " \
+            "has-[[data-slot=message-scroller-viewport]:focus]:ring-offset-1"
+
   renders_one :button, UI::MessageScroller::Button
 
   def initialize(class: nil, **html_attrs)
@@ -26,7 +33,7 @@ class UI::MessageScroller < UI::Base
   end
 
   def root_attrs
-    { **@html_attrs.except(:data), class: cn("relative flex min-h-0 flex-col", @user_class),
+    { **@html_attrs.except(:data), class: cn(CLASSES, @user_class),
       data: { slot: "message-scroller", controller: "ui--message-scroller", **(@html_attrs[:data] || {}) } }
   end
 end

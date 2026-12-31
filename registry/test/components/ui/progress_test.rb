@@ -185,4 +185,76 @@ class UI::ProgressTest < ViewComponent::TestCase
     render_progress(value: 1, id: "upload", class: "max-w-sm", data: { turbo_permanent: true })
     assert_selector "#upload.w-full.max-w-sm[data-turbo-permanent][data-controller='ui--progress']"
   end
+
+  def test_a_decimal_max_is_written_plainly
+    render_inline(UI::Progress.new(value: 1, max: BigDecimal("2.5")))
+    assert_selector "[role='progressbar'][aria-valuemax='2.5'][aria-valuenow='1']"
+  end
+
+  TOO_LARGE = [ BigDecimal("1e31"), BigDecimal("1e309"), 10**31, 10**309, 1e31, Float::INFINITY, BigDecimal("Infinity") ].freeze
+
+  def test_a_max_too_large_to_show_leaves_the_bar_without_an_amount
+    TOO_LARGE.each do |max|
+      [ 1, max ].each do |value|
+        render_progress(value: value, max: max, label: "Importing", show_value: true)
+        assert_selector "[role='progressbar'][data-state='indeterminate'][aria-busy='true']:not([aria-valuenow])"
+        assert_selector "[data-slot='progress']:not([data-ui--progress-value-value])"
+        assert_selector "[data-ui--progress-target='text'].hidden"
+      end
+    end
+  end
+
+  def test_a_max_too_large_to_show_keeps_the_legends_amounts
+    render_storage(max: 10**31)
+    assert_selector "[role='progressbar'][data-state='indeterminate']"
+    assert_equal [ "Photos 6.4 GB", "Mail 3.1 GB", "Documents 2 GB" ], legend_items
+    render_storage(max: 10**31, segment_text: "%{percent}%")
+    assert_equal [ "Photos —", "Mail —", "Documents —" ], legend_items
+  end
+
+  def test_a_max_that_is_zero_or_not_a_number_is_the_default
+    [ Float::NAN, BigDecimal("NaN"), -Float::INFINITY, 0, BigDecimal("1e-32") ].each do |max|
+      render_progress(value: 40, max: max)
+      assert_selector "[role='progressbar'][aria-valuenow='40'][aria-valuemax='100']"
+    end
+  end
+
+  def test_a_value_too_large_to_show_fills_the_bar
+    TOO_LARGE.each do |value|
+      render_progress(value: value, max: 12)
+      assert_selector "[role='progressbar'][aria-valuenow='12'][aria-valuemax='12'][data-state='complete']"
+    end
+    render_progress(value: -Float::INFINITY)
+    assert_selector "[role='progressbar'][aria-valuenow='0']"
+  end
+
+  def test_a_value_that_is_not_a_number_is_no_amount
+    [ Float::NAN, BigDecimal("NaN") ].each do |value|
+      render_progress(value: value)
+      assert_selector "[role='progressbar'][data-state='indeterminate']:not([aria-valuenow])"
+    end
+  end
+
+  def test_a_segment_too_large_to_show_adds_nothing
+    [ *TOO_LARGE, Float::NAN, BigDecimal("NaN") ].each do |value|
+      [ [ nil, "40", [ "A —", "B 75%", "C 25%" ] ], [ 80, "40", [ "A —", "B 30", "C 10" ] ] ].each do |max, now, items|
+        render_inline(UI::Progress.new(max: max)) do |progress|
+          progress.with_segment(value: value, label: "A")
+          progress.with_segment(value: 30, label: "B")
+          progress.with_segment(value: 10, label: "C")
+        end
+        assert_equal now, page.find("[role='progressbar']")["aria-valuenow"]
+        assert_equal items, legend_items
+        assert_equal "flex: 0 1 0%", page.first("[data-slot='progress-segment']")["style"]
+      end
+    end
+  end
+
+  def test_a_decimal_is_written_with_up_to_30_decimals
+    render_progress(value: BigDecimal("0.#{'1' * 31}"), max: BigDecimal("2.#{'1' * 31}"))
+    bar = page.find("[role='progressbar']")
+    assert_equal [ "0.#{'1' * 30}", "2.#{'1' * 30}" ], [ bar["aria-valuenow"], bar["aria-valuemax"] ]
+  end
+
+  def legend_items = page.all("[data-slot='progress-legend'] li").map { |li| li.text.squish }
 end

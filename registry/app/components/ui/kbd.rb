@@ -99,12 +99,13 @@ class UI::Kbd < UI::Base
   # [label, name] for a key Linux names differently, or nil.
   def linux_labels(key) = LINUX_KEYS[ALIASES.fetch(key.downcase, key.downcase)]
 
-  # [mac label, mac name, other label, other name] for one key of a combo.
-  def key_labels(key, combo = [ key ])
+  # [mac label, mac name, other label, other name] for one key of a combo,
+  # which has a modifier or not.
+  def key_labels(key, modified: false)
     name = ALIASES.fetch(key.downcase, key.downcase)
     return KEYS[name] if KEYS.key?(name)
 
-    label = key.length == 1 ? (modified?(combo) ? key.upcase : key.downcase) : key
+    label = key.length == 1 ? (modified ? key.upcase : key.downcase) : key
     [ label, label, label, label ]
   end
 

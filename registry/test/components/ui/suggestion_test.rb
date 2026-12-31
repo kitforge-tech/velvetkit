@@ -41,4 +41,12 @@ class UI::SuggestionTest < ViewComponent::TestCase
     assert_equal "<b>Hi</b> & bye", page.find("button").text
     assert_no_selector "button b"
   end
+
+  def test_a_long_suggestion_wraps_in_a_list_that_wraps
+    render_inline(UI::Suggestion.new(suggestion: "Hi"))
+    classes = page.find("button")[:class].split
+    %w[max-w-full whitespace-normal h-auto [overflow-wrap:anywhere]].each do |name|
+      assert_includes classes, "group-data-[wrap]/suggestion-list:#{name}"
+    end
+  end
 end

@@ -20,4 +20,13 @@ class UI::Trace::DescriptionTest < ViewComponent::TestCase
     assert_includes classes, "text-sm"
     refute_includes classes, "text-xs"
   end
+
+  def test_a_long_description_wraps_in_half_of_the_line
+    render_inline(UI::Trace::Description.new) { "x" }
+    classes = page.find("[data-slot='trace-description']")[:class].split
+    assert_includes classes, "max-w-1/2"
+    assert_includes classes, "whitespace-normal"
+    assert_includes classes, "[overflow-wrap:anywhere]"
+    assert_includes classes, "text-muted-foreground"
+  end
 end

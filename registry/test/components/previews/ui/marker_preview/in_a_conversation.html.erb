@@ -2,16 +2,16 @@
   <%= render(UI::Marker.new(variant: :separator)) { render(UI::Marker::Content.new) { "Today" } } %>
   <%= render(UI::Message.new(align: :end)) do |message| %>
     <% message.with_content do %>
-      <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Which files changed?" } } %>
+      <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Who still needs a consent form?" } } %>
     <% end %>
   <% end %>
   <%= render(UI::Marker.new) do %>
     <%= render(UI::Marker::Icon.new(name: "check")) %>
-    <%= render(UI::Marker::Content.new) { "Explored 4 files" } %>
+    <%= render(UI::Marker::Content.new) { "Read 4 documents" } %>
   <% end %>
   <%= render(UI::Message.new) do |message| %>
     <% message.with_content do %>
-      <p class="text-sm leading-relaxed">Four files changed: the model, its test and two views.</p>
+      <p class="text-sm leading-relaxed">12 volunteers have not sent theirs.</p>
     <% end %>
   <% end %>
 </div>

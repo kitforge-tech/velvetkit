@@ -32,6 +32,15 @@ class UI::KbdTest < ViewComponent::TestCase
     assert_selector "kbd", exact_text: "N"
   end
 
+  def test_looks_for_a_modifier_once_in_each_combination
+    looked = []
+    kbd = UI::Kbd.new(%w[mod+a+b+c g+i])
+    kbd.define_singleton_method(:modified?) { |combo| looked << combo; super(combo) }
+    render_inline(kbd)
+    assert_equal [ %w[mod a b c], %w[g i] ], looked
+    %w[A B C g i].each { |key| assert_selector "kbd", exact_text: key }
+  end
+
   def test_guesses_the_platform_from_the_user_agent
     render_kbd("mod+k", agent: MAC)
     assert_selector "[data-slot='kbd'][data-platform='mac']"

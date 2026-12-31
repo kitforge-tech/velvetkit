@@ -2,9 +2,91 @@
 
 ## Unreleased
 
-Upgrading an app: `Trace` shimmers the title of a running line with the
-`velvetkit-shimmer` keyframes. A new app gets them with `velvetkit.css`; an app
-that already has its own copy of that file needs to copy them from the new one.
+New components:
+
+- `Attachment`: a file attached to a message, with its icon or picture, name,
+  upload state and buttons.
+- `Bubble`: the surface of a chat message, in solid, quiet or bare styles, with
+  reactions and grouping.
+- `CodeBlock`: a block of code with a title and a copy button.
+- `InlineCitation`: a source in the middle of a sentence, shown as a small chip
+  that opens a card with its title and description.
+- `Item`: a row with an icon or picture, a title and description, and actions,
+  for lists of things.
+- `Marker`: one muted line for something the system did, such as a status, a
+  note or a date between messages.
+- `Message`: one turn in a chat, the person's message or the agent's reply with
+  its actions underneath.
+- `MessageScroller`: a scrolling list of messages that follows the newest one
+  while a reply streams and stops when the reader scrolls up.
+- `PromptInput`: the box where a person types a message to an agent, with a
+  text box that grows, a row of tools and a send button that becomes Stop. The
+  text stays while the same form stays on the page; the notes show how to keep it.
+- `Suggestion`: a short prompt shown as a button, that a person sends in one
+  click.
+- `Trace`: the steps an agent takes in a turn, each a line that is running,
+  done or failed, and can open for detail.
+
+To add the AI components, run `bin/rails generate velvetkit:add attachment
+bubble code_block inline_citation item marker message message_scroller
+prompt_input suggestion trace`. The recipes also use `radio_group badge menu
+button`.
+
+Changes:
+
+- Recipe: Confirmation, an `Item` with two buttons that asks before the agent
+  acts, with what to show after each answer.
+- Recipe: Questionnaire, a `RadioGroup` in a form for a question with a set of
+  answers.
+- Recipe: Context Chip, a `Badge` with a remove button for what the assistant
+  can see.
+- Recipe: Agent Picker, a `Menu` to choose an agent by its name and what it
+  does.
+- Recipe: Inline Action, a `Button` on content that shows the result under it.
+- `HoverCard`: no space after it, so a full stop can follow.
+- Docs: a guide to the AI components, with how to treat text from a model and how
+  to keep the text in a `PromptInput`.
+- Fix: `MoneyInput`: an amount too large to show, with more than 30 digits
+  before its decimal point, is now ignored and leaves the field empty. So is a
+  value that isn't a number. The field takes up to 30 digits as well, where it
+  kept the first 15: typing or pasting more leaves the amount as it was.
+- Fix: `MoneyInput`: where the comma is the decimal mark, a posted amount given
+  back as text, "1234.56", is read as 1.234,56. Before, it was read as
+  123.456,00. Text in the locale's format, "1.234,56", is read as before.
+- Fix: `MoneyInput`: always posts all its decimals. Before, "1234.5" and Enter
+  posted "1234.5"; now it posts "1234.50", as leaving the field first does.
+- Fix: `Chart`: a value that large, or one that isn't a finite number, is a
+  gap, as `nil` is. In a pie, the other slices share the whole.
+- Fix: `Progress`: against a `max:` that large, the bar shows no amount, and a
+  `value:` that large fills it. A segment that large, or one that isn't a
+  number, shows "—" and adds nothing. None of them is an error.
+- Fix: `Rating`: a `count:` that large isn't shown, and a score that isn't a
+  number is no score.
+- Fix: `DatePicker`: long text that isn't a date is shown as given, as short
+  text is.
+- `Kbd`: looks for a modifier once in each shortcut. It looks the same.
+
+Upgrading an app: the generator copies these files into the app, so updating
+the gem alone doesn't change them. Update the gem, then run `bin/rails generate
+velvetkit:add money_input chart progress rating date_picker kbd --force` to get
+the fixes. Name only the components the app has: the command adds any it
+doesn't, with what they use, such as `chart.js` for `chart`.
+
+`--force` replaces the app's copies, and those of the components they use,
+without asking. Without it, the generator asks about each file that differs
+from the new version, whether or not you changed it. Either way, if the app has
+`docs/velvetkit.md`, it writes that and `.claude/skills/velvetkit/SKILL.md`
+again without asking.
+
+A stored amount of more than 30 digits shows as an empty `MoneyInput`, and
+saving that form clears it. If an app with a decimal comma changes a posted
+amount to the locale's format before giving it back as text, it no longer needs
+to.
+
+`Trace`, `Marker` and `Attachment` shimmer while something is
+in progress, with the `velvetkit-shimmer` keyframes. A new app gets them with
+`velvetkit.css`; an app that already has its own copy of that file needs to
+copy them from the new one.
 
 ## 0.6.3 — 2026-12-13
 

@@ -64,4 +64,33 @@ class UI::InlineCitationTest < ViewComponent::TestCase
     cite(class: "ms-2")
     assert_includes page.find("a[data-slot='inline-citation']", visible: :all)[:class].split, "ms-2"
   end
+
+  def test_a_source_is_a_web_page
+    [ "mailto:camp@example.org", "/events/1", "#dates" ].each do |other|
+      render_inline(UI::InlineCitation.new(url: other, title: "T"))
+      assert_no_selector "a[href]", visible: :all
+    end
+  end
+
+  def test_nothing_follows_the_chip_so_a_full_stop_can
+    html = vc_test_controller.view_context.render(UI::InlineCitation.new(url: "https://example.org", title: "T"))
+    assert_equal html.rstrip, html
+  end
+
+  def test_a_long_site_name_ends_with_an_ellipsis
+    cite
+    link = page.find("a[data-slot='inline-citation']", visible: :all)
+    assert_includes link[:class].split, "max-w-full"
+    assert_equal "example.org", link.find("span.truncate", visible: :all).text(:all)
+  end
+
+  def test_only_the_url_gives_the_address
+    [ { href: "/other" }, { "href" => "/other" } ].each do |attrs|
+      render_inline(UI::InlineCitation.new(url: "https://example.org/camp", **attrs))
+      assert_equal "https://example.org/camp", page.find("a[data-slot='inline-citation']", visible: :all)[:href]
+      assert_not_includes rendered_content, "/other"
+      render_inline(UI::InlineCitation.new(url: "not a web address", **attrs))
+      assert_no_selector "[href]", visible: :all
+    end
+  end
 end

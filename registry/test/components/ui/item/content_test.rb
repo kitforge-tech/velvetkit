@@ -21,4 +21,9 @@ class UI::Item::ContentTest < ViewComponent::TestCase
     assert_equal "7", node["data-id"]
     assert_equal "item-content", node["data-slot"]
   end
+
+  def test_long_words_wrap
+    render_inline(UI::Item::Content.new) { "x" }
+    assert_includes page.find("[data-slot='item-content']")[:class].split, "[overflow-wrap:anywhere]"
+  end
 end

@@ -16,7 +16,8 @@
 # its middle. `format:` is :number, :currency or :percent (values from 0 to
 # 100), and the values are written in the app's locale: currency uses Rails'
 # own format for it, or `unit:` ("₹"). `precision:` sets the decimals (0 for
-# whole dollars). `nil` leaves a gap.
+# whole dollars). `nil` leaves a gap, and so does a BigDecimal with more than 30
+# digits before its decimal point.
 #
 # Each series takes the next of five colours, `--chart-1` to `--chart-5`, which
 # change with the theme. A series keeps its colour by its place in the list, so
@@ -39,6 +40,9 @@ class UI::Chart < UI::Base
   CIRCULAR = %i[pie donut].freeze
   FORMATS = %i[number currency percent].freeze
   COLORS = 5
+
+  # Shows up to 30 digits on each side of the point.
+  MAX_DIGITS = 30
 
   # Written out in full so Tailwind finds them.
   SWATCHES = { 1 => "bg-chart-1", 2 => "bg-chart-2", 3 => "bg-chart-3", 4 => "bg-chart-4", 5 => "bg-chart-5" }.freeze
@@ -153,7 +157,7 @@ class UI::Chart < UI::Base
 
     series.each_with_index.map do |entry, index|
       entry = entry.to_h.symbolize_keys
-      data = Array(entry.fetch(:data))
+      data = Array(entry.fetch(:data)).map { |value| drawable(value) }
       if data.size != @labels.size
         raise ArgumentError, "series #{entry[:name].inspect} has #{data.size} values for #{@labels.size} labels"
       end
@@ -161,6 +165,14 @@ class UI::Chart < UI::Base
       color = entry[:color].to_i.between?(1, COLORS) ? entry[:color].to_i : index + 1
       Series.new(name: entry.fetch(:name).to_s, data: data, color: color)
     end
+  end
+
+  # A number too large to show is a gap, and one too small to see is zero.
+  def drawable(value)
+    return value unless value.is_a?(Numeric)
+    return nil unless value.finite? && value.abs < 10**MAX_DIGITS
+
+    value.is_a?(BigDecimal) ? value.round(MAX_DIGITS) : value
   end
 
   # What the controller draws from. The values arrive written out already, so

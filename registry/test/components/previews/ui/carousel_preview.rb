@@ -7,7 +7,7 @@ class UI::CarouselPreview < ViewComponent::Preview
   # @param indicators toggle
   def playground(count: 8, item_class: "w-48", indicators: false)
     render(UI::Carousel.new(label: "Albums", item_class: item_class, indicators: indicators, class: "max-w-2xl")) do |carousel|
-      UI::GalleryPreview.photos.cycle.first(count.to_i).each_with_index do |(title, src), index|
+      UI::GalleryPreview.photos.cycle.first((count.presence || 8).to_i.clamp(1, 12)).each_with_index do |(title, src), index|
         carousel.with_item do
           tag.a(href: "#", class: "group block space-y-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary") do
             image_tag(src, alt: "", class: "aspect-square w-full rounded-lg object-cover") +

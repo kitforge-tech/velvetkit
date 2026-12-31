@@ -11,10 +11,10 @@
 #     <% row.with_trigger do %>
 #       <%= render(UI::Trace::Line.new) do %>
 #         <%= render(UI::Trace::Icon.new(name: "file-text")) %>
-#         <%= render(UI::Trace::Title.new) { "Ran node --version" } %>
+#         <%= render(UI::Trace::Title.new) { "Checked the camp dates" } %>
 #       <% end %>
 #     <% end %>
-#     v24.18.0
+#     Spring Camp starts on 14 March.
 #   <% end %>
 #
 # `open: true` starts it open, such as while the step is running. The detail
@@ -22,7 +22,7 @@
 # `text-foreground`.
 class UI::Trace::Collapsible < UI::Base
   TRIGGER = "w-auto max-w-full self-start px-0 py-0.5 text-muted-foreground hover:text-foreground"
-  CONTENT = "ps-6 text-muted-foreground"
+  CONTENT = "ps-6 text-muted-foreground [overflow-wrap:anywhere]"
 
   renders_one :trigger
 

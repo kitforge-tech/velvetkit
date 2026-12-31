@@ -17,7 +17,7 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
     render_inline(UI::Bubble::Content.new) { "x" }
     classes = page.find("[data-slot='bubble-content']")[:class].split
     assert_includes classes, "group-data-[variant=muted]/bubble:bg-muted"
-    assert_includes classes, "group-data-[variant=destructive]/bubble:text-destructive"
+    assert_includes classes, "group-data-[variant=destructive]/bubble:text-foreground"
     assert_includes classes, "rounded-2xl"
   end
 
@@ -49,5 +49,37 @@ class UI::Bubble::ContentTest < ViewComponent::TestCase
     assert_includes node[:class].split, "px-6"
     refute_includes node[:class].split, "px-3.5"
     assert_equal "Reply", node["aria-label"]
+  end
+
+  def test_only_a_safe_address_makes_a_link
+    render_inline(UI::Bubble::Content.new(href: "javascript:void(0)")) { "x" }
+    assert_no_selector "a"
+    assert_equal "div", page.find("[data-slot='bubble-content']").tag_name
+    refute_includes page.find("[data-slot='bubble-content']")[:class].split, "focus:ring-2"
+    [ "https://example.org", "mailto:camp@example.org", "/events", "#dates" ].each do |href|
+      render_inline(UI::Bubble::Content.new(href: href)) { "x" }
+      assert_equal href, page.find("a[data-slot='bubble-content']")[:href]
+    end
+  end
+
+  def test_a_long_word_wraps
+    render_inline(UI::Bubble::Content.new) { "x" }
+    classes = page.find("[data-slot='bubble-content']")[:class].split
+    assert_includes classes, "[overflow-wrap:anywhere]"
+    # It sets the same property, and would win.
+    refute_includes classes, "break-words"
+  end
+
+  def test_false_is_not_an_address
+    render_inline(UI::Bubble::Content.new(href: false)) { "x" }
+    assert_selector "div[data-slot='bubble-content']:not([href])"
+  end
+
+  def test_only_the_href_argument_gives_the_address
+    render_inline(UI::Bubble::Content.new(href: "/events", "href" => "/other")) { "x" }
+    assert_equal 1, rendered_content.scan("href=").size
+    assert_equal "/events", page.find("a[data-slot='bubble-content']")[:href]
+    render_inline(UI::Bubble::Content.new(tag: :a, "href" => "/other")) { "x" }
+    assert_selector "a[data-slot='bubble-content']:not([href])"
   end
 end

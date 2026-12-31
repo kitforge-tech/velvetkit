@@ -91,6 +91,7 @@ en:
     progress:
       label: 'Progress'
       value_text: '%{percent}%'
+      missing: '—'
     rating:
       name: 'Rating'
       label: 'Rated %{value} out of %{max}'

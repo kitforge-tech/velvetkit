@@ -59,6 +59,21 @@ class Velvetkit::GeneratorsTest < Minitest::Test
     refute exist?("app/javascript/controllers/kit/dialog_controller.ts")
   end
 
+  def test_add_copies_the_link_check_with_each_component_that_uses_it
+    %w[item marker bubble inline_citation].each do |name|
+      teardown
+      setup
+      install "--namespace=Kit"
+      FileUtils.rm_rf(File.join(@app, "app/components/kit"))
+      add name
+
+      assert_match "module Kit::Base::SafeHref", read("app/components/kit/base/safe_href.rb"), name
+      assert exist?("test/components/kit/base/safe_href_test.rb"), name
+      user = name == "bubble" ? "bubble/content" : name
+      assert_match "include Kit::Base::SafeHref", read("app/components/kit/#{user}.rb"), name
+    end
+  end
+
   def test_add_copies_the_svg_of_every_icon_its_components_draw
     install "--namespace=Kit"
     add "alert"

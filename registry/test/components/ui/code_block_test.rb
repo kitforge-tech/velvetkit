@@ -42,4 +42,26 @@ class UI::CodeBlockTest < ViewComponent::TestCase
       assert_includes node[:class].split, "extra", slot
     end
   end
+
+  def test_the_frame_shows_a_ring_when_the_code_has_the_focus
+    render_inline(UI::CodeBlock.new) { "x" }
+    classes = page.find("[data-slot='code-block']")[:class].split
+    assert_includes classes, "has-[[data-slot=code-block-content]:focus]:ring-2"
+    assert_includes classes, "has-[[data-slot=code-block-content]:focus]:ring-primary"
+  end
+
+  def test_it_is_as_wide_as_its_column_and_no_wider
+    render_inline(UI::CodeBlock.new(class: "max-w-xl")) { "x" }
+    classes = page.find("[data-slot='code-block']")[:class].split
+    assert_includes classes, "w-full"
+    assert_includes classes, "min-w-0"
+  end
+
+  def test_a_long_title_ends_with_an_ellipsis
+    render_inline(UI::CodeBlock::Title.new) { "x" }
+    classes = page.find("[data-slot='code-block-title']")[:class].split
+    assert_includes classes, "truncate"
+    # A flex box cuts its text with no ellipsis.
+    refute_includes classes, "flex"
+  end
 end

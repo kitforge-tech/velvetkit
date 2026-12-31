@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # One button in UI::Attachment::Actions. It shows only an icon, so `label:` is
-# required and must name the action and the file: "Remove sales-dashboard.pdf".
+# required and must name the action and the file: "Remove volunteer-report.pdf".
 # The icon is `x` (remove). Pass `icon:` for another, such as "rotate-cw" for a
 # retry, or a block to draw your own. Wire it up like any button: put it in a
 # `button_to` form, give it a `data-action`, or make it a link.

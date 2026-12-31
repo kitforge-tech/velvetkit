@@ -21,4 +21,18 @@ class UI::Suggestion::ListTest < ViewComponent::TestCase
     assert_includes list[:class].split, "mb-2"
     refute_includes list[:class].split, "overflow-x-auto"
   end
+
+  def test_only_a_list_that_wraps_tells_its_suggestions
+    render_inline(UI::Suggestion::List.new(wrap: true)) { "x" }
+    list = page.find("[data-slot='suggestion-list']")
+    assert_includes list[:class].split, "group/suggestion-list"
+    assert_equal "true", list["data-wrap"]
+    render_inline(UI::Suggestion::List.new) { "x" }
+    assert_nil page.find("[data-slot='suggestion-list']")["data-wrap"]
+  end
+
+  def test_the_scrolling_row_has_room_for_the_focus_ring
+    render_inline(UI::Suggestion::List.new) { "x" }
+    assert_includes page.find("[data-slot='suggestion-list'] > div")[:class].split, "p-1"
+  end
 end

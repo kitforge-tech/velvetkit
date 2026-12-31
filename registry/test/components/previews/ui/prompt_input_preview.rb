@@ -5,10 +5,7 @@ class UI::PromptInputPreview < ViewComponent::Preview
   # @param status select { choices: [ready, submitted, streaming, error] }
   # @param placeholder text
   def playground(status: :ready, placeholder: "Ask the agent")
-    render(UI::PromptInput.new(url: "#", status: status.to_s, class: "max-w-xl", onsubmit: "event.preventDefault()")) do |input|
-      input.with_submit
-      render(UI::PromptInput::Textarea.new(placeholder: placeholder))
-    end
+    render_with_template(locals: { status: status.to_s, placeholder: placeholder })
   end
 
   # @label Ready
@@ -16,6 +13,9 @@ class UI::PromptInputPreview < ViewComponent::Preview
 
   # @label Working
   def working; render_with_template; end
+
+  # @label Error
+  def error; render_with_template; end
 
   # @label With tools
   def with_tools; render_with_template; end

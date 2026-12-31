@@ -5,8 +5,8 @@
 # avatar, name or time. Those belong to UI::Message.
 #
 #   <%= render(UI::Bubble.new(variant: :muted)) do |bubble| %>
-#     <% bubble.with_content { "I checked the registry output." } %>
-#     <% bubble.with_reactions(label: "1 thumbs up") { "👍" } %>
+#     <% bubble.with_content { "I checked the volunteer list." } %>
+#     <% bubble.with_reactions { "Helpful" } %>
 #   <% end %>
 #
 # The parts also work as children, which is how a link or a button bubble is

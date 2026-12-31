@@ -35,4 +35,10 @@ class UI::ItemPreview < ViewComponent::Preview
 
   # @label Confirmation
   def confirmation; render_with_template; end
+
+  # @label Confirmation approved
+  def approved; render_with_template; end
+
+  # @label Confirmation denied
+  def denied; render_with_template; end
 end

@@ -268,4 +268,27 @@ class UI::RatingTest < ViewComponent::TestCase
     render_inline(UI::Rating.new(value: 3))
     assert rendered_content.start_with?("<span"), rendered_content[0, 20].inspect
   end
+
+  def test_a_count_shows_unless_it_is_too_large
+    { BigDecimal("1200") => "1,200.0", 10**30 - 1 => ([ "999" ] * 10).join(","), BigDecimal("0.#{'1' * 31}") => "0.#{'1' * 30}" }.each do |count, text|
+      render_inline(UI::Rating.new(value: 4, count: count))
+      assert_text "(#{text})"
+    end
+    [ BigDecimal("1e31"), 10**31, 10**309, 1e31, Float::INFINITY, Float::NAN ].each do |count|
+      render_inline(UI::Rating.new(value: 4, count: count))
+      assert_no_text "ratings"
+      assert_no_text "("
+    end
+  end
+
+  def test_a_score_or_max_that_is_not_a_finite_number
+    { Float::NAN => 0, Float::INFINITY => 5, BigDecimal("NaN") => 0, BigDecimal("Infinity") => 5 }.each do |value, score|
+      render_inline(UI::Rating.new(value: value))
+      assert_selector "[aria-label='Rated #{score} out of 5']"
+      render_inline(UI::Rating.new(value: 4, max: value))
+      assert_selector "[aria-label='Rated 4 out of 5']"
+    end
+    render_inline(UI::Rating.new(name: "rating", value: Float::NAN))
+    assert_no_selector "input[checked]"
+  end
 end

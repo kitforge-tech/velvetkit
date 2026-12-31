@@ -33,13 +33,13 @@ class AiComponents
     Entry.new("marker", "Marker", "A status line or a date between messages.", "Chat"),
     Entry.new("trace", "Trace", "The steps an agent takes in a turn, running, done or failed.", "Agent steps"),
     Entry.new("confirmation", "Confirmation", "Approve or deny an action before the agent runs it.", "Agent steps", "item"),
-    Entry.new("inline_citation", "Inline Citation", "A source in the sentence that opens on hover.", "Agent steps"),
+    Entry.new("inline_citation", "Inline Citation", "A source in the sentence. Hover to preview it, or select it to open it.", "Agent steps"),
     Entry.new("questionnaire", "Questionnaire", "The agent asks the person a structured question.", "Agent steps", "radio_group"),
-    Entry.new("code_block", "Code Block", "Highlighted code with a copy button.", "Content"),
+    Entry.new("code_block", "Code Block", "Code or a command with a copy button. Add your own highlighter for colours.", "Content"),
     Entry.new("attachment", "Attachment", "A file chip with its upload state.", "Content"),
     Entry.new("context_chip", "Context Chip", "Shows what the assistant can see on this page, such as one record.", "Beyond the chat", "badge"),
-    Entry.new("agent_picker", "Agent Picker", "Choose an agent by its name, icon and description.", "Beyond the chat", "menu"),
-    Entry.new("inline_action", "Inline Action", "A button on content, such as Summarize, that opens the result beside it.", "Beyond the chat", "button")
+    Entry.new("agent_picker", "Agent Picker", "Choose an agent by its name and what it does.", "Beyond the chat", "menu"),
+    Entry.new("inline_action", "Inline Action", "A button on content, such as Summarize, that shows the result under it.", "Beyond the chat", "button")
   ].freeze
 
   def self.all = ENTRIES

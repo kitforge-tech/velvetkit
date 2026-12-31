@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 # The steps an agent takes in one turn, each a line: "Searched for
-# minimumReleaseAge", "Ran node --version", "Failed to run pnpm lint". Reasoning,
-# tool calls, plans and sources are all traces with a different line in them.
+# Spring Camp", "Read the volunteer list", "Could not open the March report".
+# Reasoning, tool calls, plans and sources are all traces with a different line in them.
 #
 #   <%= render(UI::Trace.new) do %>
 #     <%= render(UI::Trace::Line.new) do %>
 #       <%= render(UI::Trace::Icon.new(name: "search")) %>
-#       <%= render(UI::Trace::Title.new) { "Searched for minimumReleaseAge" } %>
+#       <%= render(UI::Trace::Title.new) { "Searched for Spring Camp" } %>
 #       <%= render(UI::Trace::Description.new) { "8 results" } %>
 #     <% end %>
 #   <% end %>
@@ -19,8 +19,8 @@
 # the same either way.
 #
 # Say the state in the title as well as in `status:`, in the tense that fits:
-# "Run pnpm test" (pending), "Running pnpm build" (running), "Ran pnpm install"
-# (done), "Failed to run pnpm lint" (error). The status is shown with colour
+# "Write the reminder" (pending), "Checking consent forms" (running), "Read the
+# volunteer list" (done), "Could not open the March report" (error). The status is shown with colour
 # and motion, which a screen reader doesn't get.
 class UI::Trace < UI::Base
   CLASSES = "flex min-w-0 flex-col gap-1.5 text-sm " \

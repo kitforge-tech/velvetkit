@@ -60,12 +60,20 @@ class UI::Progress < UI::Base
 
   SWATCHES = { 1 => "bg-chart-1", 2 => "bg-chart-2", 3 => "bg-chart-3", 4 => "bg-chart-4", 5 => "bg-chart-5" }.freeze
 
+  # Shows up to 30 digits on each side of the point.
+  MAX_DIGITS = 30
+
   renders_many :segments, UI::Progress::Segment
 
   def initialize(value: nil, max: nil, label: nil, value_text: nil, show_value: false, size: :default,
                  tone: :default, legend: true, segment_text: nil, class: nil, **html_attrs)
+    # Against a max too large to show, the bar has no amount.
+    @no_amount  = max.is_a?(Numeric) && max.to_f.positive? && max >= 10**MAX_DIGITS
+    max         = nil if @no_amount
+    max         = plain(max)
     @given_max  = max if max.to_f.positive?
-    @value      = value&.clamp(0, @given_max || 100)
+    value       = nil if @no_amount || (value.respond_to?(:nan?) && value.nan?)
+    @value      = plain(value&.clamp(0, @given_max || 100))
     @legend     = legend
     @segment_text = segment_text
     @label      = label
@@ -91,11 +99,11 @@ class UI::Progress < UI::Base
   end
 
   # Segments with no max: shares of a whole, not parts of a limit.
-  def whole? = @given_max.nil? && segmented? && segments.sum(&:value).positive?
+  def whole? = @given_max.nil? && !@no_amount && segmented? && segments.sum(&:value).positive?
 
   # With segments, their total; the bar's own value: is ignored.
   def value
-    return @value unless segmented?
+    return @value if @no_amount || !segmented?
 
     segments.sum(&:value).clamp(0, max)
   end
@@ -160,10 +168,12 @@ class UI::Progress < UI::Base
   def swatch(segment, index) = SWATCHES[segment.color] || SWATCHES[(index % SWATCHES.size) + 1]
 
   def segment_text(segment)
-    segment.value_text ||
-      (@segment_text || (whole? ? "%{percent}%" : "%{value}"))
-      .gsub("%{value}", number(segment.value))
-      .gsub("%{percent}", share(segment).to_s)
+    return segment.value_text if segment.value_text
+
+    format = @segment_text || (whole? ? "%{percent}%" : "%{value}")
+    return t("ui.progress.missing", default: "—") if segment.missing? || (@no_amount && format.include?("%{percent}"))
+
+    format.gsub("%{value}", number(segment.value)).gsub("%{percent}", share(segment).to_s)
   end
 
   private
@@ -176,6 +186,8 @@ class UI::Progress < UI::Base
 
   # Rounded, not down: shares of a whole should add up to about 100.
   def share(segment) = (segment.value / max.to_f * 100).round
+
+  def plain(number) = number.is_a?(BigDecimal) ? number.round(MAX_DIGITS) : number
 
   # 3, not 3.0; 2.5 stays 2.5.
   def number(n) = (n.to_f % 1).zero? ? n.to_i.to_s : n.to_s

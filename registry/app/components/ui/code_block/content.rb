@@ -19,7 +19,7 @@ class UI::CodeBlock::Content < UI::Base
   end
 
   def call
-    pre_class = cn("block overflow-auto p-3 font-mono text-[13px] leading-relaxed focus-visible:outline-none",
+    pre_class = cn("block overflow-auto p-3 font-mono text-[13px] leading-relaxed focus:outline-none",
                    (@wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre"), @user_class)
     attrs = { **@html_attrs, class: pre_class, dir: "ltr",
               data: { slot: "code-block-content", language: @language, wrap: @wrap.presence,

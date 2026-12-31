@@ -1,0 +1,8 @@
+<%# The assistant failed: status "error" gives the box a red border, the line above says what to do, and the message stays in the box. %>
+<div class="flex max-w-xl flex-col gap-2">
+  <p class="text-sm text-destructive" role="status">The assistant could not answer. Your message is still here. Send it again.</p>
+  <%= render(UI::PromptInput.new(url: "#", status: "error", onsubmit: "event.preventDefault()")) do |input| %>
+    <% input.with_submit %>
+    <%= render(UI::PromptInput::Textarea.new(placeholder: "Ask the agent", value: "Who still needs a consent form?")) %>
+  <% end %>
+</div>

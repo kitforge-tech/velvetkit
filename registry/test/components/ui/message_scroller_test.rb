@@ -55,4 +55,16 @@ class UI::MessageScrollerTest < ViewComponent::TestCase
     render_scroller(class: "h-96")
     assert_includes page.find("[data-slot='message-scroller']")[:class].split, "h-96"
   end
+
+  def test_the_frame_shows_a_ring_when_the_box_has_the_focus
+    render_scroller
+    classes = page.find("[data-slot='message-scroller']")[:class].split
+    assert_includes classes, "has-[[data-slot=message-scroller-viewport]:focus]:ring-2"
+    assert_includes classes, "has-[[data-slot=message-scroller-viewport]:focus]:ring-primary"
+  end
+
+  def test_long_words_wrap
+    render_scroller
+    assert_includes page.find("[role='log']")[:class].split, "[overflow-wrap:anywhere]"
+  end
 end

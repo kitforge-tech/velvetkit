@@ -68,17 +68,20 @@ class UI::Rating < UI::Base
   STAR_GAP = { sm: "me-0.5", default: "me-0.5", lg: "me-1" }.freeze
   STAR_ORIGIN = { start: "origin-right rtl:origin-left", end: "origin-left rtl:origin-right" }.freeze
 
+  # Shows up to 30 digits on each side of the point.
+  MAX_DIGITS = 30
+
   def initialize(value: nil, max: 5, size: :default, icon: "star",
                  show_value: false, count: nil,
                  name: nil, form: nil, field: nil, required: false, disabled: false, thanks: false,
                  label: nil, legend: nil, hint: nil, error: nil,
                  class: nil, **html_attrs)
     @value      = value
-    @max        = Integer(max)
+    @max        = max.is_a?(Numeric) && !max.finite? ? 5 : Integer(max)
     @size       = size
     @icon       = icon
     @show_value = show_value
-    @count      = count
+    @count      = showable(count)
     @name       = name
     @form       = form
     @field      = field
@@ -105,7 +108,8 @@ class UI::Rating < UI::Base
   def score
     value = @value
     value = @form.object.public_send(@field) if value.nil? && form_field? && @form.object.respond_to?(@field)
-    Float(value, exception: false)&.clamp(0, @max)
+    score = Float(value, exception: false)
+    score.clamp(0, @max) unless score.nil? || score.nan?
   end
 
   # --- Shown ------------------------------------------------------------------
@@ -197,4 +201,14 @@ class UI::Rating < UI::Base
   end
 
   def star_icon_classes(step) = cn("absolute inset-y-0 flex", step.odd? ? "start-0" : "-start-full")
+
+  private
+
+  # Only a count that can be shown.
+  def showable(count)
+    return count unless count.is_a?(Numeric)
+    return nil unless count.finite? && count.abs < 10**MAX_DIGITS
+
+    count.is_a?(BigDecimal) ? count.round(MAX_DIGITS) : count
+  end
 end

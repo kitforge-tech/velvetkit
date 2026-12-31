@@ -21,7 +21,7 @@
     p.className = "text-sm leading-relaxed";
     log.appendChild(p);
     log.setAttribute("aria-busy", "true");
-    var words = "The registry holds every component and the tests for it. Each one is plain Ruby and a template that you own after you add it. ".repeat(6).split(" ");
+    var words = "Spring Camp starts on 14 March and runs for three days at the lake house. 42 volunteers have signed up, and 30 have returned their consent form. Two buses leave the office at 8 in the morning. Lunch and dinner are planned, but breakfast still needs a cook. The first-aid team has four people and wants two more. The first evening is a walk around the lake, and the second is a shared meal. On the last day everyone helps to pack, and the buses leave at 4 in the afternoon. The next step is a short reminder to the 12 volunteers who have not sent a form, with the date and a link to it. After that, someone needs to call the bus company, confirm the number of seats and ask about space for the tents. The kitchen team would like a list of allergies by the first week of March, so the reminder can ask for that too.".split(" ");
     var i = 0;
     var timer = setInterval(function () {
       p.textContent += words[i++] + " ";

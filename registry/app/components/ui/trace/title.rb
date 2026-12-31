@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# One sentence on one line, such as "Edited trace.tsx". It is the line's
-# accessible name, so write the sentence and not just the file. It truncates,
+# One sentence on one line, such as "Read the volunteer list". It is the line's
+# accessible name, so write the sentence and not just the name of the list. It truncates,
 # and shimmers while its line is running; the shimmer stops for a reader who
 # prefers reduced motion, and the title still says what is happening.
 class UI::Trace::Title < UI::Base

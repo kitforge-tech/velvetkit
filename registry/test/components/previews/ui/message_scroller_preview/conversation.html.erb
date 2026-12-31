@@ -1,17 +1,26 @@
 <% count = local_assigns.fetch(:count, 12) %>
+<% turns = [
+     ["When does Spring Camp start?", "It starts on 14 March and runs for three days."],
+     ["Where is it?", "At the lake house, an hour from the city by bus."],
+     ["How many volunteers signed up?", "42 volunteers have signed up so far."],
+     ["Who still needs a consent form?", "12 volunteers have not sent theirs."],
+     ["Are the meals planned?", "Lunch and dinner are planned. Breakfast still needs a cook."],
+     ["How do people get there?", "Two buses leave the office at 8 in the morning."]
+   ] %>
 <%= render(UI::MessageScroller.new(class: "h-80 max-w-xl rounded-xl border")) do |scroller| %>
   <%= render(UI::MessageScroller::Content.new) do %>
     <% count.times do |i| %>
+      <% question, answer = turns[i / 2 % turns.size] %>
       <% if i.even? %>
         <%= render(UI::Message.new(align: :end)) do |message| %>
           <% message.with_content do %>
-            <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { "Question #{i / 2 + 1}: how many volunteers signed up?" } } %>
+            <%= render(UI::Bubble.new(variant: :muted, align: :end)) { |bubble| bubble.with_content { question } } %>
           <% end %>
         <% end %>
       <% else %>
         <%= render(UI::Message.new) do |message| %>
           <% message.with_content do %>
-            <p class="text-sm leading-relaxed">Answer <%= i / 2 + 1 %>: 42 volunteers have signed up so far.</p>
+            <p class="text-sm leading-relaxed"><%= answer %></p>
           <% end %>
         <% end %>
       <% end %>
